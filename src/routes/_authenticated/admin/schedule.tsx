@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Loader2, User } from "lucide-react";
+import { CalendarDays, User, Users } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { dayLabel, formatLongDateKey, nextDays, toDateKey } from "@/lib/dates";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Row = {
   id: string;
@@ -17,28 +19,16 @@ export const Route = createFileRoute("/_authenticated/admin/schedule")({
   component: AdminSchedule,
 });
 
-function nextDates(n: number) {
-  const arr: Date[] = [];
-  const base = new Date();
-  base.setHours(0, 0, 0, 0);
-  for (let i = 0; i < n; i++) {
-    const d = new Date(base);
-    d.setDate(base.getDate() + i);
-    arr.push(d);
-  }
-  return arr;
-}
-
 function AdminSchedule() {
-  const dates = useMemo(() => nextDates(7), []);
-  const [selected, setSelected] = useState(dates[0]);
+  const dates = useMemo(() => nextDays(7), []);
+  const [selected, setSelected] = useState(() => dates[0]);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const key = selected.toISOString().slice(0, 10);
+      const key = toDateKey(selected);
       const { data } = await supabase
         .from("bookings")
         .select("id,slot_date,slot_start,period,user_id")
@@ -71,24 +61,42 @@ function AdminSchedule() {
     return Array.from(m.entries()).sort(([a], [b]) => a.localeCompare(b));
   }, [rows]);
 
+  const total = rows.length;
+
   return (
     <div className="space-y-4">
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+            Admin · schedule
+          </p>
+          <h1 className="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+            {formatLongDateKey(toDateKey(selected))}
+          </h1>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm text-muted-foreground">
+          <Users className="size-4" aria-hidden="true" />
+          <span className="font-display text-xl font-bold tabular-nums text-foreground">{total}</span> booked
+        </span>
+      </div>
+
+      <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex gap-2">
           {dates.map((d) => {
-            const active = d.toDateString() === selected.toDateString();
+            const active = toDateKey(d) === toDateKey(selected);
             return (
               <button
-                key={d.toISOString()}
+                key={toDateKey(d)}
+                type="button"
                 onClick={() => setSelected(d)}
-                className={`min-w-[64px] rounded-2xl px-3 py-3 text-center ${
+                aria-pressed={active}
+                aria-label={`${dayLabel(d)} ${d.getDate()}`}
+                className={`flex min-h-[80px] w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-center ${
                   active ? "btn-neon" : "glass"
                 }`}
               >
-                <div className="text-[10px] uppercase opacity-70">
-                  {d.toLocaleDateString(undefined, { weekday: "short" })}
-                </div>
-                <div className="font-display text-lg font-bold">{d.getDate()}</div>
+                <div className="text-xs font-semibold uppercase opacity-70">{dayLabel(d)}</div>
+                <div className="font-display text-3xl font-bold tabular-nums leading-none">{d.getDate()}</div>
               </button>
             );
           })}
@@ -96,30 +104,37 @@ function AdminSchedule() {
       </div>
 
       {loading ? (
-        <div className="glass flex items-center justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin" />
+        <div className="space-y-3">
+          <Skeleton className="h-28 rounded-lg" />
+          <Skeleton className="h-28 rounded-lg" />
         </div>
       ) : grouped.length === 0 ? (
-        <div className="glass p-6 text-center text-sm text-muted-foreground">
-          No sessions booked for this day.
-        </div>
+                  <div className="glass p-8 text-center">
+            <p className="font-display text-2xl font-bold">Nothing booked</p>
+            <p className="mt-2 text-sm text-pretty text-muted-foreground">
+              This day is clear — morning takes 2 clients, evening takes 4.
+            </p>
+          </div>
       ) : (
         grouped.map(([time, list]) => (
           <div key={time} className="glass-strong p-4">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-[color:var(--neon-cyan)]" />
-              <span className="font-display text-lg font-bold">{time}</span>
-              <span className="ml-auto text-xs text-muted-foreground">
-                {list.length}/{list[0].period === "morning" ? 2 : 4}
+            <div className="flex items-center gap-3">
+              <CalendarDays className="size-5 text-[color:var(--neon-cyan)]" />
+              <span className="font-display text-2xl font-bold tracking-wide">{time}</span>
+              <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-xs text-muted-foreground">
+                <span className="font-display text-base font-bold tabular-nums text-foreground">
+                  {list.length}
+                </span>
+                /{list[0].period === "morning" ? 2 : 4}
               </span>
             </div>
-            <div className="mt-3 space-y-1.5">
+            <div className="mt-3 space-y-2">
               {list.map((r) => (
-                <div key={r.id} className="flex items-center gap-2 text-sm">
-                  <User className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>{r.profile?.full_name ?? "Unknown"}</span>
+                <div key={r.id} className="flex items-center gap-2.5 text-base">
+                  <User className="size-4 text-muted-foreground" />
+                  <span className="font-medium">{r.profile?.full_name ?? "Unknown"}</span>
                   {r.profile?.phone && (
-                    <span className="text-xs text-muted-foreground">· {r.profile.phone}</span>
+                    <span className="text-sm text-muted-foreground">· {r.profile.phone}</span>
                   )}
                 </div>
               ))}

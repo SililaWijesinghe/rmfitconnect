@@ -1,1 +1,30 @@
-project_id = "smnfixaopoyfqxudauth"
+project_id = "acsjdegavyhuivjtemci"
+
+# Auth settings for `supabase start` locally, and for `supabase config push`
+# if you ever push this file to the hosted project. The email bodies live in
+# supabase/templates/ — see supabase/EMAIL_SETUP.md for the dashboard steps.
+
+[auth]
+enabled = true
+site_url = "https://rmfitconnect.lovable.app"
+additional_redirect_urls = [
+  "https://rmfitconnect.lovable.app",
+  "https://rmfitconnect.vercel.app",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Confirm your RM Personal Training account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your RM Personal Training password"
+content_path = "./supabase/templates/recovery.html"

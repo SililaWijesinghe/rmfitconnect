@@ -130,7 +130,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      book_slot: {
+        Args: { _date: string; _start: string }
+        Returns: {
+          id: string
+          user_id: string
+          slot_date: string
+          slot_start: string
+          period: Database["public"]["Enums"]["slot_period"]
+          created_at: string
+        }
+      }
+      slot_availability: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          slot_date: string
+          slot_start: string
+          taken: number
+          cap: number
+          mine: boolean
+        }[]
+      }
     }
     Enums: {
       account_status: "pending" | "active" | "denied"

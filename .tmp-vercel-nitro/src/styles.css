@@ -1,0 +1,277 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Oswald", "Inter", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-neon-cyan: var(--neon-cyan);
+  --color-neon-magenta: var(--neon-magenta);
+}
+
+:root {
+  --radius: 0.9rem;
+
+  /* Pure black canvas */
+  --background: oklch(0.06 0 0);
+  --foreground: oklch(0.98 0 0);
+
+  --card: oklch(0.11 0 0);
+  --card-foreground: oklch(0.98 0 0);
+
+  --popover: oklch(0.1 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+
+  /* White as primary */
+  --primary: oklch(0.98 0 0);
+  --primary-foreground: oklch(0.06 0 0);
+
+  --secondary: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+
+  --muted: oklch(0.16 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+
+  --accent: oklch(0.22 0 0);
+  --accent-foreground: oklch(0.98 0 0);
+
+  --destructive: oklch(0.65 0.24 25);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 8%);
+  --ring: oklch(0.98 0 0);
+
+  /* Neon accents preserved for glow only (used sparingly on B&W) */
+  --neon-cyan: oklch(0.95 0.03 210);
+  --neon-magenta: oklch(0.95 0.02 340);
+  --glow-white: oklch(1 0 0);
+
+  --gradient-neon: linear-gradient(135deg, oklch(1 0 0), oklch(0.85 0 0));
+  --gradient-hero: radial-gradient(
+      circle at 15% 10%,
+      oklch(1 0 0 / 0.12),
+      transparent 55%
+    ),
+    radial-gradient(circle at 85% 90%, oklch(1 0 0 / 0.08), transparent 55%),
+    linear-gradient(180deg, oklch(0.05 0 0), oklch(0.09 0 0));
+
+  --shadow-glow-cyan: 0 0 40px -6px oklch(1 0 0 / 0.55), 0 0 12px -2px oklch(1 0 0 / 0.4);
+  --shadow-glow-magenta: 0 0 40px -6px oklch(1 0 0 / 0.35);
+  --shadow-glass: 0 10px 40px -12px oklch(0 0 0 / 0.9);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+    background-image: var(--gradient-hero);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+}
+
+@utility glass {
+  background: oklch(1 0 0 / 0.04);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-lg);
+}
+
+@utility glass-strong {
+  background: oklch(1 0 0 / 0.07);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid oklch(1 0 0 / 0.16);
+  box-shadow: var(--shadow-glass);
+  border-radius: var(--radius-lg);
+}
+
+@utility neon-border {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(var(--card), var(--card)),
+    var(--gradient-neon);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+@utility text-gradient-neon {
+  background: linear-gradient(135deg, #ffffff 0%, #b8b8b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px oklch(1 0 0 / 0.35);
+}
+
+@utility btn-neon {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-glow-cyan);
+  transition:
+    box-shadow 0.3s,
+    transform 0.2s,
+    background 0.2s;
+}
+@utility btn-neon-hover {
+  box-shadow:
+    0 0 60px -4px oklch(1 0 0 / 0.7),
+    0 0 20px -2px oklch(1 0 0 / 0.5);
+  transform: translateY(-1px);
+}
+
+@utility glow-ring {
+  box-shadow: 0 0 0 1px oklch(1 0 0 / 0.4), 0 0 30px -4px oklch(1 0 0 / 0.5);
+}
+
+/* ---------- Motion ---------- */
+/* Composite-only: transform + opacity. No layout or paint animation. */
+
+@keyframes rm-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rm-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes rm-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes rm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rm-ring {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@utility rm-fade-up {
+  animation: rm-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility rm-marquee {
+  animation: rm-marquee 34s linear infinite;
+}
+
+@utility rm-float {
+  animation: rm-float 6s ease-in-out infinite;
+}
+
+@utility rm-pop {
+  animation: rm-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility rm-ring {
+  animation: rm-ring 2.6s ease-out infinite;
+}
+
+@utility rm-grid {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%);
+}
+
+@utility rm-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-fade-up,
+  .rm-marquee,
+  .rm-float,
+  .rm-pop,
+  .rm-ring {
+    animation: none !important;
+  }
+  .rm-marquee {
+    transform: none !important;
+  }
+}

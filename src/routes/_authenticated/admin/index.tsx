@@ -13,10 +13,11 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { approveUser } from "@/lib/notifications.functions";
+import { approveUser, denyUser } from "@/lib/notifications.functions";
 import { Avatar } from "@/components/Avatar";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { calcBMI, bmiCategory } from "@/lib/health-utils";
+import { addDays, toDateKey, todayKey } from "@/lib/dates";
 
 type Pending = {
   id: string;
@@ -63,10 +64,8 @@ function AdminApprovals() {
       .from("profiles")
       .select("status,height_cm,weight_kg");
     const list = profs ?? [];
-    const today = new Date().toISOString().slice(0, 10);
-    const wkAhead = new Date();
-    wkAhead.setDate(wkAhead.getDate() + 7);
-    const wkKey = wkAhead.toISOString().slice(0, 10);
+    const today = todayKey();
+    const wkKey = toDateKey(addDays(new Date(), 7));
     const [{ count: tCount }, { count: wCount }] = await Promise.all([
       supabase.from("bookings").select("id", { count: "exact", head: true }).eq("slot_date", today),
       supabase
@@ -121,21 +120,32 @@ function AdminApprovals() {
 
   async function deny(p: Pending) {
     setBusy(p.id);
-    const { error } = await supabase.from("profiles").update({ status: "denied" }).eq("id", p.id);
-    setBusy(null);
-    if (error) return toast.error(error.message);
-    toast.success("Denied");
-    load();
+    try {
+      await denyUser({ data: { userId: p.id } });
+      toast.success(`Denied ${p.full_name}`);
+      load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
-    <div className="space-y-5">
-      {/* Animated stats dashboard */}
+    <div className="space-y-6">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Overview
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
+          Admin dashboard
         </p>
-        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <h1 className="mt-1 font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          Overview
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
+          Today's pulse across clients, sessions and approvals.
+        </p>
+      </div>
+      <div>
+        <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard icon={<Users className="h-4 w-4" />} label="Total clients" value={stats.total} tone="neutral" />
           <StatCard icon={<UserCheck className="h-4 w-4" />} label="Active" value={stats.active} tone="good" />
           <StatCard icon={<Clock3 className="h-4 w-4" />} label="Pending" value={stats.pending} tone={stats.pending > 0 ? "warn" : "neutral"} pulse={stats.pending > 0} />
@@ -147,17 +157,17 @@ function AdminApprovals() {
       </div>
 
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Pending approvals
-        </p>
+        <h2 className="font-display text-3xl font-bold tracking-tight">Pending approvals</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Review new sign-ups and activate them by email.</p>
 
         {loading ? (
           <div className="glass mt-2 flex items-center justify-center py-10">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="glass mt-2 p-6 text-center text-sm text-emerald-400">
-            No pending accounts. All caught up 🔥
+          <div className="glass mt-3 p-8 text-center">
+            <p className="font-display text-2xl font-bold text-emerald-400">All caught up</p>
+            <p className="mt-1 text-sm text-muted-foreground">No pending accounts right now.</p>
           </div>
         ) : (
           <div className="mt-2 space-y-3">
@@ -167,38 +177,38 @@ function AdminApprovals() {
               return (
                 <div key={p.id} className="glass-strong p-4">
                   <div className="flex items-start gap-3">
-                    <Avatar url={p.avatar_url} name={p.full_name} size={52} />
-                    <div className="flex-1">
-                      <p className="font-display text-lg font-semibold">{p.full_name}</p>
-                      <p className="text-xs text-muted-foreground">
+                    <Avatar url={p.avatar_url} name={p.full_name} size={64} />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-display text-2xl font-bold tracking-wide">{p.full_name}</p>
+                      <p className="text-sm text-muted-foreground">
                         {p.phone ?? "no phone"} · age {p.age ?? "–"} · {p.height_cm ?? "–"}cm ·{" "}
                         {p.weight_kg ?? "–"}kg
                       </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${cat.cls}`}>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider ${cat.cls}`}>
                           BMI {bmi ?? "–"} · {cat.label}
                         </span>
-                        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <span className="text-xs uppercase tracking-widest text-muted-foreground">
                           Signed up {new Date(p.created_at).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 flex gap-2">
+                  <div className="mt-5 flex gap-3">
                     <button
                       disabled={busy === p.id}
                       onClick={() => approve(p)}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-md border border-emerald-400/50 bg-emerald-500/15 py-2 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-base font-semibold text-emerald-300 hover:bg-emerald-500/25"
                     >
-                      {busy === p.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                      {busy === p.id ? <Loader2 className="size-5 animate-spin" /> : <CheckCircle2 className="size-5" />}
                       Approve & notify
                     </button>
                     <button
                       disabled={busy === p.id}
                       onClick={() => deny(p)}
-                      className="flex items-center justify-center gap-2 rounded-md border border-red-500/50 bg-red-500/15 px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/25"
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-red-500/50 bg-red-500/15 px-5 py-3 text-base font-semibold text-red-400 hover:bg-red-500/25"
                     >
-                      <XCircle className="h-4 w-4" /> Deny
+                      <XCircle className="size-5" /> Deny
                     </button>
                   </div>
                 </div>
@@ -243,18 +253,18 @@ function StatCard({
     accent: "text-[color:var(--neon-cyan)] border-white/20",
   };
   return (
-    <div className={`glass relative overflow-hidden border p-3 ${toneCls[tone]}`}>
+          <div className={`glass relative overflow-hidden border p-4 ${toneCls[tone]}`}>
       {pulse && (
         <span className="absolute right-2 top-2 flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400/60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
         </span>
       )}
-      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest opacity-80">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest opacity-80">
         {icon}
         {label}
       </div>
-      <div className="mt-1 font-display text-3xl font-bold leading-none">
+      <div className="mt-2 font-display text-4xl font-bold leading-none tabular-nums">
         {decimals ? (
           value.toFixed(1)
         ) : (

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Confirm your RM Personal Training account</title>
+</head>
+<body style="margin:0;padding:0;background-color:#07070a;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirm your email and start training with RM.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07070a" style="background-color:#07070a;">
+  <tr>
+    <td align="center" style="padding:36px 16px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+        <tr>
+          <td style="padding-bottom:22px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td bgcolor="#f5f5f7" width="34" height="34" align="center" valign="middle" style="border-radius:8px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;color:#07070a;letter-spacing:-0.02em;">RM</td>
+                <td style="padding-left:12px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#f5f5f7;">RM.Training</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="#0d0d10" style="background-color:#0d0d10;border:1px solid #24242a;border-radius:14px;padding:34px 30px;">
+            <p style="margin:0 0 10px;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8b8b96;">Personal Training</p>
+            <h1 style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:0.01em;text-transform:uppercase;color:#f5f5f7;">Confirm your email</h1>
+            <p style="margin:16px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#c9c9d1;">
+              You're one tap away from the RM client hub. Confirm <strong style="color:#f5f5f7;">{{ .Email }}</strong> to verify your account, then sign in to experience the workout app: 1-hour sessions, live slot availability and your health profile in one place.
+            </p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 4px;">
+              <tr>
+                <td align="center" bgcolor="#f5f5f7" style="border-radius:8px;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 26px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#07070a;text-decoration:none;border-radius:8px;">Confirm my email</a>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;border-top:1px solid #24242a;">
+              <tr>
+                <td style="padding:12px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8b8b96;">Next step</td>
+                <td align="right" style="padding:12px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#f5f5f7;">Trainer approval</td>
+              </tr>
+              <tr>
+                <td style="padding:12px 0 0;border-top:1px solid #24242a;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8b8b96;">Sessions</td>
+                <td align="right" style="padding:12px 0 0;border-top:1px solid #24242a;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#f5f5f7;">06:30–09:30 · 15:30–21:30</td>
+              </tr>
+            </table>
+            <p style="margin:20px 0 0;padding-top:18px;border-top:1px solid #24242a;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8b8b96;">
+              This link expires in an hour. If the button doesn't work, paste this address into your browser:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#f5f5f7;text-decoration:underline;word-break:break-all;">{{ .ConfirmationURL }}</a><br><br>
+              Didn't sign up? Ignore this email and the account stays unconfirmed.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 6px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#8b8b96;">
+            <strong style="color:#c9c9d1;letter-spacing:0.14em;text-transform:uppercase;">RM Personal Training</strong><br>
+            Train harder. Look sharper.<br>
+            You are receiving this because someone signed up to RM Personal Training with this address.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

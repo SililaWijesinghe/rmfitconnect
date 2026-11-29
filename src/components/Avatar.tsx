@@ -11,12 +11,15 @@ export function Avatar({
 }) {
   const initial = name?.charAt(0)?.toUpperCase() || "?";
   const style = { width: size, height: size } as const;
-  if (url) {
+  const src = useAvatarUrl(url);
+
+  if (src) {
     return (
       <img
-        src={url}
+        src={src}
         alt={name}
         style={style}
+        loading="lazy"
         className={`rounded-full object-cover ring-1 ring-white/20 ${className}`}
       />
     );
@@ -24,9 +27,12 @@ export function Avatar({
   return (
     <div
       style={style}
+      aria-hidden="true"
       className={`btn-neon flex items-center justify-center rounded-full font-display font-bold ${className}`}
     >
       {initial}
     </div>
   );
 }
+
+import { useAvatarUrl } from "@/lib/avatars";

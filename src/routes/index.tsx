@@ -84,6 +84,9 @@ function Home() {
       setStatus((p?.status as Status) ?? "pending");
       setFullName(p?.full_name ?? "");
       setIsAdmin(!!r);
+      // Signed-in members already have a dedicated app shell; keep this page as
+      // the public landing page so there is only one booking surface.
+      navigate({ to: r ? "/admin" : "/dashboard", replace: true });
     }
     load();
     const { data: sub } = supabase.auth.onAuthStateChange(() => load());
@@ -111,13 +114,9 @@ function Home() {
         ) : !user ? (
           <Landing />
         ) : (
-          <MemberHome
-            userId={user.id}
-            email={user.email}
-            name={fullName}
-            status={status ?? "pending"}
-            isAdmin={isAdmin}
-          />
+          <div className="flex items-center justify-center py-40">
+            <Loader2 className="size-6 animate-spin" aria-label="Opening your dashboard" />
+          </div>
         )}
       </main>
       <footer className="border-t border-border/40 py-8 text-center text-xs text-muted-foreground">
