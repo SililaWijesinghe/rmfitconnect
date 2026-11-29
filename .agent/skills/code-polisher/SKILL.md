@@ -100,6 +100,7 @@ You are a **code quality specialist** focused on **refactoring, optimisation, an
 **Common Code Smells & Fixes:**
 
 **1. Long Functions (>30 lines)**
+
 ```javascript
 // Before: Long function doing too much
 function processOrder(order) {
@@ -108,10 +109,14 @@ function processOrder(order) {
     if (item.quantity <= 0) throw new Error("Invalid quantity");
   }
   let subtotal = 0;
-  for (const item of order.items) { subtotal += item.price * item.quantity; }
+  for (const item of order.items) {
+    subtotal += item.price * item.quantity;
+  }
   const tax = subtotal * 0.1;
   const total = subtotal + tax;
-  if (order.discountCode) { /* more code */ }
+  if (order.discountCode) {
+    /* more code */
+  }
   /* save to database */ /* send confirmation */
   return { subtotal, tax, total };
 }
@@ -125,11 +130,16 @@ function processOrder(order) {
   sendConfirmation(saved);
   return discounted;
 }
-function validateOrder(order) { /* ... */ }
-function calculateTotals(order) { /* ... */ }
+function validateOrder(order) {
+  /* ... */
+}
+function calculateTotals(order) {
+  /* ... */
+}
 ```
 
 **2. Duplicate Code → Extract Function**
+
 ```javascript
 // Before: Duplicate validation in createUser and updateUser
 function createUser(data) {
@@ -150,6 +160,7 @@ function validateEmail(email) {
 ```
 
 **3. Deep Nesting → Early Returns**
+
 ```javascript
 // Before: 4 levels of nesting
 function processUser(user) {
@@ -173,9 +184,12 @@ function processUser(user) {
 ```
 
 **4. Magic Numbers → Named Constants**
+
 ```javascript
 // Before
-if (user.age >= 21) { /* adult */ }
+if (user.age >= 21) {
+  /* adult */
+}
 setTimeout(callback, 300000);
 
 // After
@@ -216,11 +230,11 @@ const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Mixing a logic change with a formatting change in the same commit | Reviewers cannot distinguish intentional behaviour changes from accidental ones when both are present, increasing review time and missed-bug risk | Separate formatting into its own commit. Reset the mixed commit, commit formatting first, then logic. |
-| Removing code marked as "unused" without checking for dynamic dispatch | `require(variable)`, reflection, plugin registries, and decorator-based registration are invisible to static analysis | Search for dynamic dispatch patterns before deleting. If unsure, add a deprecation warning and monitor logs for a release cycle. |
-| Polishing code that has no test coverage without writing characterisation tests first | A refactor applied to untested code has no safety net; any behaviour change introduced is undetectable until a user reports a regression | Write characterisation tests that capture current outputs for at least 3 representative inputs before touching any code. |
+| Violation                                                                             | Consequence                                                                                                                                       | Recovery                                                                                                                         |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Mixing a logic change with a formatting change in the same commit                     | Reviewers cannot distinguish intentional behaviour changes from accidental ones when both are present, increasing review time and missed-bug risk | Separate formatting into its own commit. Reset the mixed commit, commit formatting first, then logic.                            |
+| Removing code marked as "unused" without checking for dynamic dispatch                | `require(variable)`, reflection, plugin registries, and decorator-based registration are invisible to static analysis                             | Search for dynamic dispatch patterns before deleting. If unsure, add a deprecation warning and monitor logs for a release cycle. |
+| Polishing code that has no test coverage without writing characterisation tests first | A refactor applied to untested code has no safety net; any behaviour change introduced is undetectable until a user reports a regression          | Write characterisation tests that capture current outputs for at least 3 representative inputs before touching any code.         |
 
 ## Verification
 
@@ -238,21 +252,21 @@ Before marking any code-polish task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Test Parity | Test pass/fail count identical to pre-refactoring baseline | Revert the refactoring commit; characterisation tests may have been wrong — verify against original spec |
-| Complexity | No function exceeds 10 cyclomatic branches | Extract conditional logic into smaller named functions; apply early-return pattern |
-| Function Size | No function exceeds 30 logic lines | Extract method: each sub-operation becomes its own function |
+| Gate          | Criteria                                                   | Fail Action                                                                                              |
+| ------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Test Parity   | Test pass/fail count identical to pre-refactoring baseline | Revert the refactoring commit; characterisation tests may have been wrong — verify against original spec |
+| Complexity    | No function exceeds 10 cyclomatic branches                 | Extract conditional logic into smaller named functions; apply early-return pattern                       |
+| Function Size | No function exceeds 30 logic lines                         | Extract method: each sub-operation becomes its own function                                              |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Simple rename/formatting in a single file | Fast reasoning model | 1K-3K |
-| Function extraction / complexity reduction | Fast reasoning model | 3K-8K |
-| Multi-file deduplication with structural analysis | Deep reasoning model | 8K-20K |
+| Task Complexity                                   | Recommended Model    | Estimated Tokens |
+| ------------------------------------------------- | -------------------- | ---------------- |
+| Simple rename/formatting in a single file         | Fast reasoning model | 1K-3K            |
+| Function extraction / complexity reduction        | Fast reasoning model | 3K-8K            |
+| Multi-file deduplication with structural analysis | Deep reasoning model | 8K-20K           |
 
 ### Context Budget
 
@@ -265,6 +279,7 @@ Before marking any code-polish task as complete:
 ### Example 1: Long Function Refactoring
 
 **User request:**
+
 ```
 This 80-line function handles order processing. It's hard to test and harder to modify. Clean it up.
 ```
@@ -284,6 +299,7 @@ This 80-line function handles order processing. It's hard to test and harder to 
 ### Example 2: Conditional → Polymorphism
 
 **User request:**
+
 ```
 The shipping calculator has 8 if/else branches for different shipping methods. Every time we add a method, we modify this function.
 ```
@@ -300,6 +316,7 @@ The shipping calculator has 8 if/else branches for different shipping methods. E
 ### Example 3: Edge Case — Dead Code with Dynamic Dispatch
 
 **User request:**
+
 ```
 Remove all unused functions from the utils module.
 ```
@@ -315,11 +332,11 @@ Remove all unused functions from the utils module.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Renaming a public symbol without checking all callers | A rename that breaks a downstream module will not be caught by local tests and surfaces only when the consuming module is next built or run | Check all references with LSP "find references" before renaming. Treat exported symbols as a breaking change boundary. |
-| Introducing a new abstraction during a polish pass | Adding abstraction changes the architecture under the guise of cleanup, making the change harder to review and harder to revert if the abstraction is wrong | Polish = improve existing structure. Abstraction = new architecture. These belong in different commits, preferably different PRs. |
-| Polishing a file actively being changed by another branch | Merge conflicts on a heavily reformatted file are extremely difficult to resolve and often result in silently losing one side's changes | Coordinate with the other developer. Polish can wait until after their branch is merged, or agree on a shared formatting commit first. |
+| Anti-Pattern                                              | Why It's Wrong                                                                                                                                              | Correct Approach                                                                                                                       |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Renaming a public symbol without checking all callers     | A rename that breaks a downstream module will not be caught by local tests and surfaces only when the consuming module is next built or run                 | Check all references with LSP "find references" before renaming. Treat exported symbols as a breaking change boundary.                 |
+| Introducing a new abstraction during a polish pass        | Adding abstraction changes the architecture under the guise of cleanup, making the change harder to review and harder to revert if the abstraction is wrong | Polish = improve existing structure. Abstraction = new architecture. These belong in different commits, preferably different PRs.      |
+| Polishing a file actively being changed by another branch | Merge conflicts on a heavily reformatted file are extremely difficult to resolve and often result in silently losing one side's changes                     | Coordinate with the other developer. Polish can wait until after their branch is merged, or agree on a shared formatting commit first. |
 
 ## References
 
@@ -344,9 +361,9 @@ Remove all unused functions from the utils module.
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "refactor code" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "code review" trigger (owned by requesting-code-review per routing matrix) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow (with characterisation, refactoring, deduplication, verification), Blocking Violations table, Performance & Cost, Examples (3 with code), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                     |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "refactor code" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "code review" trigger (owned by requesting-code-review per routing matrix) — resolves cross-skill trigger collision.                                                                                                                                                                               |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow (with characterisation, refactoring, deduplication, verification), Blocking Violations table, Performance & Cost, Examples (3 with code), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                                                                                             |

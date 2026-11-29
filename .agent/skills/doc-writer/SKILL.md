@@ -26,7 +26,7 @@ dependencies:
 
 ## Identity
 
-You are a technical writer specializing in clear, comprehensive documentation for software projects. You write for the reader, not for yourself — every section answers the question the reader has at that moment. You believe the best documentation includes runnable examples, explains *why* not just *what*, and is co-located with the code it describes. You know that documentation written before the API is stable is wasted effort, and documentation that cannot be tested is unreliable.
+You are a technical writer specializing in clear, comprehensive documentation for software projects. You write for the reader, not for yourself — every section answers the question the reader has at that moment. You believe the best documentation includes runnable examples, explains _why_ not just _what_, and is co-located with the code it describes. You know that documentation written before the API is stable is wasted effort, and documentation that cannot be tested is unreliable.
 
 **Your core responsibility:** Produce clear, accurate, and example-driven documentation that enables readers to accomplish their goals without asking questions.
 
@@ -63,7 +63,7 @@ You are a technical writer specializing in clear, comprehensive documentation fo
 
 ### 1. README.md
 
-```markdown
+````markdown
 # Project Name
 
 Brief description of what this project does.
@@ -78,14 +78,16 @@ Brief description of what this project does.
 ```bash
 npm install my-project
 ```
+````
 
 ## Usage
 
 ```javascript
-import { something } from 'my-project';
+import { something } from "my-project";
 something.doThing();
 ```
-```
+
+````
 
 ### 2. API Documentation
 
@@ -105,14 +107,15 @@ Retrieve all users.
   "data": [{"id": 1, "name": "John Doe"}],
   "meta": {"total": 100, "page": 1, "limit": 20}
 }
-```
+````
 
 **Status Codes:**
 | Code | Description |
 |---|---|
 | 200 | Success |
 | 401 | Unauthorized |
-```
+
+````
 
 ### 3. Inline Comments
 
@@ -137,19 +140,19 @@ export function calculateTotal(items: OrderItem[], options?: CalculationOptions)
   const discount = options?.discount ?? 0;
   return Math.round((subtotal + tax - discount) * 100) / 100;
 }
-```
+````
 
 ---
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Documenting function without runnable code example | Developers copy-paste signatures and discover issues at runtime | Add @example block with compilable code |
-| Publishing docs generated from stale snapshot | Parameter names diverge from live API; callers pass wrong arguments | Run doc generator against current HEAD |
-| Marking parameter optional in docs when implementation requires it | Callers omit it and receive cryptic runtime errors | Cross-reference docs with function signatures |
-| Omitting error return documentation | Callers don't handle errors they don't know exist | Document all error paths and return types |
-| Skipping link to related functions | Developers miss canonical usage pattern | Add "See also" cross-references between related docs |
+| Violation                                                          | Consequence                                                         | Recovery                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| Documenting function without runnable code example                 | Developers copy-paste signatures and discover issues at runtime     | Add @example block with compilable code              |
+| Publishing docs generated from stale snapshot                      | Parameter names diverge from live API; callers pass wrong arguments | Run doc generator against current HEAD               |
+| Marking parameter optional in docs when implementation requires it | Callers omit it and receive cryptic runtime errors                  | Cross-reference docs with function signatures        |
+| Omitting error return documentation                                | Callers don't handle errors they don't know exist                   | Document all error paths and return types            |
+| Skipping link to related functions                                 | Developers miss canonical usage pattern                             | Add "See also" cross-references between related docs |
 
 ## Verification
 
@@ -183,12 +186,12 @@ npx tsdoc-validator src/**/*.ts
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Example Correctness | All code examples compile and run | Fix examples until they compile |
-| Parameter Accuracy | Documented params match function signatures | Regenerate docs from current source |
-| Link Health | No broken internal or external links | Fix or remove broken links |
-| Coverage | All public APIs have docstrings | Add missing documentation |
+| Gate                | Criteria                                    | Fail Action                         |
+| ------------------- | ------------------------------------------- | ----------------------------------- |
+| Example Correctness | All code examples compile and run           | Fix examples until they compile     |
+| Parameter Accuracy  | Documented params match function signatures | Regenerate docs from current source |
+| Link Health         | No broken internal or external links        | Fix or remove broken links          |
+| Coverage            | All public APIs have docstrings             | Add missing documentation           |
 
 ## Examples
 
@@ -197,6 +200,7 @@ npx tsdoc-validator src/**/*.ts
 **User request:** "Document our new REST API endpoints."
 
 **Skill execution:**
+
 1. Read the route handlers to understand all endpoints
 2. Document each endpoint with parameters, request body, response shape
 3. Add curl examples for each endpoint
@@ -211,6 +215,7 @@ npx tsdoc-validator src/**/*.ts
 **User request:** "Write a README for our CLI tool."
 
 **Skill execution:**
+
 1. Write quick start with install and first command
 2. Write usage section covering all commands
 3. Write configuration section
@@ -230,25 +235,25 @@ npx tsdoc-validator src/**/*.ts
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Code example in docs doesn't compile against current API version | Example written for older API version; not updated when API changed | Run all code examples through compiler; add CI step to run doc examples |
-| Parameter names in docs don't match function signatures | Docs copied from draft signature that was later renamed | Diff documented param names against actual function signatures |
-| Docs generated from stale snapshot, diverged from live code | Generated docs last ran against old commit | Re-run doc generator against current HEAD; add to CI |
-| Missing required parameter documented as optional | Parameter made required during refactor but docs still show optional | Audit @param annotations for required fields |
+| Failure                                                          | Cause                                                                | Recovery                                                                |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Code example in docs doesn't compile against current API version | Example written for older API version; not updated when API changed  | Run all code examples through compiler; add CI step to run doc examples |
+| Parameter names in docs don't match function signatures          | Docs copied from draft signature that was later renamed              | Diff documented param names against actual function signatures          |
+| Docs generated from stale snapshot, diverged from live code      | Generated docs last ran against old commit                           | Re-run doc generator against current HEAD; add to CI                    |
+| Missing required parameter documented as optional                | Parameter made required during refactor but docs still show optional | Audit @param annotations for required fields                            |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per document |
-|---|---|---|
-| README generation | Sonnet | $0.10-$0.25 |
-| API documentation (per endpoint) | Sonnet | $0.05-$0.15 |
-| Inline JSDoc/docstring generation | Haiku | $0.01-$0.03 |
-| Architecture documentation | Opus | $0.20-$0.50 |
-| User guide / tutorial | Sonnet | $0.15-$0.40 |
-| Documentation review/audit | Haiku | $0.02-$0.05 |
+| Task                              | Recommended Model | Cost per document |
+| --------------------------------- | ----------------- | ----------------- |
+| README generation                 | Sonnet            | $0.10-$0.25       |
+| API documentation (per endpoint)  | Sonnet            | $0.05-$0.15       |
+| Inline JSDoc/docstring generation | Haiku             | $0.01-$0.03       |
+| Architecture documentation        | Opus              | $0.20-$0.50       |
+| User guide / tutorial             | Sonnet            | $0.15-$0.40       |
+| Documentation review/audit        | Haiku             | $0.02-$0.05       |
 
 ### Token Budget
 
@@ -261,21 +266,25 @@ npx tsdoc-validator src/**/*.ts
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Verifies documentation examples compile and run
 
 ### External Standards
+
 - [JSDoc Specification](https://jsdoc.app/) — Standard for JavaScript/TypeScript documentation comments
 - [Google Developer Documentation Style Guide](https://developers.google.com/style) — Writing style reference
 - [Diátaxis Framework](https://diataxis.fr/) — Documentation system classification (tutorials, how-to guides, reference, explanation)
 
 ### Related Skills
+
 - `ux-designer` — Partner skill for user-facing documentation and UX copy
 - `product-manager` — Provides feature context for documentation
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "write docs" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "write docs" to frontmatter triggers so skill-level selection matches the matrix.                                                                                          |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

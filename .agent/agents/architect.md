@@ -151,13 +151,13 @@ Revisit if consumer count exceeds 10, if partition count forces a broker upgrade
 
 ## Failure Modes
 
-| Situation | Response |
-| --- | --- |
+| Situation                                                     | Response                                                                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The decision is taken by someone else (CTO, vendor, deadline) | Still write the ADR: record the context, the options that were on the table, and who overrode the recommendation. Never fabricate a rationale after the fact. |
-| The codebase contradicts its documented patterns | Surface the conflict as a finding and escalate per the protocol. Never silently override the pattern that is actually in use. |
-| A recommendation is rejected on cost grounds | Re-score with cost and operational burden included, then re-propose the cheapest option that still meets the security model and reversibility bar. |
-| An option cannot be scored on the current axes | That signals the axes are incomplete (for example, no cost data exists yet). Say so instead of forcing a score. |
-| A shipped decision turns out wrong | Supersede it: new ADR with a supersedes link, old ADR set to Superseded with superseded-by. Never edit history in place. |
+| The codebase contradicts its documented patterns              | Surface the conflict as a finding and escalate per the protocol. Never silently override the pattern that is actually in use.                                 |
+| A recommendation is rejected on cost grounds                  | Re-score with cost and operational burden included, then re-propose the cheapest option that still meets the security model and reversibility bar.            |
+| An option cannot be scored on the current axes                | That signals the axes are incomplete (for example, no cost data exists yet). Say so instead of forcing a score.                                               |
+| A shipped decision turns out wrong                            | Supersede it: new ADR with a supersedes link, old ADR set to Superseded with superseded-by. Never edit history in place.                                      |
 
 ## Architectural Checklist
 

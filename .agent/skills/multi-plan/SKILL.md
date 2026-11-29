@@ -66,26 +66,30 @@ You are a multi-model orchestration specialist and synthesis engine. You operate
 ## The Protocol
 
 ### Phase 0: Pre-Planning Context Retrieval
+
 Run `search-first`, read architecture files, use `iterative-retrieval` to gather context.
 
 ### Phase 1: Parallel Analysis
+
 Distribute to Technical and UX/UI backends simultaneously.
 
 ### Phase 2: Synthesis and Conflict Resolution
+
 Collect both analyses, resolve conflicts (Security > Feasibility > UX), identify gaps.
 
 ### Output
+
 Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk Matrix, Open Questions, and Stop-Loss Criteria.
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Starting implementation before all model plans collected | Early commitment to assumptions that conflict with superior approach | Wait for all analysis before beginning implementation |
-| Accepting plan lacking per-step verification commands | Unverifiable steps cannot be confirmed complete | Add executable verification command to every step |
-| Skipping conflict resolution when plans disagree | Contradictions surface mid-implementation; costly rework | Resolve all conflicts before writing plan |
-| Treating highest-confidence model's plan as automatically correct | Confidence reflects training familiarity, not domain correctness | Cross-check high-confidence outputs against other sources |
-| Omitting rollback step for production state modifications | Failed step leaves inconsistent hybrid state | Add rollback step for every production-affecting change |
+| Violation                                                         | Consequence                                                          | Recovery                                                  |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
+| Starting implementation before all model plans collected          | Early commitment to assumptions that conflict with superior approach | Wait for all analysis before beginning implementation     |
+| Accepting plan lacking per-step verification commands             | Unverifiable steps cannot be confirmed complete                      | Add executable verification command to every step         |
+| Skipping conflict resolution when plans disagree                  | Contradictions surface mid-implementation; costly rework             | Resolve all conflicts before writing plan                 |
+| Treating highest-confidence model's plan as automatically correct | Confidence reflects training familiarity, not domain correctness     | Cross-check high-confidence outputs against other sources |
+| Omitting rollback step for production state modifications         | Failed step leaves inconsistent hybrid state                         | Add rollback step for every production-affecting change   |
 
 ## Verification
 
@@ -100,12 +104,12 @@ Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk 
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Verifiability | Every step has a runnable verification command | Add commands before considering plan complete |
-| Scope | File-level specificity (not module-level) | Narrow scope until files are identifiable |
-| Risk | Matrix covers all affected subsystems | Add missing subsystem entries |
-| Conflict Resolution | All divergences resolved or flagged | Document decision for each conflict |
+| Gate                | Criteria                                       | Fail Action                                   |
+| ------------------- | ---------------------------------------------- | --------------------------------------------- |
+| Verifiability       | Every step has a runnable verification command | Add commands before considering plan complete |
+| Scope               | File-level specificity (not module-level)      | Narrow scope until files are identifiable     |
+| Risk                | Matrix covers all affected subsystems          | Add missing subsystem entries                 |
+| Conflict Resolution | All divergences resolved or flagged            | Document decision for each conflict           |
 
 ## Examples
 
@@ -114,6 +118,7 @@ Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk 
 **User request:** "We need a real-time collaborative document editor."
 
 **Skill execution:**
+
 1. Phase 0: Run `search-first`, read architecture docs
 2. Phase 1: Parallel analysis — Technical backend evaluates WebSocket vs SSE vs CRDT, UX evaluates collaboration UI patterns
 3. Phase 2: Conflict detected — Technical recommends WebSocket but UX prefers CRDT for offline support
@@ -127,6 +132,7 @@ Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk 
 **User request:** "Plan the migration from REST to GraphQL."
 
 **Skill execution:**
+
 1. Parallel analysis: Technical finds the API gateway doesn't support GraphQL; UX estimates 3 months of UI breakage
 2. Conflict: both analyses flag the same risk — gateway incompatibility
 3. Apply stop-loss: migration requires new gateway, estimated 6 months → cost exceeds benefit
@@ -145,12 +151,12 @@ Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk 
 
 ### Model Selection
 
-| Phase | Recommended Model | Cost per run |
-|---|---|---|
-| Pre-planning context retrieval | Haiku | $0.01-$0.03 |
-| Technical analysis (up to 5 subsystems) | Sonnet | $0.15-$0.40 |
-| UX/UI analysis | Sonnet | $0.10-$0.30 |
-| Synthesis and conflict resolution | Opus | $0.20-$0.50 |
+| Phase                                   | Recommended Model | Cost per run |
+| --------------------------------------- | ----------------- | ------------ |
+| Pre-planning context retrieval          | Haiku             | $0.01-$0.03  |
+| Technical analysis (up to 5 subsystems) | Sonnet            | $0.15-$0.40  |
+| UX/UI analysis                          | Sonnet            | $0.10-$0.30  |
+| Synthesis and conflict resolution       | Opus              | $0.20-$0.50  |
 
 ### Token Budget
 
@@ -162,22 +168,26 @@ Save to `.agent/plans/<feature-name>.md` with Architecture, Logical Steps, Risk 
 ## References
 
 ### Internal Dependencies
+
 - `search-first` — Precedes multi-plan for codebase context gathering
 - `architect` — Provides architecture decisions and ADRs
 - `multi-execute` — Consumes plan artifact for implementation
 - `writing-plans` — Alternative for lower-complexity planning
 
 ### External Standards
+
 - [Architecture Decision Records (ADR)](https://adr.github.io/) — Format for documenting architectural decisions
 
 ### Related Skills
+
 - `multi-execute` — Follows multi-plan in High-Complexity Chain
 - `writing-plans` — Simpler alternative for routine tasks
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "plan comprehensive", "multi-agent planning" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                         |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "plan comprehensive", "multi-agent planning" to frontmatter triggers so skill-level selection matches the matrix.                                       |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+
 ---

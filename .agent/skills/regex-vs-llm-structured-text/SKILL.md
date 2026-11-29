@@ -156,13 +156,13 @@ def validate_with_llm(raw_text: str, current_data: dict, client) -> dict:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Confidence threshold set too low (e.g., 0.5) | Low-confidence outputs pass downstream undetected | Calibrate threshold on labelled sample of 100+ records |
-| Regex with nested quantifiers on user input | Catastrophic backtracking causes CPU spike | Audit regexes with safe-regex tool; use possessive/atomic groups |
-| LLM validation on synchronous hot path | Latency regression: 200ms p99 SLA violated | Move LLM calls to async queue; return regex result immediately |
-| LLM cost overrun (expected regex, got 100x cost) | Confidence gate too strict; nearly all records routed to LLM | Lower routing threshold; improve regex coverage above 95% |
-| Training data staleness misses new format variant | Prompt and regex not updated for format changes | Maintain golden test set with format variants |
+| Violation                                         | Consequence                                                  | Recovery                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Confidence threshold set too low (e.g., 0.5)      | Low-confidence outputs pass downstream undetected            | Calibrate threshold on labelled sample of 100+ records           |
+| Regex with nested quantifiers on user input       | Catastrophic backtracking causes CPU spike                   | Audit regexes with safe-regex tool; use possessive/atomic groups |
+| LLM validation on synchronous hot path            | Latency regression: 200ms p99 SLA violated                   | Move LLM calls to async queue; return regex result immediately   |
+| LLM cost overrun (expected regex, got 100x cost)  | Confidence gate too strict; nearly all records routed to LLM | Lower routing threshold; improve regex coverage above 95%        |
+| Training data staleness misses new format variant | Prompt and regex not updated for format changes              | Maintain golden test set with format variants                    |
 
 ## Verification
 
@@ -193,23 +193,23 @@ python test_extraction.py
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Regex Coverage | >= 95% of items handled by regex | Improve regex patterns before deploying |
-| LLM Intervention | < 10% routed to LLM on representative sample | Lower confidence threshold or improve regex |
-| Cost per 1000 docs | Within project budget | Adjust model tier or routing logic |
-| Latency p99 | Regex path < 50ms; LLM path < 2s | Optimize regex, move LLM to async |
+| Gate               | Criteria                                     | Fail Action                                 |
+| ------------------ | -------------------------------------------- | ------------------------------------------- |
+| Regex Coverage     | >= 95% of items handled by regex             | Improve regex patterns before deploying     |
+| LLM Intervention   | < 10% routed to LLM on representative sample | Lower confidence threshold or improve regex |
+| Cost per 1000 docs | Within project budget                        | Adjust model tier or routing logic          |
+| Latency p99        | Regex path < 50ms; LLM path < 2s             | Optimize regex, move LLM to async           |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended | Cost per 1000 items |
-|---|---|---|
-| Consistent pattern | Regex only | Near $0 |
-| Mixed (95% pattern, 5% edge) | Hybrid regex + Haiku | $0.01-$0.05 |
-| Free-form | LLM only (Haiku) | $0.10-$0.50 |
-| Complex reasoning | LLM only (Sonnet) | $0.50-$2.00 |
+| Task                         | Recommended          | Cost per 1000 items |
+| ---------------------------- | -------------------- | ------------------- |
+| Consistent pattern           | Regex only           | Near $0             |
+| Mixed (95% pattern, 5% edge) | Hybrid regex + Haiku | $0.01-$0.05         |
+| Free-form                    | LLM only (Haiku)     | $0.10-$0.50         |
+| Complex reasoning            | LLM only (Sonnet)    | $0.50-$2.00         |
 
 ### Parallelization
 
@@ -229,6 +229,7 @@ python test_extraction.py
 **User request:** "Extract structured data from 10,000 PDF forms. Most follow a template but some have variations."
 
 **Skill execution:**
+
 1. Apply decision framework: >90% follow pattern -> Regex first
 2. Build regex pattern for the standard template
 3. Test: regex covers 96% of forms at 100% accuracy
@@ -243,6 +244,7 @@ python test_extraction.py
 **User request:** "Extract meeting dates from free-form emails."
 
 **Skill execution:**
+
 1. Apply decision framework: no stable pattern -> LLM-only
 2. Skip regex entirely
 3. Use Haiku with structured output prompt
@@ -255,6 +257,7 @@ python test_extraction.py
 **User request:** "The parser is hanging on some inputs and using 100% CPU."
 
 **Skill execution:**
+
 1. Identify the problematic regex: uses nested quantifiers
 2. Run safe-regex: detects catastrophic backtracking
 3. Rewrite with atomic groups and possessive quantifiers
@@ -272,31 +275,34 @@ python test_extraction.py
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Confidence threshold miscalibrated, LLM passes low-confidence output downstream | Threshold set too low during development; never tuned on production distribution | Run threshold calibration on a labelled sample of 100+ real records; pick the threshold that minimises false-passes at target precision |
-| Regex has catastrophic backtracking on adversarial input causing CPU spike | Pattern uses nested quantifiers on user-controlled input; not tested against malicious strings | Audit all regexes with a backtracking analyser; replace greedy quantifiers with possessive or atomic groups |
-| LLM cost overrun on high-volume endpoint | Confidence gate threshold too strict; nearly all records routed to LLM on inputs that regex handles well | Lower the LLM routing threshold; improve regex patterns to raise coverage above 95% on representative samples before deploying |
-| Hybrid pipeline latency regression from synchronous LLM call on hot path | LLM validation inserted inline on a synchronous request handler with 200ms p99 SLA | Move LLM calls to an async queue; return regex best-effort result immediately; apply LLM correction asynchronously and store |
+| Failure                                                                         | Cause                                                                                                    | Recovery                                                                                                                                |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Confidence threshold miscalibrated, LLM passes low-confidence output downstream | Threshold set too low during development; never tuned on production distribution                         | Run threshold calibration on a labelled sample of 100+ real records; pick the threshold that minimises false-passes at target precision |
+| Regex has catastrophic backtracking on adversarial input causing CPU spike      | Pattern uses nested quantifiers on user-controlled input; not tested against malicious strings           | Audit all regexes with a backtracking analyser; replace greedy quantifiers with possessive or atomic groups                             |
+| LLM cost overrun on high-volume endpoint                                        | Confidence gate threshold too strict; nearly all records routed to LLM on inputs that regex handles well | Lower the LLM routing threshold; improve regex patterns to raise coverage above 95% on representative samples before deploying          |
+| Hybrid pipeline latency regression from synchronous LLM call on hot path        | LLM validation inserted inline on a synchronous request handler with 200ms p99 SLA                       | Move LLM calls to an async queue; return regex best-effort result immediately; apply LLM correction asynchronously and store            |
 
 ## References
 
 ### Internal Dependencies
+
 - `cost-aware-llm-pipeline` — Routes LLM calls in hybrid pipeline to cheapest viable model (Haiku)
 - `verification-loop` — Verifies extraction accuracy end-to-end
 
 ### External Standards
+
 - [OWASP Validation Regex](https://owasp.org/www-community/OWASP_Validation_Regex_Repository) — Safe regex patterns for common inputs
 - [safe-regex](https://github.com/substack/safe-regex) — Regex backtracking detection tool
 
 ### Related Skills
+
 - `cost-aware-llm-pipeline` — Partner skill for LLM cost optimization in extraction pipelines
 - `data-engineer` — Downstream consumer of extracted structured data
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                            |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
 
 ---

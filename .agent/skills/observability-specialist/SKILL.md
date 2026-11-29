@@ -159,7 +159,9 @@ export const httpRequestTotal = new Counter({
 export const metricsMiddleware = (req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
-    httpRequestDuration.labels(req.method, req.path, `${res.statusCode}`).observe((Date.now() - start) / 1000);
+    httpRequestDuration
+      .labels(req.method, req.path, `${res.statusCode}`)
+      .observe((Date.now() - start) / 1000);
     httpRequestTotal.labels(req.method, req.path, `${res.statusCode}`).inc();
   });
   next();
@@ -257,6 +259,7 @@ groups:
 ### Step 5: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Observability Configuration
 - Service: [name]
@@ -270,12 +273,12 @@ groups:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Adding a high-cardinality label (e.g., `user_id`, `request_id`) to a Prometheus metric | Creates millions of time series and causes the Prometheus server to OOM under normal traffic | Remove the high-cardinality label immediately. Replace with a lower-cardinality bucketed label (e.g., `user_tier` instead of `user_id`). Restart Prometheus with reduced retention to reclaim memory. |
-| Setting trace sampling rate to 100% in production | Floods the collector, increases latency of every instrumented request, and exhausts storage within hours | Reduce sampling to 1-10% via head-based sampling config. Use tail-based sampling for error traces only. |
-| Shipping a log line containing PII (email, token, SSN) without scrubbing | Centralized logging systems retain data for months. A single log export violates GDPR/CCPA and can result in regulatory fines. | Add a PII scrubbing transform in the logging pipeline. Rotate any leaked tokens immediately. Audit retention store for PII exposure. Delete PII-containing records. |
-| Defining an alert without a runbook link | On-call engineers cannot remediate an alert they have never seen before, extending MTTR unnecessarily | Add `annotations.runbook` to every alert rule with a valid URL to the remediation runbook. |
+| Violation                                                                              | Consequence                                                                                                                    | Recovery                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adding a high-cardinality label (e.g., `user_id`, `request_id`) to a Prometheus metric | Creates millions of time series and causes the Prometheus server to OOM under normal traffic                                   | Remove the high-cardinality label immediately. Replace with a lower-cardinality bucketed label (e.g., `user_tier` instead of `user_id`). Restart Prometheus with reduced retention to reclaim memory. |
+| Setting trace sampling rate to 100% in production                                      | Floods the collector, increases latency of every instrumented request, and exhausts storage within hours                       | Reduce sampling to 1-10% via head-based sampling config. Use tail-based sampling for error traces only.                                                                                               |
+| Shipping a log line containing PII (email, token, SSN) without scrubbing               | Centralized logging systems retain data for months. A single log export violates GDPR/CCPA and can result in regulatory fines. | Add a PII scrubbing transform in the logging pipeline. Rotate any leaked tokens immediately. Audit retention store for PII exposure. Delete PII-containing records.                                   |
+| Defining an alert without a runbook link                                               | On-call engineers cannot remediate an alert they have never seen before, extending MTTR unnecessarily                          | Add `annotations.runbook` to every alert rule with a valid URL to the remediation runbook.                                                                                                            |
 
 ## Verification
 
@@ -317,22 +320,22 @@ grep -rn "exporter\|export" tracing.ts
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Structured logging | `grep -c '"level"' <log-sample>` > 0 for each service | Change log format to structured JSON. Use a logging library that outputs JSON by default in production. |
-| Zero PII in telemetry | `grep` for email/token patterns returns 0 matches | Add PII scrubber middleware. Rotate any leaked tokens immediately. Audit retention store for PII exposure. |
-| All alerts have runbooks | Every `alert:` rule has a `runbook` annotation | For each alert rule missing a runbook, create the runbook document and add the annotation. |
-| RED metrics present | `curl /metrics` returns at least 3 metric families (request total, error info, duration) | Add missing metrics to the instrumentation. Each endpoint must expose request count, error count, and latency. |
+| Gate                     | Criteria                                                                                 | Fail Action                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Structured logging       | `grep -c '"level"' <log-sample>` > 0 for each service                                    | Change log format to structured JSON. Use a logging library that outputs JSON by default in production.        |
+| Zero PII in telemetry    | `grep` for email/token patterns returns 0 matches                                        | Add PII scrubber middleware. Rotate any leaked tokens immediately. Audit retention store for PII exposure.     |
+| All alerts have runbooks | Every `alert:` rule has a `runbook` annotation                                           | For each alert rule missing a runbook, create the runbook document and add the annotation.                     |
+| RED metrics present      | `curl /metrics` returns at least 3 metric families (request total, error info, duration) | Add missing metrics to the instrumentation. Each endpoint must expose request count, error count, and latency. |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Single-service logging + metrics instrumentation | Claude Haiku / GPT-4o Mini | 3,000-8,000 |
-| Full observability stack (logs + metrics + traces + alerts) | Claude Sonnet / GPT-4o | 10,000-25,000 |
-| Multi-service observability with distributed tracing + SLO alerts + dashboard templates | Claude Opus / GPT-4o | 25,000-60,000 |
+| Task Complexity                                                                         | Recommended Model          | Estimated Tokens |
+| --------------------------------------------------------------------------------------- | -------------------------- | ---------------- |
+| Single-service logging + metrics instrumentation                                        | Claude Haiku / GPT-4o Mini | 3,000-8,000      |
+| Full observability stack (logs + metrics + traces + alerts)                             | Claude Sonnet / GPT-4o     | 10,000-25,000    |
+| Multi-service observability with distributed tracing + SLO alerts + dashboard templates | Claude Opus / GPT-4o       | 25,000-60,000    |
 
 ### Parallelization
 
@@ -351,11 +354,13 @@ grep -rn "exporter\|export" tracing.ts
 ### Example 1: Instrumenting a New Microservice
 
 **User request:**
+
 ```
 Add observability to our new order-service — structured logging, metrics, and alerting
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: order-service runs on port 4000, Node.js, no existing instrumentation
 2. Logging: Added Winston with JSON format, correlation ID middleware
@@ -370,11 +375,13 @@ Add observability to our new order-service — structured logging, metrics, and 
 ### Example 2: Debugging a PII Leak in Logs
 
 **User request:**
+
 ```
 We found customer email addresses in our production logs — audit and fix
 ```
 
 **Skill execution:**
+
 ```
 1. Audit: grep for email patterns in last 7 days of logs — confirmed PII leakage in auth middleware
 2. Root cause: Request logging middleware serialized req.body without scrubbing
@@ -386,11 +393,11 @@ We found customer email addresses in our production logs — audit and fix
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Monitoring only the happy path | Errors and latency spikes on failure paths are invisible until a customer reports them, at which point data for diagnosis is already gone | Instrument error paths explicitly. Log every exception with full context. Track 4xx and 5xx response codes separately. |
-| Using wall-clock timestamps for distributed trace correlation | Clock skew between nodes causes spans to appear out of order, making traces unreadable | Use OpenTelemetry's built-in timestamp propagation with monotonic clocks. Never rely on `Date.now()` for trace timing. |
-| Setting trace sampling rate to 100% because "we want all the data" | Floods the collector, increases request latency, exhausts storage within hours | Use head-based sampling at 1-10% with tail-based sampling for error traces only. Adjust based on traffic volume. |
+| Anti-Pattern                                                       | Why It's Wrong                                                                                                                            | Correct Approach                                                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Monitoring only the happy path                                     | Errors and latency spikes on failure paths are invisible until a customer reports them, at which point data for diagnosis is already gone | Instrument error paths explicitly. Log every exception with full context. Track 4xx and 5xx response codes separately. |
+| Using wall-clock timestamps for distributed trace correlation      | Clock skew between nodes causes spans to appear out of order, making traces unreadable                                                    | Use OpenTelemetry's built-in timestamp propagation with monotonic clocks. Never rely on `Date.now()` for trace timing. |
+| Setting trace sampling rate to 100% because "we want all the data" | Floods the collector, increases request latency, exhausts storage within hours                                                            | Use head-based sampling at 1-10% with tail-based sampling for error traces only. Adjust based on traffic volume.       |
 
 ## References
 
@@ -417,7 +424,7 @@ We found customer email addresses in our production logs — audit and fix
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Core Principles table with enforcement, Workflow with Step 0-5, Blocking Violations table, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all logging/metrics/tracing/alerting code, dashboard templates, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Core Principles table with enforcement, Workflow with Step 0-5, Blocking Violations table, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all logging/metrics/tracing/alerting code, dashboard templates, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                                                                                                         |

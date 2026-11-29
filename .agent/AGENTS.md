@@ -174,21 +174,25 @@ Eval definition format (save to `.agent/evals/<feature-name>.eval.md`):
 Invoke specialized agents via `.agent/agents/<name>.md`:
 
 ### Development
+
 - **`tech-lead`** - Senior technical lead; focus on modularity and patterns. _(Also a skill)_
 - **`planner`** - Technical task architect; uses Z-Pattern decomposition.
 - **`architect`** - System design specialist; produces ADRs.
 
 ### Quality & Testing
+
 - **`code-reviewer`** - Quality gate specialist; focus on readability and standards.
 - **`qa-engineer`** - Testing specialist; focus on edge cases and coverage.
 - **`accessibility-auditor`** - WCAG compliance, screen reader, and inclusive design.
 - **`adversarial-tester`** - Chaos engineering, fuzz testing, and failure mode validation.
 
 ### Security & Compliance
+
 - **`security-reviewer`** - Vulnerability hunter; focus on OWASP Top 10.
 - **`data-privacy-officer`** - GDPR/CCPA/SOC2 compliance, PII discovery, consent, data retention.
 
 ### Operations & Releases
+
 - **`incident-commander`** - Production incident response, severity classification, postmortem.
 - **`release-manager`** - Versioning, changelog, rollout strategy, release coordination.
 

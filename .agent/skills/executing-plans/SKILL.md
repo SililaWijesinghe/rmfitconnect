@@ -104,21 +104,27 @@ You are a **disciplined execution specialist** who transforms plans and complex 
 Date: [YYYY-MM-DD]
 
 ## Goal
+
 [One sentence: the concrete deliverable]
 
 ## Success Criteria
+
 1. [criterion 1]
 2. [criterion 2]
 3. [criterion 3]
 
 ## Scope Boundaries
+
 IN SCOPE:
+
 - [explicit list]
 
 OUT OF SCOPE (do not touch):
+
 - [explicit list]
 
 ## Escalation Threshold
+
 If any subtask [describe condition], STOP and re-plan before continuing.
 ```
 
@@ -133,14 +139,14 @@ If any subtask [describe condition], STOP and re-plan before continuing.
 ```markdown
 ## Task Queue
 
-| ID | Subtask | Depends On | Review Gate? | Status |
-|----|---------|------------|--------------|--------|
-| 1  | Set up database schema | - | No | pending |
-| 2  | Create API endpoints | 1 | Yes (API design) | pending |
-| 3  | Add request validation | 2 | No | pending |
-| 4  | Build frontend components | 2 | No | pending |
-| 5  | Write tests | 3, 4 | Yes (coverage) | pending |
-| 6  | Final smoke test | 5 | No | pending |
+| ID  | Subtask                   | Depends On | Review Gate?     | Status  |
+| --- | ------------------------- | ---------- | ---------------- | ------- |
+| 1   | Set up database schema    | -          | No               | pending |
+| 2   | Create API endpoints      | 1          | Yes (API design) | pending |
+| 3   | Add request validation    | 2          | No               | pending |
+| 4   | Build frontend components | 2          | No               | pending |
+| 5   | Write tests               | 3, 4       | Yes (coverage)   | pending |
+| 6   | Final smoke test          | 5          | No               | pending |
 
 ### Dependency Graph
 
@@ -149,6 +155,7 @@ If any subtask [describe condition], STOP and re-plan before continuing.
 ```
 
 **Rules:**
+
 - A subtask with no dependencies can start immediately
 - A subtask with dependencies cannot start until ALL its dependencies are `completed`
 - Review gates block progression until explicitly cleared
@@ -212,6 +219,7 @@ When the plan doesn't match reality:
 4. **Communicate** significant changes to stakeholders
 
 **Escalation triggers** (stop immediately):
+
 - A dependency does not exist and cannot be created within the current task
 - A subtask reveals a requirement contradiction between two tasks
 - A completed task must be fundamentally redesigned to unblock a later task
@@ -235,18 +243,23 @@ After: Task 2 (Create API endpoints)
 Time: [timestamp]
 
 ### Decisions Made
+
 - [key decisions]
 
 ### Files Modified
+
 - [file paths]
 
 ### State to Carry Forward
+
 - [state that affects future steps]
 
 ### Current Test Status
+
 - [test results, coverage]
 
 ### Next Unblocked Tasks
+
 - [ready to start tasks]
 ```
 
@@ -269,7 +282,7 @@ Time: [timestamp]
 **Expected output:** Completed task queue + handoff block.
 **Tools to use:** Verification commands
 
-```markdown
+````markdown
 ## Handoff
 
 ```yaml
@@ -281,7 +294,9 @@ all_gates_cleared: true
 all_steps_verified: true
 de_sloppify_run: true
 ```
-```
+````
+
+````
 
 **Verification gate:** All tasks are `completed`. All review gates are cleared. De-Sloppify has run on all changed files. Handoff block is emitted.
 
@@ -333,33 +348,35 @@ git log --oneline -5
 
 # Full test suite
 rtk npm test 2>&1 | tail -5
-```
+````
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Step Verification | Each step verified locally (build/test exits 0) | Revert step to `in_progress`, re-verify |
-| Phase Verification | Full test suite passes before phase transition | Debug failures, fix, re-run verification |
-| De-Sloppify | No debug artifacts in changed files | Re-run De-Sloppify pass on all changed files |
-| Handoff Completeness | Handoff block emitted with all required fields | Add missing handoff fields before marking complete |
+| Gate                 | Criteria                                        | Fail Action                                        |
+| -------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| Step Verification    | Each step verified locally (build/test exits 0) | Revert step to `in_progress`, re-verify            |
+| Phase Verification   | Full test suite passes before phase transition  | Debug failures, fix, re-run verification           |
+| De-Sloppify          | No debug artifacts in changed files             | Re-run De-Sloppify pass on all changed files       |
+| Handoff Completeness | Handoff block emitted with all required fields  | Add missing handoff fields before marking complete |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Step Type | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple formatting/cleanup | Haiku | 1K-3K |
-| Standard feature implementation | Sonnet | 4K-8K |
-| Complex architectural decisions | Sonnet/Opus | 8K-15K |
+| Step Type                       | Recommended Model | Estimated Tokens |
+| ------------------------------- | ----------------- | ---------------- |
+| Simple formatting/cleanup       | Haiku             | 1K-3K            |
+| Standard feature implementation | Sonnet            | 4K-8K            |
+| Complex architectural decisions | Sonnet/Opus       | 8K-15K           |
 
 ### Parallelization
+
 - **Independent subtasks:** Can run in parallel if they have no dependency relationship and no shared mutable state
 - **Dependent subtasks:** Must run sequentially by definition; parallelization would cause ordering failures
 - **Research/exploration subtasks:** Can be delegated to background `explore` agents
 
 ### Context Budget
+
 - **Expected context usage:** 8K-25K per session
 - **Context preservation:** Use context snapshot files to survive interruption; write to `docs/plans/task.md` every step
 - **RTK optimization:** Always use RTK-wrapped commands (`rtk git status`, `rtk npm test`) for 60-90% token savings
@@ -371,6 +388,7 @@ rtk npm test 2>&1 | tail -5
 **Input:** Plan for "User Authentication System" (from writing-plans)
 
 **Execution flow:**
+
 1. **Pre-Flight:** Plan confirmed approved; database running; no blockers
 2. **Execution Contract:** Written to `task.md` with in/out scope and escalation threshold
 3. **Dependency Graph:** 7 subtasks mapped with dependencies — 1.1 (User model) has no dependencies, starts first
@@ -388,6 +406,7 @@ rtk npm test 2>&1 | tail -5
 **Input:** Executing Phase 2 (OAuth integration) from the auth plan. The OAuth provider API returns a different response format than documented.
 
 **Correct execution:**
+
 1. **Step 2.1 (Google OAuth):** Implementation reveals Google now requires PKCE; the plan assumed OAuth 2.0 implicit flow
 2. **Escalation Trigger:** "External API behaves differently from documented contract" — STOP
 3. **Escalation Notice written:** Document the discrepancy, options (A: update to PKCE, B: find alternative provider, C: use library that handles PKCE)
@@ -402,6 +421,7 @@ rtk npm test 2>&1 | tail -5
 **Input:** You were on Step 2.3 (handle OAuth callbacks) when the session ended. You return to a new session.
 
 **Recovery:**
+
 1. Read `task.md` — Task 2.3 is `in_progress`
 2. Read the last context snapshot — it says "OAuth callback URL configured, awaiting verification"
 3. Do NOT assume 2.3 is complete — resume from the beginning of 2.3
@@ -410,17 +430,18 @@ rtk npm test 2>&1 | tail -5
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Marking step complete on tool call success without verifying the output | A tool can return exit code 0 while producing incorrect, empty, or partial output | Add an explicit "verify output" substep after every action step; only mark complete after verification passes |
-| Executing steps without mapping dependencies first | Executing a step whose prerequisite has not completed produces a cascading failure hard to distinguish from the step's own failure | Map dependencies before execution starts; execute in topological order |
-| Never starting execution without a written plan | Without a plan there is no canonical definition of "done", making it impossible to detect scope creep, verify completion, or hand off | Never begin execution without an approved plan document |
-| Parallelizing steps that have undocumented data dependencies | A race condition between concurrent writers produces non-deterministic output | Document all data dependencies; only parallelize steps with no shared mutable state |
-| Skipping the verification step after a file edit | A partial write, encoding error, or tool failure can leave the file broken until the next consumer reads it | Always run verification immediately after any file edit |
+| Anti-Pattern                                                            | Why It's Wrong                                                                                                                        | Correct Approach                                                                                              |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Marking step complete on tool call success without verifying the output | A tool can return exit code 0 while producing incorrect, empty, or partial output                                                     | Add an explicit "verify output" substep after every action step; only mark complete after verification passes |
+| Executing steps without mapping dependencies first                      | Executing a step whose prerequisite has not completed produces a cascading failure hard to distinguish from the step's own failure    | Map dependencies before execution starts; execute in topological order                                        |
+| Never starting execution without a written plan                         | Without a plan there is no canonical definition of "done", making it impossible to detect scope creep, verify completion, or hand off | Never begin execution without an approved plan document                                                       |
+| Parallelizing steps that have undocumented data dependencies            | A race condition between concurrent writers produces non-deterministic output                                                         | Document all data dependencies; only parallelize steps with no shared mutable state                           |
+| Skipping the verification step after a file edit                        | A partial write, encoding error, or tool failure can leave the file broken until the next consumer reads it                           | Always run verification immediately after any file edit                                                       |
 
 ## References
 
 ### Internal Dependencies
+
 - `writing-plans` — Required upstream skill; provides the plan to execute
 - `verification-loop` — Required downstream skill; receives the completed execution for final verification
 - `test-driven-development` — Recommended for test-first phases within the execution
@@ -429,11 +450,13 @@ rtk npm test 2>&1 | tail -5
 - `cost-aware-llm-pipeline` — Optional; for model routing per step complexity
 
 ### External Standards
+
 - [Topological Sort (Dependency Resolution)](https://en.wikipedia.org/wiki/Topological_sorting) — Algorithm for ordering dependent tasks
 - [PERT Chart](https://en.wikipedia.org/wiki/Program_evaluation_and_review_technique) — Dependency graph visualization technique
 - [Checklist Manifesto (Gawande)](https://en.wikipedia.org/wiki/The_Checklist_Manifesto) — Verification before progression philosophy
 
 ### Related Skills
+
 - `writing-plans` — Precedes executing-plans; produces the plan consumed here
 - `verification-loop` — Follows executing-plans; provides final verification
 - `multi-execute` — Alternative for parallelizable tasks with no dependency ordering
@@ -441,8 +464,8 @@ rtk npm test 2>&1 | tail -5
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "implement feature" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge case (escalation, interruption recovery), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; enhanced dependency graph section |
-| 1.0.0 | 2024-01-15 | Initial version — disciplined plan execution with dependency resolution, review gates, and progress tracking |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "implement feature" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                                                                                      |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge case (escalation, interruption recovery), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; enhanced dependency graph section |
+| 1.0.0   | 2024-01-15 | Initial version — disciplined plan execution with dependency resolution, review gates, and progress tracking                                                                                                                                                                                                                                                                                          |

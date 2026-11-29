@@ -95,13 +95,13 @@ RICE Score = (Reach x Impact x Confidence) / Effort
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Writing user story without acceptance criteria | Every developer interprets differently; inconsistent implementation | Halt implementation until >= 2 Given/When/Then criteria exist |
-| Prioritizing feature without hypothesis about impact | Feature cannot be evaluated after shipping; unvalidated scope accumulates | Connect every feature to measurable outcome before prioritizing |
-| Skipping Definition of Done before sprint start | "Done" means different things to dev, QA, product; sprint never closes | Publish DoD checklist before sprint starts; block stories without DoD |
-| Scoping MVP by adding features | Results in full product labeled as MVP | Cut until cutting more would invalidate learning goal |
-| Writing requirements without technical stakeholder input | Hidden impossibilities surface mid-sprint and collapse estimates | Consult technical stakeholder before finalizing requirements |
+| Violation                                                | Consequence                                                               | Recovery                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Writing user story without acceptance criteria           | Every developer interprets differently; inconsistent implementation       | Halt implementation until >= 2 Given/When/Then criteria exist         |
+| Prioritizing feature without hypothesis about impact     | Feature cannot be evaluated after shipping; unvalidated scope accumulates | Connect every feature to measurable outcome before prioritizing       |
+| Skipping Definition of Done before sprint start          | "Done" means different things to dev, QA, product; sprint never closes    | Publish DoD checklist before sprint starts; block stories without DoD |
+| Scoping MVP by adding features                           | Results in full product labeled as MVP                                    | Cut until cutting more would invalidate learning goal                 |
+| Writing requirements without technical stakeholder input | Hidden impossibilities surface mid-sprint and collapse estimates          | Consult technical stakeholder before finalizing requirements          |
 
 ## Verification
 
@@ -130,12 +130,12 @@ python -c "total=sum([5,3,8,5]); capacity=45; print(f'Backlog: {total} points / 
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Story Completeness | All 3 user story fields populated (user, goal, benefit) | Reject incomplete stories |
-| Acceptance Criteria | >= 1 Given/When/Then per story | Block story from sprint |
-| Estimate | All sprint stories have story points | Cannot plan capacity |
-| DoD | Definition of Done published before sprint | Delay sprint start |
+| Gate                | Criteria                                                | Fail Action               |
+| ------------------- | ------------------------------------------------------- | ------------------------- |
+| Story Completeness  | All 3 user story fields populated (user, goal, benefit) | Reject incomplete stories |
+| Acceptance Criteria | >= 1 Given/When/Then per story                          | Block story from sprint   |
+| Estimate            | All sprint stories have story points                    | Cannot plan capacity      |
+| DoD                 | Definition of Done published before sprint              | Delay sprint start        |
 
 ## Examples
 
@@ -144,6 +144,7 @@ python -c "total=sum([5,3,8,5]); capacity=45; print(f'Backlog: {total} points / 
 **User request:** "We need a password reset feature."
 
 **Skill execution:**
+
 1. Write user story with all 3 fields
 2. Add acceptance criteria: valid email -> reset link sent, invalid email -> error shown, expired link -> error shown
 3. Add dependencies: email service configured
@@ -157,6 +158,7 @@ python -c "total=sum([5,3,8,5]); capacity=45; print(f'Backlog: {total} points / 
 **User request:** "Define the MVP for our new notification system."
 
 **Skill execution:**
+
 1. List all desired features: in-app notifications, email notifications, push notifications, digest, preferences, history
 2. Identify the learning goal: will users engage with in-app notifications?
 3. Cut: email (can add later), push (infrastructure heavy), digest (post-MVP), history (post-MVP)
@@ -175,25 +177,25 @@ python -c "total=sum([5,3,8,5]); capacity=45; print(f'Backlog: {total} points / 
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| User story has no acceptance criteria, developer implements wrong behaviour | Story written as wish with no Given/When/Then tests | Halt implementation until criteria written and reviewed |
-| Feature scoped as MVP but stakeholders treat as final product | "MVP" not defined as learning milestone with follow-up iteration planned | Document MVP scope; explicitly call out excluded features |
-| Priority stack-ranked without effort estimates, causing overcommit | Ordered by value alone; no velocity check | Add estimates to all top-10 items before planning; enforce capacity limit |
-| "Done" definition missing, causing indefinite QA loop | No DoD checklist agreed upon | Publish DoD before sprint starts |
+| Failure                                                                     | Cause                                                                    | Recovery                                                                  |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| User story has no acceptance criteria, developer implements wrong behaviour | Story written as wish with no Given/When/Then tests                      | Halt implementation until criteria written and reviewed                   |
+| Feature scoped as MVP but stakeholders treat as final product               | "MVP" not defined as learning milestone with follow-up iteration planned | Document MVP scope; explicitly call out excluded features                 |
+| Priority stack-ranked without effort estimates, causing overcommit          | Ordered by value alone; no velocity check                                | Add estimates to all top-10 items before planning; enforce capacity limit |
+| "Done" definition missing, causing indefinite QA loop                       | No DoD checklist agreed upon                                             | Publish DoD before sprint starts                                          |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per session |
-|---|---|---|
-| User story creation (per story) | Sonnet | $0.05-$0.15 |
-| RICE scoring (10 features) | Haiku | $0.02-$0.05 |
-| Sprint planning (backlog grooming) | Sonnet | $0.10-$0.25 |
-| MVP definition / scope cutting | Opus | $0.15-$0.40 |
-| Roadmap creation | Sonnet | $0.10-$0.30 |
-| Acceptance criteria review | Haiku | $0.01-$0.03 |
+| Task                               | Recommended Model | Cost per session |
+| ---------------------------------- | ----------------- | ---------------- |
+| User story creation (per story)    | Sonnet            | $0.05-$0.15      |
+| RICE scoring (10 features)         | Haiku             | $0.02-$0.05      |
+| Sprint planning (backlog grooming) | Sonnet            | $0.10-$0.25      |
+| MVP definition / scope cutting     | Opus              | $0.15-$0.40      |
+| Roadmap creation                   | Sonnet            | $0.10-$0.30      |
+| Acceptance criteria review         | Haiku             | $0.01-$0.03      |
 
 ### Token Budget
 
@@ -206,22 +208,26 @@ python -c "total=sum([5,3,8,5]); capacity=45; print(f'Backlog: {total} points / 
 ## References
 
 ### Internal Dependencies
+
 - `tech-lead` — Provides technical feasibility input during requirements definition
 - `writing-plans` — Converts user stories into implementation plans
 - `verification-loop` — Verifies acceptance criteria are met
 
 ### External Standards
+
 - [RICE Prioritization Framework](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/) — Reach, Impact, Confidence, Effort
-- [INVEST Model](https://en.wikipedia.org/wiki/INVEST_(mnemonic)) — Good user story criteria
+- [INVEST Model](<https://en.wikipedia.org/wiki/INVEST_(mnemonic)>) — Good user story criteria
 
 ### Related Skills
+
 - `writing-plans` — Follows product-manager for implementation planning
 - `tech-lead` — Partner skill for technical feasibility assessment
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "plan feature" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "plan feature" to frontmatter triggers so skill-level selection matches the matrix.                                                                                        |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

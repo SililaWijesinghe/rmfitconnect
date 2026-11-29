@@ -87,6 +87,7 @@ Before creating or modifying any pipeline:
 **Tools to use:** YAML editor, `actionlint` (GitHub Actions), `gitlab-ci-lint`
 
 **Minimum pipeline (GitHub Actions):**
+
 ```yaml
 name: CI
 on:
@@ -140,13 +141,13 @@ jobs:
 
 ```yaml
 security:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run npm audit
-        run: npm audit --audit-level=high
-      - name: Run CodeQL
-        uses: github/codeql-action/analyze@v3
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+    - name: Run npm audit
+      run: npm audit --audit-level=high
+    - name: Run CodeQL
+      uses: github/codeql-action/analyze@v3
 ```
 
 **Verification gate:** Inject a known-bad input (e.g., a lint error) and confirm the relevant step fails.
@@ -159,19 +160,19 @@ security:
 
 ```yaml
 deploy-staging:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: staging
-    steps:
-      - run: kubectl set image deployment/app app=myapp:${{ github.sha }}
-      - run: curl --fail https://staging.example.com/health
+  needs: build
+  runs-on: ubuntu-latest
+  environment: staging
+  steps:
+    - run: kubectl set image deployment/app app=myapp:${{ github.sha }}
+    - run: curl --fail https://staging.example.com/health
 
 deploy-prod:
-    needs: deploy-staging
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - run: echo "Deploying ${{ github.sha }} to production"
+  needs: deploy-staging
+  runs-on: ubuntu-latest
+  environment: production
+  steps:
+    - run: echo "Deploying ${{ github.sha }} to production"
 ```
 
 **Verification gate:** Pipeline deploys to staging first; production deployment requires manual approval or passing smoke tests.
@@ -201,6 +202,7 @@ echo "const x = " > src/test-bad-input.js && git add -A && git commit -m "test: 
 ### Step 6: Handoff & Output
 
 **Required output format:**
+
 ```
 ## CI/CD Pipeline Configuration
 - Provider: [GitHub Actions / GitLab CI]
@@ -214,12 +216,12 @@ echo "const x = " > src/test-bad-input.js && git add -A && git commit -m "test: 
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Storing secrets in CI environment variables defined in YAML | YAML files are committed to version control — any secret visible in the file history is permanently compromised even after rotation | Remove the secret from YAML. Add it to the CI provider's encrypted secrets store. Rotate the exposed secret immediately. |
-| Pinning CI actions or Docker images to mutable tags (`latest`, `main`) | A silent upstream update changes pipeline behavior without any change to your repository, making failures non-reproducible | Pin all actions to SHA digests or strict semver tags (`actions/checkout@v4` is acceptable; `actions/checkout@main` is not). |
-| Running all CI jobs unconditionally on every push | Expensive jobs (E2E tests, Docker builds) run on every commit to every branch, wasting compute budget and slowing feedback | Use path filters and conditional triggers. Only run E2E tests when `tests/e2e/` or `src/` changes. Exclude draft PRs. |
-| Defining CI configuration without a local validation step | A syntax error in CI config is only discovered after a push, blocking the entire team's pipeline | Run `actionlint` or `gitlab-ci-lint` in a pre-push hook or as the first step in the pipeline itself. |
+| Violation                                                              | Consequence                                                                                                                         | Recovery                                                                                                                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Storing secrets in CI environment variables defined in YAML            | YAML files are committed to version control — any secret visible in the file history is permanently compromised even after rotation | Remove the secret from YAML. Add it to the CI provider's encrypted secrets store. Rotate the exposed secret immediately.    |
+| Pinning CI actions or Docker images to mutable tags (`latest`, `main`) | A silent upstream update changes pipeline behavior without any change to your repository, making failures non-reproducible          | Pin all actions to SHA digests or strict semver tags (`actions/checkout@v4` is acceptable; `actions/checkout@main` is not). |
+| Running all CI jobs unconditionally on every push                      | Expensive jobs (E2E tests, Docker builds) run on every commit to every branch, wasting compute budget and slowing feedback          | Use path filters and conditional triggers. Only run E2E tests when `tests/e2e/` or `src/` changes. Exclude draft PRs.       |
+| Defining CI configuration without a local validation step              | A syntax error in CI config is only discovered after a push, blocking the entire team's pipeline                                    | Run `actionlint` or `gitlab-ci-lint` in a pre-push hook or as the first step in the pipeline itself.                        |
 
 ## Verification
 
@@ -254,22 +256,22 @@ git push origin feature/test-pipeline --no-verify
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Syntax validation | `actionlint` or `gitlab-ci-lint` exits 0 | Fix YAML syntax errors. Validate again before pushing. |
-| No secrets in YAML | `grep` for `password/secret/api_key` in YAML returns 0 | Remove from YAML, add to CI secrets store. Rotate exposed secrets. |
-| Cache optimization | Cache key uses `hashFiles` — at least one match per workflow | Add cache step with lockfile-hash key. Second run should be >3x faster. |
-| Deployment gating | Production deploy requires staging pass or manual approval | Add `environment: production` with required reviewers. Add staging smoke test step. |
+| Gate               | Criteria                                                     | Fail Action                                                                         |
+| ------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Syntax validation  | `actionlint` or `gitlab-ci-lint` exits 0                     | Fix YAML syntax errors. Validate again before pushing.                              |
+| No secrets in YAML | `grep` for `password/secret/api_key` in YAML returns 0       | Remove from YAML, add to CI secrets store. Rotate exposed secrets.                  |
+| Cache optimization | Cache key uses `hashFiles` — at least one match per workflow | Add cache step with lockfile-hash key. Second run should be >3x faster.             |
+| Deployment gating  | Production deploy requires staging pass or manual approval   | Add `environment: production` with required reviewers. Add staging smoke test step. |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple pipeline (lint → test → build) | Claude Haiku / GPT-4o Mini | 3,000-6,000 |
-| Full pipeline with caching, matrix, security scan | Claude Sonnet / GPT-4o | 8,000-18,000 |
-| Complex multi-environment deployment pipeline | Claude Opus / GPT-4o | 18,000-40,000 |
+| Task Complexity                                   | Recommended Model          | Estimated Tokens |
+| ------------------------------------------------- | -------------------------- | ---------------- |
+| Simple pipeline (lint → test → build)             | Claude Haiku / GPT-4o Mini | 3,000-6,000      |
+| Full pipeline with caching, matrix, security scan | Claude Sonnet / GPT-4o     | 8,000-18,000     |
+| Complex multi-environment deployment pipeline     | Claude Opus / GPT-4o       | 18,000-40,000    |
 
 ### Parallelization
 
@@ -287,11 +289,13 @@ git push origin feature/test-pipeline --no-verify
 ### Example 1: Setting Up Initial CI Pipeline
 
 **User request:**
+
 ```
 Set up CI for our Node.js project — lint, typecheck, test with coverage, build
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Identified GitHub Actions, Node 20, existing package.json with scripts
 2. Created .github/workflows/ci.yml with 4 stages: lint → typecheck → test → build
@@ -304,11 +308,13 @@ Set up CI for our Node.js project — lint, typecheck, test with coverage, build
 ### Example 2: Adding Security Scanning and Deployment Gating
 
 **User request:**
+
 ```
 Add security scanning and a staging→prod deployment pipe to our existing CI
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Verified existing ci.yml, checked available secrets in GitHub
 2. Added security.yml with npm audit + CodeQL scanning
@@ -320,11 +326,11 @@ Add security scanning and a staging→prod deployment pipe to our existing CI
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Sending notifications to the entire team on every failure | Alert fatigue causes engineers to ignore notifications. A real production-blocking failure goes unnoticed in the noise. | Notify only the commit author and the on-call engineer. Use `@mention` sparingly. Escalate to team channel only after 2 consecutive failures. |
-| Deploying database schema changes in the same release as application code | A failed app deploy cannot be rolled back independently of the schema change, leaving the DB in an inconsistent state | Separate DB migration from application deploy. Use `prisma migrate deploy` in a pre-deploy step with rollback capability. |
-| Using `on: push` without path filters for large monorepos | The pipeline triggers on every commit to every directory, even when only docs or configs change | Add path filters: `paths: ["src/**", "tests/**", "package.json"]`. Use `paths-ignore` for docs and CI configs. |
+| Anti-Pattern                                                              | Why It's Wrong                                                                                                          | Correct Approach                                                                                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sending notifications to the entire team on every failure                 | Alert fatigue causes engineers to ignore notifications. A real production-blocking failure goes unnoticed in the noise. | Notify only the commit author and the on-call engineer. Use `@mention` sparingly. Escalate to team channel only after 2 consecutive failures. |
+| Deploying database schema changes in the same release as application code | A failed app deploy cannot be rolled back independently of the schema change, leaving the DB in an inconsistent state   | Separate DB migration from application deploy. Use `prisma migrate deploy` in a pre-deploy step with rollback capability.                     |
+| Using `on: push` without path filters for large monorepos                 | The pipeline triggers on every commit to every directory, even when only docs or configs change                         | Add path filters: `paths: ["src/**", "tests/**", "package.json"]`. Use `paths-ignore` for docs and CI configs.                                |
 
 ## References
 
@@ -352,9 +358,9 @@ Add security scanning and a staging→prod deployment pipe to our existing CI
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "deploy", "release" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed bare "workflow" trigger (ambiguous with mega-mind; kept CI-specific phrases). |
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow with Step 0-6, Blocking Violations, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all GitHub Actions/GitLab CI templates, best practices, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                        |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "deploy", "release" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                               |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed bare "workflow" trigger (ambiguous with mega-mind; kept CI-specific phrases).                                                                                                                                                                                                         |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow with Step 0-6, Blocking Violations, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all GitHub Actions/GitLab CI templates, best practices, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                |

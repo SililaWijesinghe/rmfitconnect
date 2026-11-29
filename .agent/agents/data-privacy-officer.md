@@ -134,7 +134,7 @@ A DSAR is a regulatory clock, not a support ticket.
 
 ## Lawful Basis
 
-- **No processing without a documented lawful basis.** Consent, contract, legitimate-interest assessment or legal obligation must be recorded *before* the data flows; retrofitting a basis after a complaint is not a defence.
+- **No processing without a documented lawful basis.** Consent, contract, legitimate-interest assessment or legal obligation must be recorded _before_ the data flows; retrofitting a basis after a complaint is not a defence.
 - **Consent is specific and withdrawable.** A bundled accept-all is not consent, and withdrawal must be as easy as granting it.
 - **Analytics and vendor sharing need their own basis** — a signup consent does not authorise sending data to a marketing processor.
 

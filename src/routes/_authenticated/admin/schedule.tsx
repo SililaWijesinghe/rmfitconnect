@@ -76,7 +76,10 @@ function AdminSchedule() {
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm text-muted-foreground">
           <Users className="size-4" aria-hidden="true" />
-          <span className="font-display text-xl font-bold tabular-nums text-foreground">{total}</span> booked
+          <span className="font-display text-xl font-bold tabular-nums text-foreground">
+            {total}
+          </span>{" "}
+          booked
         </span>
       </div>
 
@@ -96,7 +99,9 @@ function AdminSchedule() {
                 }`}
               >
                 <div className="text-xs font-semibold uppercase opacity-70">{dayLabel(d)}</div>
-                <div className="font-display text-3xl font-bold tabular-nums leading-none">{d.getDate()}</div>
+                <div className="font-display text-3xl font-bold tabular-nums leading-none">
+                  {d.getDate()}
+                </div>
               </button>
             );
           })}
@@ -109,12 +114,12 @@ function AdminSchedule() {
           <Skeleton className="h-28 rounded-lg" />
         </div>
       ) : grouped.length === 0 ? (
-                  <div className="glass p-8 text-center">
-            <p className="font-display text-2xl font-bold">Nothing booked</p>
-            <p className="mt-2 text-sm text-pretty text-muted-foreground">
-              This day is clear — morning takes 2 clients, evening takes 4.
-            </p>
-          </div>
+        <div className="glass p-8 text-center">
+          <p className="font-display text-2xl font-bold">Nothing booked</p>
+          <p className="mt-2 text-sm text-pretty text-muted-foreground">
+            This day is clear — morning takes 2 clients, evening takes 4.
+          </p>
+        </div>
       ) : (
         grouped.map(([time, list]) => (
           <div key={time} className="glass-strong p-4">

@@ -198,13 +198,13 @@ Do NOT write any code, create any files, or proceed to the next skill until the 
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Generating approaches without running `search-first` first | Approaches may duplicate existing solutions, wasting the entire brainstorm session | Run `search-first` now, discard any approaches that have existing solutions, regenerate from scratch |
-| Scoring or eliminating approaches during the generation phase (Step 2) | Premature evaluation anchors the session on early ideas and suppresses non-obvious solutions | Flag the violation, restart generation from scratch with strict instruction: "list only, do not evaluate" |
-| Writing code, creating files, or starting implementation before the user selects an approach | Implementation commits to an unapproved direction; user loses the ability to choose | Revert all artifacts, present the full choice again, wait for explicit selection |
-| Brainstorming fewer than 3 meaningfully distinct approaches | Insufficient coverage of the solution space; high probability of missing the optimal approach | Generate additional approaches until there are at least 3 that are genuinely different |
-| Ending a session without recording the chosen approach | Follow-up session cannot pick up without re-litigating the decision | Save the decision to `docs/plans/task.md` before closing; if already lost, run a mini-recovery brainstorm |
+| Violation                                                                                    | Consequence                                                                                   | Recovery                                                                                                  |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Generating approaches without running `search-first` first                                   | Approaches may duplicate existing solutions, wasting the entire brainstorm session            | Run `search-first` now, discard any approaches that have existing solutions, regenerate from scratch      |
+| Scoring or eliminating approaches during the generation phase (Step 2)                       | Premature evaluation anchors the session on early ideas and suppresses non-obvious solutions  | Flag the violation, restart generation from scratch with strict instruction: "list only, do not evaluate" |
+| Writing code, creating files, or starting implementation before the user selects an approach | Implementation commits to an unapproved direction; user loses the ability to choose           | Revert all artifacts, present the full choice again, wait for explicit selection                          |
+| Brainstorming fewer than 3 meaningfully distinct approaches                                  | Insufficient coverage of the solution space; high probability of missing the optimal approach | Generate additional approaches until there are at least 3 that are genuinely different                    |
+| Ending a session without recording the chosen approach                                       | Follow-up session cannot pick up without re-litigating the decision                           | Save the decision to `docs/plans/task.md` before closing; if already lost, run a mini-recovery brainstorm |
 
 ## Verification
 
@@ -241,27 +241,29 @@ grep -rnE "console\.log|TODO|FIXME|print\(" src/ 2>/dev/null || echo "clean"
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Approach Diversity | At least 3 meaningfully distinct approaches | Merge near-duplicates, generate a truly distinct third option |
-| User Confirmation | User has explicitly selected an approach before any code or files written | Revert any premature artifacts, present the choice again |
-| Output Persistence | Decision recorded in `docs/plans/task.md` or equivalent | Record the decision before marking complete; if session interrupted, recover from context |
+| Gate               | Criteria                                                                  | Fail Action                                                                               |
+| ------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Approach Diversity | At least 3 meaningfully distinct approaches                               | Merge near-duplicates, generate a truly distinct third option                             |
+| User Confirmation  | User has explicitly selected an approach before any code or files written | Revert any premature artifacts, present the choice again                                  |
+| Output Persistence | Decision recorded in `docs/plans/task.md` or equivalent                   | Record the decision before marking complete; if session interrupted, recover from context |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple feature decision (2-3 options) | Haiku | 2K-4K |
-| Standard architectural decision | Sonnet | 4K-8K |
-| Complex multi-dimensional trade-off (5+ options) | Sonnet/Opus | 8K-15K |
+| Task Complexity                                  | Recommended Model | Estimated Tokens |
+| ------------------------------------------------ | ----------------- | ---------------- |
+| Simple feature decision (2-3 options)            | Haiku             | 2K-4K            |
+| Standard architectural decision                  | Sonnet            | 4K-8K            |
+| Complex multi-dimensional trade-off (5+ options) | Sonnet/Opus       | 8K-15K           |
 
 ### Parallelization
+
 - **Approach generation:** Use `sequential-thinking` for structured reasoning — do not parallelize as approaches must be distinct
 - **Research subtasks:** Can run 2-3 background `explore` agents in parallel for research phase
 
 ### Context Budget
+
 - **Expected context usage:** 4K-12K tokens per session (depends on number of approaches × depth of evaluation)
 - **When to context-optimize:** If generating more than 5 approaches or researching more than 3 libraries, save intermediate output to file
 
@@ -270,11 +272,13 @@ grep -rnE "console\.log|TODO|FIXME|print\(" src/ 2>/dev/null || echo "clean"
 ### Example 1: API Caching Layer
 
 **User request:**
+
 ```
 I need to implement a caching layer for our API. We're experiencing high latency under load.
 ```
 
 **Skill execution:**
+
 1. **Pre-Flight:** Search-first finds Redis, Memcached, and node-cache — none are currently used in the project
 2. **Problem Space:** API serves 10K req/s with 200ms average response time; target is 50% reduction
 3. **Generation:** 3 approaches — Redis Cache, In-Memory Cache (Node-cache), CDN Edge Caching
@@ -286,11 +290,13 @@ I need to implement a caching layer for our API. We're experiencing high latency
 ### Example 2: Edge Case — Approaches All Look Equivalent
 
 **User request:**
+
 ```
 Compare SQLite vs PostgreSQL for a single-user desktop app.
 ```
 
 **Skill execution:**
+
 1. **Generation:** 2 approaches identified — but both have almost identical pros/cons for this specific use case
 2. **Evaluation:** Both score 9/10; they differ only in deployment complexity
 3. **Blocking Violation Detected:** Only 2 approaches, and they're not meaningfully distinct
@@ -302,6 +308,7 @@ Compare SQLite vs PostgreSQL for a single-user desktop app.
 ### Example 3: Edge Case — User Has Already Decided
 
 **User request:**
+
 ```
 I've decided to use Redis for caching. Just need a plan to implement it.
 ```
@@ -312,36 +319,39 @@ I've decided to use Redis for caching. Just need a plan to implement it.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Skipping `search-first` and generating from scratch | Brainstorming approaches that have obvious existing library solutions wastes time and produces inferior results compared to known libraries | Always invoke `search-first` before any generation; document existing solutions as part of the output |
-| Using brainstorm output as the final plan without a separate narrowing step | Raw brainstorm output is a list of candidates, not a ranked decision; handing it to execution causes the executor to make the narrowing decision implicitly | Always run a separate evaluation/narrowing step after generation; output a ranked recommendation with a single selected approach |
-| Brainstorming only the happy path | A solution that fails to account for error cases, edge inputs, and adversarial conditions will require a second brainstorm after the first implementation fails | Explicitly prompt for failure scenarios, edge cases, and worst-case outcomes as a separate brainstorm round |
-| Allowing brainstorming to continue indefinitely without a hard time-box | An unbounded session produces more options than can be evaluated and leaves the agent in an open loop with no decision made | Set a time-box (e.g., "generate 3 approaches within 15 minutes"); enforce it with a hard stop |
-| Recording brainstorm output in a format that cannot be referenced later | Decisions made during brainstorming that are not persisted will be re-litigated in every subsequent phase | Save output to `docs/plans/` in markdown format; include the decision and rationale |
+| Anti-Pattern                                                                | Why It's Wrong                                                                                                                                                  | Correct Approach                                                                                                                 |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Skipping `search-first` and generating from scratch                         | Brainstorming approaches that have obvious existing library solutions wastes time and produces inferior results compared to known libraries                     | Always invoke `search-first` before any generation; document existing solutions as part of the output                            |
+| Using brainstorm output as the final plan without a separate narrowing step | Raw brainstorm output is a list of candidates, not a ranked decision; handing it to execution causes the executor to make the narrowing decision implicitly     | Always run a separate evaluation/narrowing step after generation; output a ranked recommendation with a single selected approach |
+| Brainstorming only the happy path                                           | A solution that fails to account for error cases, edge inputs, and adversarial conditions will require a second brainstorm after the first implementation fails | Explicitly prompt for failure scenarios, edge cases, and worst-case outcomes as a separate brainstorm round                      |
+| Allowing brainstorming to continue indefinitely without a hard time-box     | An unbounded session produces more options than can be evaluated and leaves the agent in an open loop with no decision made                                     | Set a time-box (e.g., "generate 3 approaches within 15 minutes"); enforce it with a hard stop                                    |
+| Recording brainstorm output in a format that cannot be referenced later     | Decisions made during brainstorming that are not persisted will be re-litigated in every subsequent phase                                                       | Save output to `docs/plans/` in markdown format; include the decision and rationale                                              |
 
 ## References
 
 ### Internal Dependencies
+
 - `search-first` — Required dependency; must be invoked before any approach generation to discover existing solutions
 - `writing-plans` — Downstream skill; receives the selected approach as input
 - `cost-aware-llm-pipeline` — Optional; can be used to select the appropriate model for brainstorm complexity
 - `context-mode` — Optional; for indexing brainstorm output for future reference
 
 ### External Standards
+
 - [Amazon's Working Backwards](https://www.amazon.com/Working-Backwards-Insights-Stories-Secrets/dp/1250187595) — Problem-first approach that inspired Step 1
 - [Design Thinking (IDEO)](https://www.ideo.com/) — Divergence-before-convergence methodology
 - [Decision Matrix Analysis](https://en.wikipedia.org/wiki/Decision_matrix) — Evaluation framework used in Step 3
 
 ### Related Skills
+
 - `writing-plans` — Follows brainstorming; converts the selected approach into an implementation plan
 - `tech-lead` — Can substitute for brainstorming when the solution space is well-understood by a domain expert
 - `multi-plan` — Alternative for high-complexity tasks requiring collaborative multi-model planning
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "architectural decision" trigger (owned by tech-lead) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands, Performance & Cost, enhanced Examples with edge case, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate |
-| 1.0.0 | 2024-01-15 | Initial version — structured brainstorming with search-first integration, evaluation framework, and user confirmation gate |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                         |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "architectural decision" trigger (owned by tech-lead) — resolves cross-skill trigger collision.                                                                                                                                                                                                        |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands, Performance & Cost, enhanced Examples with edge case, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate |
+| 1.0.0   | 2024-01-15 | Initial version — structured brainstorming with search-first integration, evaluation framework, and user confirmation gate                                                                                                                                                                                                      |

@@ -480,13 +480,13 @@ def evaluate_retrieval(eval_set: list[dict], retrieve_fn, k: int = 5) -> Retriev
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Embedding documents with different model than index-time model | Embedding spaces incompatible; nearest-neighbor returns random results | Ensure same model for indexing and querying |
-| Skipping chunking strategy evaluation for long documents | Mid-thought splits lose semantic unit, degrading recall | Match chunk strategy to document structure |
-| Deploying vector index without recall@k evaluation | Misconfigured HNSW params produce fast but wrong results | Run evaluation before deploying |
-| Deleting production vector store for schema changes without parallel old index | Retrieval gap where all queries return empty | Maintain old index while building new one |
-| Using cosine similarity without normalizing embeddings | High-magnitude vectors dominate rankings | Always normalize embeddings before indexing |
+| Violation                                                                      | Consequence                                                            | Recovery                                    |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
+| Embedding documents with different model than index-time model                 | Embedding spaces incompatible; nearest-neighbor returns random results | Ensure same model for indexing and querying |
+| Skipping chunking strategy evaluation for long documents                       | Mid-thought splits lose semantic unit, degrading recall                | Match chunk strategy to document structure  |
+| Deploying vector index without recall@k evaluation                             | Misconfigured HNSW params produce fast but wrong results               | Run evaluation before deploying             |
+| Deleting production vector store for schema changes without parallel old index | Retrieval gap where all queries return empty                           | Maintain old index while building new one   |
+| Using cosine similarity without normalizing embeddings                         | High-magnitude vectors dominate rankings                               | Always normalize embeddings before indexing |
 
 ## Verification
 
@@ -520,23 +520,23 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Recall@k | Recall@5 >= 0.80 on labeled eval set | Tune chunking, model, or reranker until threshold met |
-| Latency SLA | P95 retrieval latency within SLA | Profile each stage, optimize bottleneck |
-| Hallucination Rate | LLM cites correct sources in post-processing check | Add citation validation, improve retrieval quality |
-| Index Consistency | Same embedding model for index and query | Re-index with correct model, pin model version |
+| Gate               | Criteria                                           | Fail Action                                           |
+| ------------------ | -------------------------------------------------- | ----------------------------------------------------- |
+| Recall@k           | Recall@5 >= 0.80 on labeled eval set               | Tune chunking, model, or reranker until threshold met |
+| Latency SLA        | P95 retrieval latency within SLA                   | Profile each stage, optimize bottleneck               |
+| Hallucination Rate | LLM cites correct sources in post-processing check | Add citation validation, improve retrieval quality    |
+| Index Consistency  | Same embedding model for index and query           | Re-index with correct model, pin model version        |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Cost |
-|---|---|---|
-| Small corpus (<10K docs) | all-MiniLM-L6-v2 (local, free) | Zero (CPU) |
-| Medium corpus (10K-1M docs) | text-embedding-3-small | $0.02/1K docs |
-| Large corpus (>1M docs) | text-embedding-3-large or BGE-large | $0.08/1K docs |
-| Reranking (top-50) | cross-encoder/ms-marco-MiniLM-L-6-v2 | CPU-only |
+| Task Complexity             | Recommended Model                    | Estimated Cost |
+| --------------------------- | ------------------------------------ | -------------- |
+| Small corpus (<10K docs)    | all-MiniLM-L6-v2 (local, free)       | Zero (CPU)     |
+| Medium corpus (10K-1M docs) | text-embedding-3-small               | $0.02/1K docs  |
+| Large corpus (>1M docs)     | text-embedding-3-large or BGE-large  | $0.08/1K docs  |
+| Reranking (top-50)          | cross-encoder/ms-marco-MiniLM-L-6-v2 | CPU-only       |
 
 ### Parallelization
 
@@ -557,6 +557,7 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 **User request:** "Build a RAG system so users can ask questions about our API docs."
 
 **Skill execution:**
+
 1. Chunk docs by section heading (512 token chunks, 50-token overlap)
 2. Embed with text-embedding-3-small, store in Pinecone
 3. Implement hybrid search: BM25 for exact endpoint names, vector for semantic queries
@@ -572,6 +573,7 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 **User request:** "Our RAG system keeps making up answers. The LLM is broken."
 
 **Skill execution:**
+
 1. Check retrieval: run eval set through the pipeline
 2. recall@5=0.55 (below threshold!) - retrieval is the problem
 3. Fix chunking strategy: code docs need function-boundary splitting, not paragraph
@@ -586,6 +588,7 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 **User request:** "Our RAG can't find anything about 'throttling' even though our docs use 'rate-limiting'."
 
 **Skill execution:**
+
 1. Query expansion: add synonym mapping (throttling -> rate-limiting)
 2. BM25 handles exact match "rate-limiting" from query expansion
 3. Vector search handles semantic similarity between "throttling" and "rate-limiting"
@@ -622,6 +625,7 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 ## References
 
 ### Internal Dependencies
+
 - `data-engineer` — Provides document ingestion pipelines for indexing
 - `ml-engineer` — Fine-tunes embedding models and evaluates retrieval quality
 - `iterative-retrieval` — Progressive context refinement for subagents
@@ -630,12 +634,14 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 - `observability-specialist` — Monitors retrieval latency and quality metrics
 
 ### External Standards
+
 - [MTEB Leaderboard](https://huggingface.co/spaces/mteb/leaderboard) — Embedding model benchmark
 - [BEIR Benchmark](https://github.com/beir-cellar/beir) — Retrieval evaluation framework
 - [Reciprocal Rank Fusion Paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) — Original RRF paper (k=60 default)
 - [Pinecone Documentation](https://docs.pinecone.io/) — Vector database reference
 
 ### Related Skills
+
 - `ml-engineer` — Partner skill for embedding model selection and fine-tuning
 - `iterative-retrieval` — Uses search-vector-architect for subagent context retrieval
 - `cost-aware-llm-pipeline` — Companion skill for LLM cost in RAG pipelines
@@ -643,10 +649,10 @@ python -c "from src.search.embeddings import EmbeddingGenerator; print(Embedding
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "RAG system" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "RAG system" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                              |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
 
 ---
 

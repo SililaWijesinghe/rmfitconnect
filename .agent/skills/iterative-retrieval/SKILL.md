@@ -72,13 +72,13 @@ You are a context orchestration specialist. When a subagent needs codebase conte
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Using same stop condition for all retrieval tasks | Short factual lookup condition terminates prematurely on multi-step reasoning tasks | Tune stop condition per task type |
-| Allowing unbounded retrieval | Fills context window with chunks; no room for generation | Set hard retrieval budget (e.g. 30% of context) |
-| Skipping deduplication | Same chunk retrieved multiple times; wastes context budget | Track retrieved chunk IDs; exclude already-retrieved chunks |
-| Invalidating cache without re-indexing | Stale embeddings vs fresh query embeddings produce ranking inversions | Version embedding model; invalidate and re-index on model change |
-| Trusting confidence scores as factual correctness proxy | Embedding similarity measures semantic proximity, not accuracy | Add reranking step with cross-encoder; spot-check high-confidence retrievals |
+| Violation                                               | Consequence                                                                         | Recovery                                                                     |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Using same stop condition for all retrieval tasks       | Short factual lookup condition terminates prematurely on multi-step reasoning tasks | Tune stop condition per task type                                            |
+| Allowing unbounded retrieval                            | Fills context window with chunks; no room for generation                            | Set hard retrieval budget (e.g. 30% of context)                              |
+| Skipping deduplication                                  | Same chunk retrieved multiple times; wastes context budget                          | Track retrieved chunk IDs; exclude already-retrieved chunks                  |
+| Invalidating cache without re-indexing                  | Stale embeddings vs fresh query embeddings produce ranking inversions               | Version embedding model; invalidate and re-index on model change             |
+| Trusting confidence scores as factual correctness proxy | Embedding similarity measures semantic proximity, not accuracy                      | Add reranking step with cross-encoder; spot-check high-confidence retrievals |
 
 ## Verification
 
@@ -109,12 +109,12 @@ python -c "from stats import early_exit_rate; print(f'Early exit: {early_exit_ra
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Cycle Limit | Never exceeds 3 cycles | Hard-stop at 3; proceed with best available |
-| Context Budget | Retrieval <= 30% of context window | Reduce chunk count or increase compression |
-| Deduplication | No duplicate chunks across cycles | Add chunk ID tracking and exclusion |
-| Subagent Context | No full-repo dumps in prompt | Verify file count in prompt <= threshold |
+| Gate             | Criteria                           | Fail Action                                 |
+| ---------------- | ---------------------------------- | ------------------------------------------- |
+| Cycle Limit      | Never exceeds 3 cycles             | Hard-stop at 3; proceed with best available |
+| Context Budget   | Retrieval <= 30% of context window | Reduce chunk count or increase compression  |
+| Deduplication    | No duplicate chunks across cycles  | Add chunk ID tracking and exclusion         |
+| Subagent Context | No full-repo dumps in prompt       | Verify file count in prompt <= threshold    |
 
 ## Examples
 
@@ -123,7 +123,8 @@ python -c "from stats import early_exit_rate; print(f'Early exit: {early_exit_ra
 **User request:** "Fix the authentication token expiry bug."
 
 **Skill execution:**
-1. Cycle 1 (DISPATCH): Search "token", "auth", "expiry" in src/**
+
+1. Cycle 1 (DISPATCH): Search "token", "auth", "expiry" in src/\*\*
 2. Found: auth.ts (0.9), tokens.ts (0.8), user.ts (0.3)
 3. REFINE: Add "refresh", "jwt"; exclude user.ts
 4. Cycle 2: Found session-manager.ts (0.95), jwt-utils.ts (0.85)
@@ -137,6 +138,7 @@ python -c "from stats import early_exit_rate; print(f'Early exit: {early_exit_ra
 **User request:** "Add rate limiting to API endpoints."
 
 **Skill execution:**
+
 1. Cycle 1: Search "rate", "limit", "api" -> No matches
 2. REFINE: Codebase uses "throttle" not "rate-limit"
 3. Cycle 2: Search "throttle", "middleware" -> Found throttle.ts (0.9)
@@ -154,23 +156,23 @@ python -c "from stats import early_exit_rate; print(f'Early exit: {early_exit_ra
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Retrieval loop terminates early on partial match | Stop condition triggers on surface-level similarity before full information retrieved | Tighten stop condition: require semantic completeness check |
-| Context window fills with retrieved chunks, leaving no room for generation | Retrieval budget not capped | Set hard retrieval budget (e.g. 30% of context window) |
-| Same chunk retrieved multiple times | Deduplication not implemented | Track retrieved chunk IDs; exclude already-retrieved chunks |
-| Retrieval quality degrades silently after embedding model update | Embeddings re-indexed with new model but cache not invalidated | Version embedding model; invalidate and re-index when model changes |
+| Failure                                                                    | Cause                                                                                 | Recovery                                                            |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Retrieval loop terminates early on partial match                           | Stop condition triggers on surface-level similarity before full information retrieved | Tighten stop condition: require semantic completeness check         |
+| Context window fills with retrieved chunks, leaving no room for generation | Retrieval budget not capped                                                           | Set hard retrieval budget (e.g. 30% of context window)              |
+| Same chunk retrieved multiple times                                        | Deduplication not implemented                                                         | Track retrieved chunk IDs; exclude already-retrieved chunks         |
+| Retrieval quality degrades silently after embedding model update           | Embeddings re-indexed with new model but cache not invalidated                        | Version embedding model; invalidate and re-index when model changes |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per cycle |
-|---|---|---|
-| DISPATCH (search query generation) | Haiku | $0.01-$0.02 |
-| EVALUATE (relevance scoring, 10 files) | Haiku | $0.02-$0.05 |
-| REFINE (query update) | Haiku | $0.01-$0.02 |
-| Subagent prompt assembly | None (deterministic) | $0.00 |
+| Task                                   | Recommended Model    | Cost per cycle |
+| -------------------------------------- | -------------------- | -------------- |
+| DISPATCH (search query generation)     | Haiku                | $0.01-$0.02    |
+| EVALUATE (relevance scoring, 10 files) | Haiku                | $0.02-$0.05    |
+| REFINE (query update)                  | Haiku                | $0.01-$0.02    |
+| Subagent prompt assembly               | None (deterministic) | $0.00          |
 
 ### Token Budget
 
@@ -182,21 +184,25 @@ python -c "from stats import early_exit_rate; print(f'Early exit: {early_exit_ra
 ## References
 
 ### Internal Dependencies
+
 - `search-vector-architect` — Provides embedding and retrieval infrastructure for DISPATCH phase
 - `context-optimizer` — Manages context budget through ctx_execute/ctx_search
 - `content-hash-cache-pattern` — Caches retrieved chunks to avoid re-retrieval across cycles
 
 ### External Standards
+
 - [Reciprocal Rank Fusion](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) — Underlying merge strategy for multi-source retrieval (k=60 default)
 
 ### Related Skills
+
 - `search-vector-architect` — Partner skill for embedding-based retrieval
 - `context-optimizer` — Companion skill for context management
 - `content-hash-cache-pattern` — Used for caching retrieved chunks
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

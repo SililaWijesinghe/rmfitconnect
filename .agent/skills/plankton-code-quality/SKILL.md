@@ -73,13 +73,13 @@ You are a code quality systems architect specializing in proactive, write-time e
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Adding `# noqa` or `// eslint-disable` without exception comment | Suppression markers accumulate; real violations hidden | Fix underlying issue; never suppress without documented exception |
-| Widening linter rule from error to warn to make violation disappear | Blocking enforcement disabled; problematic pattern spreads | Fix the code, not the rule |
-| Adding entire directories to linter ignore list | Quality enforcement disabled on all current/future files in that path | Remove blanket ignores; fix violations |
-| Running Phase 3 through Opus | Wastes per-token budget on mechanical fixes that Haiku handles | Use Haiku for style fixes; Sonnet for complexity; never Opus |
-| Letting Phase 1 produce output to context window | Formatting messages are noise that consumes context tokens | Phase 1 runs silently; only unfixable violations surface |
+| Violation                                                           | Consequence                                                           | Recovery                                                          |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Adding `# noqa` or `// eslint-disable` without exception comment    | Suppression markers accumulate; real violations hidden                | Fix underlying issue; never suppress without documented exception |
+| Widening linter rule from error to warn to make violation disappear | Blocking enforcement disabled; problematic pattern spreads            | Fix the code, not the rule                                        |
+| Adding entire directories to linter ignore list                     | Quality enforcement disabled on all current/future files in that path | Remove blanket ignores; fix violations                            |
+| Running Phase 3 through Opus                                        | Wastes per-token budget on mechanical fixes that Haiku handles        | Use Haiku for style fixes; Sonnet for complexity; never Opus      |
+| Letting Phase 1 produce output to context window                    | Formatting messages are noise that consumes context tokens            | Phase 1 runs silently; only unfixable violations surface          |
 
 ## Verification
 
@@ -110,12 +110,12 @@ cat scripts/plankton/session-metrics.json
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Hook Activation | Every Edit/Write triggers within 2s | Debug hook registration |
-| Violation Budget | V_n <= V_0 at session end | Investigate hook bypass |
-| Config Protection | All protected file edit attempts blocked | Add missing PreToolUse matchers |
-| Formatting Coverage | Zero auto-fixable violations remain | Ensure formatter covers all project languages |
+| Gate                | Criteria                                 | Fail Action                                   |
+| ------------------- | ---------------------------------------- | --------------------------------------------- |
+| Hook Activation     | Every Edit/Write triggers within 2s      | Debug hook registration                       |
+| Violation Budget    | V_n <= V_0 at session end                | Investigate hook bypass                       |
+| Config Protection   | All protected file edit attempts blocked | Add missing PreToolUse matchers               |
+| Formatting Coverage | Zero auto-fixable violations remain      | Ensure formatter covers all project languages |
 
 ## Examples
 
@@ -124,6 +124,7 @@ cat scripts/plankton/session-metrics.json
 **User request:** "Set up Plankton for our TypeScript and Python monorepo."
 
 **Skill execution:**
+
 1. Phase 1: Register PostToolUse hooks for Edit and Write events
 2. Phase 1 (format): `biome format` for TS, `ruff format` for Python — runs silently
 3. Phase 2 (lint): `biome lint` and `ruff check` — structured JSON output
@@ -137,6 +138,7 @@ cat scripts/plankton/session-metrics.json
 **User request:** "Disable the no-console rule temporarily."
 
 **Skill execution:**
+
 1. PreToolUse hook fires when `biome.json` edit is attempted
 2. Hook exits 1: "Cannot modify biome.json — protected config file"
 3. User must manually approve the change outside the agent
@@ -155,12 +157,12 @@ cat scripts/plankton/session-metrics.json
 
 ### Model Selection
 
-| Phase | Recommended Model | Cost per run |
-|---|---|---|
-| Phase 1: Auto-format | None (deterministic tools) | $0.00 |
-| Phase 2: Collect violations | None (deterministic tools) | $0.00 |
-| Phase 3: Style fixes | Haiku | $0.01-$0.03 |
-| Phase 3: Complexity fixes | Sonnet | $0.05-$0.15 |
+| Phase                       | Recommended Model          | Cost per run |
+| --------------------------- | -------------------------- | ------------ |
+| Phase 1: Auto-format        | None (deterministic tools) | $0.00        |
+| Phase 2: Collect violations | None (deterministic tools) | $0.00        |
+| Phase 3: Style fixes        | Haiku                      | $0.01-$0.03  |
+| Phase 3: Complexity fixes   | Sonnet                     | $0.05-$0.15  |
 
 ### Token Budget
 
@@ -173,21 +175,25 @@ cat scripts/plankton/session-metrics.json
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Follows plankton-code-quality for full verification
 - `code-polisher` — Precedes plankton-code-quality for broader code quality audit
 - `test-driven-development` — Follows in the Code Improvement chain
 
 ### External Standards
+
 - [Biome Documentation](https://biomejs.dev/) — Linter/formatter for TypeScript/JavaScript
 - [Ruff Documentation](https://docs.astral.sh/ruff/) — Linter/formatter for Python
 
 ### Related Skills
+
 - `code-polisher` — Broader code quality audit before Plankton enforcement
 - `verification-loop` — Final verification after Plankton clean pass
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                  |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, References, Changelog. |
+
 ---

@@ -469,14 +469,14 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Training on full dataset without held-out test set | Inflated metrics — cannot detect overfitting; deployed model has far lower real-world accuracy | Reserve stratified holdout before training; cross-validate |
-| Deploying model without rollback path | Accuracy degradation requires hours-long redeploy | Register model versions with traffic-switching mechanism |
-| Hardcoding prompts in production without versioning | Untracked prompt changes cause invisible behavior regressions | Version prompts in VCS with test suite |
-| Using accuracy as sole metric for imbalanced data | 95% accuracy by predicting majority class; zero recall for minority cases | Add precision, recall, F1, and confusion matrix |
-| Skipping baseline benchmark | Complex model provides no evidence of value over simple heuristic | Always benchmark baseline before training |
-| Training on features computed with future data | Massive eval inflation; deployed model receives only past data and performs much worse | Validate no temporal leakage in feature pipeline |
+| Violation                                           | Consequence                                                                                    | Recovery                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Training on full dataset without held-out test set  | Inflated metrics — cannot detect overfitting; deployed model has far lower real-world accuracy | Reserve stratified holdout before training; cross-validate |
+| Deploying model without rollback path               | Accuracy degradation requires hours-long redeploy                                              | Register model versions with traffic-switching mechanism   |
+| Hardcoding prompts in production without versioning | Untracked prompt changes cause invisible behavior regressions                                  | Version prompts in VCS with test suite                     |
+| Using accuracy as sole metric for imbalanced data   | 95% accuracy by predicting majority class; zero recall for minority cases                      | Add precision, recall, F1, and confusion matrix            |
+| Skipping baseline benchmark                         | Complex model provides no evidence of value over simple heuristic                              | Always benchmark baseline before training                  |
+| Training on features computed with future data      | Massive eval inflation; deployed model receives only past data and performs much worse         | Validate no temporal leakage in feature pipeline           |
 
 ## Verification
 
@@ -513,24 +513,24 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Success Metric | Meets or exceeds agreed threshold on held-out test set | Do not deploy. Re-train or adjust threshold. |
+| Gate            | Criteria                                                                             | Fail Action                                                             |
+| --------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Success Metric  | Meets or exceeds agreed threshold on held-out test set                               | Do not deploy. Re-train or adjust threshold.                            |
 | Reproducibility | Re-running `train.py` with same config & data produces same metrics within tolerance | Debug non-determinism (race condition, random seed, data loading order) |
-| Eval Harness | Runs in CI and fails loudly if model quality regresses | Block PR. Revert model change. |
-| Monitoring | Alerts configured for prediction drift and KPI deviation | Add before deploying to production. |
-| Latency Budget | P95 latency within budget on production-equivalent hardware | Optimize model or serving infrastructure. |
+| Eval Harness    | Runs in CI and fails loudly if model quality regresses                               | Block PR. Revert model change.                                          |
+| Monitoring      | Alerts configured for prediction drift and KPI deviation                             | Add before deploying to production.                                     |
+| Latency Budget  | P95 latency within budget on production-equivalent hardware                          | Optimize model or serving infrastructure.                               |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Tool | Estimated Cost |
-|---|---|---|
-| Simple classification (<10K samples) | sklearn / XGBoost | Minimal (CPU) |
-| Deep learning (large dataset) | PyTorch / transformers | GPU hours |
-| LLM classification / extraction | API call (Haiku) | $0.80/1M input tokens |
-| LLM complex reasoning | API call (Sonnet/Opus) | $3-15/1M tokens |
+| Task Complexity                      | Recommended Tool       | Estimated Cost        |
+| ------------------------------------ | ---------------------- | --------------------- |
+| Simple classification (<10K samples) | sklearn / XGBoost      | Minimal (CPU)         |
+| Deep learning (large dataset)        | PyTorch / transformers | GPU hours             |
+| LLM classification / extraction      | API call (Haiku)       | $0.80/1M input tokens |
+| LLM complex reasoning                | API call (Sonnet/Opus) | $3-15/1M tokens       |
 
 ### Parallelization
 
@@ -551,6 +551,7 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 **User request:** "Build a model to classify support tickets by urgency."
 
 **Skill execution:**
+
 1. Define success metric: F1-weighted on urgency classes
 2. Benchmark baseline: zero-shot LLM classifier (Haiku) → 72% F1
 3. Build sklearn pipeline: TF-IDF + LogisticRegression → 78% F1 (beats baseline ✓)
@@ -566,6 +567,7 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 **User request:** "We changed the prompt for our summarization system. How do we know it's better?"
 
 **Skill execution:**
+
 1. Create eval dataset with 50 input-summary pairs from gold-standard human labels
 2. Run both old and new prompts through `run_eval_harness()` using ROUGE-L scoring
 3. Old prompt: ROUGE-L=0.72. New prompt: ROUGE-L=0.68 (regression!)
@@ -579,6 +581,7 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 **User request:** "My model gets 98% accuracy in eval but 60% in production."
 
 **Skill execution:**
+
 1. Check data splitting: is `train_test_split` called before any feature engineering?
 2. Found: feature engineering computed global statistics before split, leaking test distribution
 3. Fix: fit `FeatureEngineer` on training data only, transform test data separately
@@ -616,6 +619,7 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 ## References
 
 ### Internal Dependencies
+
 - `data-engineer` — Provides clean, validated data for model training
 - `search-vector-architect` — Provides embedding and RAG infrastructure
 - `cost-aware-llm-pipeline` — Routes model calls to cheapest viable model
@@ -623,12 +627,14 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 - `test-driven-development` — Writes test-first model evaluation harnesses
 
 ### External Standards
+
 - [MLflow](https://mlflow.org/) — Experiment tracking and model registry
 - [Optuna](https://optuna.org/) — Hyperparameter optimization framework
 - [MTEB Leaderboard](https://huggingface.co/spaces/mteb/leaderboard) — Embedding model benchmark
 - [Karpathy Eval Pattern](https://karpathy.github.io/2023/03/11/evals/) — Structured evaluation loop for AI systems
 
 ### Related Skills
+
 - `data-engineer` — Precedes ml-engineer in the Data vertical chain
 - `search-vector-architect` — Partner skill for embedding and retrieval work
 - `cost-aware-llm-pipeline` — Companion skill for LLM cost optimization
@@ -636,11 +642,11 @@ python -m src.monitoring.drift_detector --reference data/processed/reference.par
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "train model" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "LLM-as-judge" trigger (owned by eval-harness) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "train model" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                             |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "LLM-as-judge" trigger (owned by eval-harness) — resolves cross-skill trigger collision.                                                                                                                                      |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
 
 ---
 

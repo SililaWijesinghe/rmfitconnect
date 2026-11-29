@@ -39,12 +39,12 @@ When you run a stocktake, your output must match the structure below: an invento
 
 ### Sample Inventory
 
-| # | Skill Name | File Path | Last Modified | Trigger Count (30d) |
-|---|---|---|---|---|
-| 1 | git-flow-helper | .agent/skills/git-flow-helper/SKILL.md | 2026-04-12 | 23 |
-| 2 | commit-conventions | .agent/skills/commit-conventions/SKILL.md | 2026-02-03 | 0 |
-| 3 | api-mock-generator | .agent/skills/api-mock-generator/SKILL.md | 2026-06-28 | 8 |
-| 4 | rest-api-tester | .agent/skills/rest-api-tester/SKILL.md | 2026-05-15 | 5 |
+| #   | Skill Name         | File Path                                 | Last Modified | Trigger Count (30d) |
+| --- | ------------------ | ----------------------------------------- | ------------- | ------------------- |
+| 1   | git-flow-helper    | .agent/skills/git-flow-helper/SKILL.md    | 2026-04-12    | 23                  |
+| 2   | commit-conventions | .agent/skills/commit-conventions/SKILL.md | 2026-02-03    | 0                   |
+| 3   | api-mock-generator | .agent/skills/api-mock-generator/SKILL.md | 2026-06-28    | 8                   |
+| 4   | rest-api-tester    | .agent/skills/rest-api-tester/SKILL.md    | 2026-05-15    | 5                   |
 
 ### Verdicts With Self-Contained Reasons
 
@@ -62,20 +62,20 @@ rest-api-tester and api-mock-generator share 45% content overlap: both cover Ope
 
 ### Action Items
 
-| Skill | Verdict | Action Item |
-|---|---|---|
-| commit-conventions | Retire | Delete .agent/skills/commit-conventions/SKILL.md. Search the repo for references to "commit-conventions" in routing matrices and workflows; redirect any found references to git-flow-helper. |
-| api-mock-generator | Improve | Add a GraphQL schema mocking example (request/response). Narrow trigger from "mock api" to "generate mock api" to disambiguate from rest-api-tester. |
-| rest-api-tester | Merge into api-mock-generator | Merge test-assertion patterns (the smee-runner section and assertion helpers) into api-mock-generator's Testing section. Consolidate triggers: keep "mock api" and "test api" under api-mock-generator. Delete .agent/skills/rest-api-tester/SKILL.md and its directory. Search for references to rest-api-tester before deleting. |
+| Skill              | Verdict                       | Action Item                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| commit-conventions | Retire                        | Delete .agent/skills/commit-conventions/SKILL.md. Search the repo for references to "commit-conventions" in routing matrices and workflows; redirect any found references to git-flow-helper.                                                                                                                                      |
+| api-mock-generator | Improve                       | Add a GraphQL schema mocking example (request/response). Narrow trigger from "mock api" to "generate mock api" to disambiguate from rest-api-tester.                                                                                                                                                                               |
+| rest-api-tester    | Merge into api-mock-generator | Merge test-assertion patterns (the smee-runner section and assertion helpers) into api-mock-generator's Testing section. Consolidate triggers: keep "mock api" and "test api" under api-mock-generator. Delete .agent/skills/rest-api-tester/SKILL.md and its directory. Search for references to rest-api-tester before deleting. |
 
 ### Summary Table (standalone — must be included in every stocktake)
 
-| Skill Name | Verdict | Reason (short) | Action Item |
-|---|---|---|---|
-| git-flow-helper | Keep | Active (23 triggers/30d), unique triggers, current Git 2.43 content | None |
-| commit-conventions | Retire | Zero triggers/30d, fully duplicated by AGENTS.md and git-flow-helper | Delete file; redirect references to git-flow-helper |
-| api-mock-generator | Improve | 8 triggers/30d but missing GraphQL examples and ambiguous trigger | Add GraphQL example; narrow trigger to "generate mock api" |
-| rest-api-tester | Merge into api-mock-generator | 45% overlap with api-mock-generator; only unique content is test-assertion patterns | Merge assertion patterns into api-mock-generator; delete file after reference check |
+| Skill Name         | Verdict                       | Reason (short)                                                                      | Action Item                                                                         |
+| ------------------ | ----------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| git-flow-helper    | Keep                          | Active (23 triggers/30d), unique triggers, current Git 2.43 content                 | None                                                                                |
+| commit-conventions | Retire                        | Zero triggers/30d, fully duplicated by AGENTS.md and git-flow-helper                | Delete file; redirect references to git-flow-helper                                 |
+| api-mock-generator | Improve                       | 8 triggers/30d but missing GraphQL examples and ambiguous trigger                   | Add GraphQL example; narrow trigger to "generate mock api"                          |
+| rest-api-tester    | Merge into api-mock-generator | 45% overlap with api-mock-generator; only unique content is test-assertion patterns | Merge assertion patterns into api-mock-generator; delete file after reference check |
 
 ## When to Use
 
@@ -106,6 +106,7 @@ rest-api-tester and api-mock-generator share 45% content overlap: both cover Ope
 ## Quick Scan Flow
 
 For each skill modified in the last 7 days:
+
 1. Read the SKILL.md
 2. Check if trigger phrases still make sense
 3. Verify CLI commands/APIs referenced still exist
@@ -120,6 +121,7 @@ List all skills with file path, description, last modified, trigger count.
 ### Phase 2 — Quality Evaluation
 
 Evaluate each skill against:
+
 - Content overlap with other skills checked
 - Technical references verified (CLI flags, APIs, package names)
 - Trigger phrases still unambiguous and useful
@@ -129,13 +131,13 @@ Evaluate each skill against:
 
 ### Phase 3 — Verdict Assignment
 
-| Verdict | Meaning |
-|---|---|
-| Keep | Useful, current, unique |
-| Improve | Worth keeping but has content gaps |
-| Update | Referenced technology is outdated |
-| Retire | Low value, superseded, or cost-asymmetric |
-| Merge into X | Substantial overlap with another skill |
+| Verdict      | Meaning                                   |
+| ------------ | ----------------------------------------- |
+| Keep         | Useful, current, unique                   |
+| Improve      | Worth keeping but has content gaps        |
+| Update       | Referenced technology is outdated         |
+| Retire       | Low value, superseded, or cost-asymmetric |
+| Merge into X | Substantial overlap with another skill    |
 
 ### Phase 4 — Action List
 
@@ -143,13 +145,13 @@ For each non-Keep verdict, create a concrete action.
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Scoring skill without reading it fully | Inflated Keep verdicts prevent library cleanup | Read the full SKILL.md before scoring |
-| Removing skill without checking references | Broken references in workflows/routing matrix cause silent failures | Search for references before deleting |
-| Deferring upgrade of thin skill | Thin skill costs tokens every session without providing value | Upgrade or retire immediately |
-| Adding new skill without checking for duplicates | Routing ambiguity; inconsistent agent behavior | Search for duplicates before creating |
-| Evaluating all skills against single rubric dimension | Single-dimension scoring discards valid skills | Apply all rubric dimensions to each skill |
+| Violation                                             | Consequence                                                         | Recovery                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- |
+| Scoring skill without reading it fully                | Inflated Keep verdicts prevent library cleanup                      | Read the full SKILL.md before scoring     |
+| Removing skill without checking references            | Broken references in workflows/routing matrix cause silent failures | Search for references before deleting     |
+| Deferring upgrade of thin skill                       | Thin skill costs tokens every session without providing value       | Upgrade or retire immediately             |
+| Adding new skill without checking for duplicates      | Routing ambiguity; inconsistent agent behavior                      | Search for duplicates before creating     |
+| Evaluating all skills against single rubric dimension | Single-dimension scoring discards valid skills                      | Apply all rubric dimensions to each skill |
 
 ## Verification
 
@@ -178,13 +180,13 @@ grep -rn "verdict:" .agent/skills/*/SKILL.md | wc -l
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Coverage | Every skill has verdict | Add missing verdicts before completing stocktake |
-| Reason Quality | All reasons self-contained | Rewrite vague reasons with specific evidence |
-| Actionability | All non-Keep verdicts have action items | Create concrete action for every Improve/Update/Retire/Merge |
-| Trigger Conflicts | No identical triggers across different Keep skills | Resolve conflicts by narrowing triggers or merging skills |
-| Summary Table | Standalone summary table present with all four columns | Generate the table before completing the stocktake |
+| Gate              | Criteria                                               | Fail Action                                                  |
+| ----------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| Coverage          | Every skill has verdict                                | Add missing verdicts before completing stocktake             |
+| Reason Quality    | All reasons self-contained                             | Rewrite vague reasons with specific evidence                 |
+| Actionability     | All non-Keep verdicts have action items                | Create concrete action for every Improve/Update/Retire/Merge |
+| Trigger Conflicts | No identical triggers across different Keep skills     | Resolve conflicts by narrowing triggers or merging skills    |
+| Summary Table     | Standalone summary table present with all four columns | Generate the table before completing the stocktake           |
 
 ## Examples
 
@@ -193,6 +195,7 @@ grep -rn "verdict:" .agent/skills/*/SKILL.md | wc -l
 **User request:** "Do a quarterly skill library audit."
 
 **Skill execution:**
+
 1. Phase 1: Inventory all 53 skills
 2. Phase 2: Evaluate each against quality rubric
 3. Phase 3: 40 Keep, 5 Improve, 3 Update, 3 Retire, 2 Merge
@@ -206,6 +209,7 @@ grep -rn "verdict:" .agent/skills/*/SKILL.md | wc -l
 **User request:** "Two skills keep triggering for the same request."
 
 **Skill execution:**
+
 1. Identify: "authentication" triggers both `security-reviewer` and `backend-architect`
 2. Resolution: narrow `security-reviewer` trigger to "auth security", narrow `backend-architect` trigger to "auth implementation"
 3. Verify: test routing with sample requests
@@ -221,23 +225,23 @@ grep -rn "verdict:" .agent/skills/*/SKILL.md | wc -l
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Stocktake counts skills but misses subdirectories | Only scans top-level without recursion | Use `find .agent/skills -name SKILL.md` |
-| Scoring rubric applied inconsistently across runs | Rubric criteria vague; no anchor examples | Anchor each dimension with pass/fail example |
-| Weak skills identified but no action plan | Phase 4 skipped under time pressure | For every non-Keep verdict, create action item |
+| Failure                                           | Cause                                     | Recovery                                       |
+| ------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |
+| Stocktake counts skills but misses subdirectories | Only scans top-level without recursion    | Use `find .agent/skills -name SKILL.md`        |
+| Scoring rubric applied inconsistently across runs | Rubric criteria vague; no anchor examples | Anchor each dimension with pass/fail example   |
+| Weak skills identified but no action plan         | Phase 4 skipped under time pressure       | For every non-Keep verdict, create action item |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per audit |
-|---|---|---|
-| Inventory listing (50 skills) | Haiku | $0.02-$0.05 |
-| Quality evaluation (per skill) | Sonnet | $0.03-$0.08 |
-| Verdict assignment (50 skills) | Sonnet | $0.15-$0.40 |
-| Action list generation | Sonnet | $0.10-$0.25 |
-| Trigger conflict detection | Haiku | $0.02-$0.05 |
+| Task                           | Recommended Model | Cost per audit |
+| ------------------------------ | ----------------- | -------------- |
+| Inventory listing (50 skills)  | Haiku             | $0.02-$0.05    |
+| Quality evaluation (per skill) | Sonnet            | $0.03-$0.08    |
+| Verdict assignment (50 skills) | Sonnet            | $0.15-$0.40    |
+| Action list generation         | Sonnet            | $0.10-$0.25    |
+| Trigger conflict detection     | Haiku             | $0.02-$0.05    |
 
 ### Token Budget
 
@@ -250,20 +254,24 @@ grep -rn "verdict:" .agent/skills/*/SKILL.md | wc -l
 ## References
 
 ### Internal Dependencies
+
 - `continuous-learning-v2` — Follows stocktake to capture patterns discovered during audit
 - `autoresearch-loop` — Used when stocktake reveals systemic quality issues
 
 ### External Standards
+
 - [Mega-Mind Gold Standard SKILL.md Template](.agent/shared/GOLD-STANDARD-SKILL.md) — Reference template for skill quality evaluation
 
 ### Related Skills
+
 - `continuous-learning-v2` — Captures observations from stocktake process
 - `autoresearch-loop` — Follows stocktake for system-wide improvements
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
-| 2.1.0 | 2026-07-10 | Added EXAMPLE OUTPUT section with complete worked example (inventory, verdicts, action items, summary table) to enforce autonomous output generation. Added summary table check to verification checklist and quality gates. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| 2.1.0   | 2026-07-10 | Added EXAMPLE OUTPUT section with complete worked example (inventory, verdicts, action items, summary table) to enforce autonomous output generation. Added summary table check to verification checklist and quality gates.       |
+
 ---

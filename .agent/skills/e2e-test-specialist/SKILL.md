@@ -116,7 +116,9 @@ export class LoginPage {
     this.errorMessage = page.locator('[data-testid="error-message"]');
   }
 
-  async goto() { await this.page.goto("/login"); }
+  async goto() {
+    await this.page.goto("/login");
+  }
   async login(email: string, password: string) {
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
@@ -146,6 +148,7 @@ npx playwright test --project=chromium --project=firefox --project=webkit
 ### Step 4: Handoff & Output
 
 **Required output format:**
+
 ```
 ## E2E Test Results
 - Test count: [number]
@@ -159,12 +162,12 @@ npx playwright test --project=chromium --project=firefox --project=webkit
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Using `page.waitForTimeout()` or `sleep()` for test synchronization | Timer-based waits are either too short (flaky failures on slow CI) or too long (bloating runtime). Test passes locally, fails in CI. | Replace with locator assertions: `await expect(selector).toBeVisible()` or `page.waitForResponse()`. Re-run and confirm stable. |
-| Sharing browser context, cookies, or localStorage between tests without explicit isolation | Test B inherits auth state from test A; test B fails when run alone. Cascading failures hard to diagnose. | Each test must perform its own login or load an isolated `storageState`. Use `test.use({ storageState: "auth-state.json" })` per-file or per-test. |
-| Using CSS class names, tag selectors, or XPath instead of `data-testid` | UI refactors that change class names break selectors with no functional change. Tests fail for non-reasons. | Add `data-testid` attributes to the UI elements. Replace all non-`data-testid` selectors. Run `grep -r "page\.\$(\|page\.locator\(\""` and confirm only `[data-testid=...]` patterns remain. |
-| Running only Chromium in CI, skipping Firefox and WebKit | Cross-browser rendering and JS engine bugs are invisible until users on Firefox or Safari report them. | Enable all 3 Playwright projects in CI. Verify the HTML report shows all 3 browsers with 0 failures. |
+| Violation                                                                                  | Consequence                                                                                                                          | Recovery                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Using `page.waitForTimeout()` or `sleep()` for test synchronization                        | Timer-based waits are either too short (flaky failures on slow CI) or too long (bloating runtime). Test passes locally, fails in CI. | Replace with locator assertions: `await expect(selector).toBeVisible()` or `page.waitForResponse()`. Re-run and confirm stable.                                                              |
+| Sharing browser context, cookies, or localStorage between tests without explicit isolation | Test B inherits auth state from test A; test B fails when run alone. Cascading failures hard to diagnose.                            | Each test must perform its own login or load an isolated `storageState`. Use `test.use({ storageState: "auth-state.json" })` per-file or per-test.                                           |
+| Using CSS class names, tag selectors, or XPath instead of `data-testid`                    | UI refactors that change class names break selectors with no functional change. Tests fail for non-reasons.                          | Add `data-testid` attributes to the UI elements. Replace all non-`data-testid` selectors. Run `grep -r "page\.\$(\|page\.locator\(\""` and confirm only `[data-testid=...]` patterns remain. |
+| Running only Chromium in CI, skipping Firefox and WebKit                                   | Cross-browser rendering and JS engine bugs are invisible until users on Firefox or Safari report them.                               | Enable all 3 Playwright projects in CI. Verify the HTML report shows all 3 browsers with 0 failures.                                                                                         |
 
 ## Verification
 
@@ -204,22 +207,22 @@ grep -rn "= page\.locator(" tests/e2e/
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Zero timing waits | `grep -r "waitForTimeout" tests/e2e/` returns 0 matches | Replace with locator assertion. Re-run flakiness check. |
-| Cross-browser pass | All 3 browser projects exit 0 | Check HTML report for browser-specific failures; fix rendering or JS compatibility issues |
-| Flakiness rate | <5% failures over 3 consecutive runs | Identify flaky test via Playwright trace viewer; fix selector, isolation, or timing issue |
-| No shared auth state | Each test file has isolated `storageState` or performs per-test login | Add `test.use({ storageState })` or per-test `login()` call |
+| Gate                 | Criteria                                                              | Fail Action                                                                               |
+| -------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Zero timing waits    | `grep -r "waitForTimeout" tests/e2e/` returns 0 matches               | Replace with locator assertion. Re-run flakiness check.                                   |
+| Cross-browser pass   | All 3 browser projects exit 0                                         | Check HTML report for browser-specific failures; fix rendering or JS compatibility issues |
+| Flakiness rate       | <5% failures over 3 consecutive runs                                  | Identify flaky test via Playwright trace viewer; fix selector, isolation, or timing issue |
+| No shared auth state | Each test file has isolated `storageState` or performs per-test login | Add `test.use({ storageState })` or per-test `login()` call                               |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Writing a single E2E test for a simple flow | Claude Haiku / GPT-4o Mini | 3,000-6,000 |
-| Creating Page Object Model + 3-5 test cases | Claude Sonnet / GPT-4o | 8,000-20,000 |
-| Full test suite setup with cross-browser config + CI wiring | Claude Opus / GPT-4o | 20,000-50,000 |
+| Task Complexity                                             | Recommended Model          | Estimated Tokens |
+| ----------------------------------------------------------- | -------------------------- | ---------------- |
+| Writing a single E2E test for a simple flow                 | Claude Haiku / GPT-4o Mini | 3,000-6,000      |
+| Creating Page Object Model + 3-5 test cases                 | Claude Sonnet / GPT-4o     | 8,000-20,000     |
+| Full test suite setup with cross-browser config + CI wiring | Claude Opus / GPT-4o       | 20,000-50,000    |
 
 ### Parallelization
 
@@ -237,11 +240,13 @@ grep -rn "= page\.locator(" tests/e2e/
 ### Example 1: Checkout Flow E2E Test
 
 **User request:**
+
 ```
 Write an E2E test for the checkout flow — add item to cart, fill shipping, pay with test card, confirm order
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Identified checkout as critical user flow; verified data-testid attributes on cart, checkout, payment elements
 2. Page Object Model created: CartPage, CheckoutPage, PaymentPage
@@ -253,11 +258,13 @@ Write an E2E test for the checkout flow — add item to cart, fill shipping, pay
 ### Example 2: Adding Error-State Coverage
 
 **User request:**
+
 ```
 The login flow works but we keep having issues with error messages not showing — add E2E tests for error states
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Identified 3 error states — invalid credentials, empty email, expired session
 2. Updated LoginPage POM with error message locator
@@ -268,12 +275,12 @@ The login flow works but we keep having issues with error messages not showing �
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Writing an E2E test without a clear user story mapping | Tests that cannot be traced to a user scenario are unmaintainable — no one knows if they are still relevant | Add a comment with the user story reference as the first line of the test file |
-| Asserting on CSS class names or internal `data-*` attributes | These change during routine UI refactors with no functional impact, causing tests to fail for non-reasons | Assert on user-visible content, URL, or `data-testid`-based element visibility |
-| Running the full E2E suite on every PR without parallelisation | A serial E2E suite of 200+ tests takes 30-60 minutes, blocking merges | Set `workers: 4` in Playwright config or use Cypress parallelization with Dashboard |
-| Skipping the unhappy path in E2E tests | Error states, validation messages, and fallback UI are the most common sources of user-reported bugs | Every flow must have at least one error-state E2E test |
+| Anti-Pattern                                                   | Why It's Wrong                                                                                              | Correct Approach                                                                    |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Writing an E2E test without a clear user story mapping         | Tests that cannot be traced to a user scenario are unmaintainable — no one knows if they are still relevant | Add a comment with the user story reference as the first line of the test file      |
+| Asserting on CSS class names or internal `data-*` attributes   | These change during routine UI refactors with no functional impact, causing tests to fail for non-reasons   | Assert on user-visible content, URL, or `data-testid`-based element visibility      |
+| Running the full E2E suite on every PR without parallelisation | A serial E2E suite of 200+ tests takes 30-60 minutes, blocking merges                                       | Set `workers: 4` in Playwright config or use Cypress parallelization with Dashboard |
+| Skipping the unhappy path in E2E tests                         | Error states, validation messages, and fallback UI are the most common sources of user-reported bugs        | Every flow must have at least one error-state E2E test                              |
 
 ## References
 
@@ -298,8 +305,8 @@ The login flow works but we keep having issues with error messages not showing �
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "e2e tests" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow (Step 0-4), Blocking Violations, Verification with real commands, Performance & Cost, Examples, References, Changelog. Preserved all Playwright/Cypress templates, POM, visual regression, anti-patterns, and failure modes. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                  |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "e2e tests" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                 |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow (Step 0-4), Blocking Violations, Verification with real commands, Performance & Cost, Examples, References, Changelog. Preserved all Playwright/Cypress templates, POM, visual regression, anti-patterns, and failure modes. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                          |

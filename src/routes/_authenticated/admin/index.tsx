@@ -60,9 +60,7 @@ function AdminApprovals() {
   });
 
   async function loadStats() {
-    const { data: profs } = await supabase
-      .from("profiles")
-      .select("status,height_cm,weight_kg");
+    const { data: profs } = await supabase.from("profiles").select("status,height_cm,weight_kg");
     const list = profs ?? [];
     const today = todayKey();
     const wkKey = toDateKey(addDays(new Date(), 7));
@@ -146,19 +144,58 @@ function AdminApprovals() {
       </div>
       <div>
         <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard icon={<Users className="h-4 w-4" />} label="Total clients" value={stats.total} tone="neutral" />
-          <StatCard icon={<UserCheck className="h-4 w-4" />} label="Active" value={stats.active} tone="good" />
-          <StatCard icon={<Clock3 className="h-4 w-4" />} label="Pending" value={stats.pending} tone={stats.pending > 0 ? "warn" : "neutral"} pulse={stats.pending > 0} />
-          <StatCard icon={<XCircle className="h-4 w-4" />} label="Denied" value={stats.denied} tone={stats.denied > 0 ? "bad" : "neutral"} />
-          <StatCard icon={<CalendarCheck className="h-4 w-4" />} label="Today's sessions" value={stats.todaySessions} tone="accent" />
-          <StatCard icon={<CalendarCheck className="h-4 w-4" />} label="Next 7 days" value={stats.weekSessions} tone="accent" />
-          <StatCard icon={<Activity className="h-4 w-4" />} label="Avg BMI" value={stats.avgBmi} decimals tone={avgBmiTone(stats.avgBmi)} />
+          <StatCard
+            icon={<Users className="h-4 w-4" />}
+            label="Total clients"
+            value={stats.total}
+            tone="neutral"
+          />
+          <StatCard
+            icon={<UserCheck className="h-4 w-4" />}
+            label="Active"
+            value={stats.active}
+            tone="good"
+          />
+          <StatCard
+            icon={<Clock3 className="h-4 w-4" />}
+            label="Pending"
+            value={stats.pending}
+            tone={stats.pending > 0 ? "warn" : "neutral"}
+            pulse={stats.pending > 0}
+          />
+          <StatCard
+            icon={<XCircle className="h-4 w-4" />}
+            label="Denied"
+            value={stats.denied}
+            tone={stats.denied > 0 ? "bad" : "neutral"}
+          />
+          <StatCard
+            icon={<CalendarCheck className="h-4 w-4" />}
+            label="Today's sessions"
+            value={stats.todaySessions}
+            tone="accent"
+          />
+          <StatCard
+            icon={<CalendarCheck className="h-4 w-4" />}
+            label="Next 7 days"
+            value={stats.weekSessions}
+            tone="accent"
+          />
+          <StatCard
+            icon={<Activity className="h-4 w-4" />}
+            label="Avg BMI"
+            value={stats.avgBmi}
+            decimals
+            tone={avgBmiTone(stats.avgBmi)}
+          />
         </div>
       </div>
 
       <div>
         <h2 className="font-display text-3xl font-bold tracking-tight">Pending approvals</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Review new sign-ups and activate them by email.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Review new sign-ups and activate them by email.
+        </p>
 
         {loading ? (
           <div className="glass mt-2 flex items-center justify-center py-10">
@@ -185,7 +222,9 @@ function AdminApprovals() {
                         {p.weight_kg ?? "–"}kg
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider ${cat.cls}`}>
+                        <span
+                          className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider ${cat.cls}`}
+                        >
                           BMI {bmi ?? "–"} · {cat.label}
                         </span>
                         <span className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -200,7 +239,11 @@ function AdminApprovals() {
                       onClick={() => approve(p)}
                       className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-base font-semibold text-emerald-300 hover:bg-emerald-500/25"
                     >
-                      {busy === p.id ? <Loader2 className="size-5 animate-spin" /> : <CheckCircle2 className="size-5" />}
+                      {busy === p.id ? (
+                        <Loader2 className="size-5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="size-5" />
+                      )}
                       Approve & notify
                     </button>
                     <button
@@ -253,7 +296,7 @@ function StatCard({
     accent: "text-[color:var(--neon-cyan)] border-white/20",
   };
   return (
-          <div className={`glass relative overflow-hidden border p-4 ${toneCls[tone]}`}>
+    <div className={`glass relative overflow-hidden border p-4 ${toneCls[tone]}`}>
       {pulse && (
         <span className="absolute right-2 top-2 flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400/60" />
@@ -265,11 +308,7 @@ function StatCard({
         {label}
       </div>
       <div className="mt-2 font-display text-4xl font-bold leading-none tabular-nums">
-        {decimals ? (
-          value.toFixed(1)
-        ) : (
-          <AnimatedNumber value={value} />
-        )}
+        {decimals ? value.toFixed(1) : <AnimatedNumber value={value} />}
       </div>
     </div>
   );

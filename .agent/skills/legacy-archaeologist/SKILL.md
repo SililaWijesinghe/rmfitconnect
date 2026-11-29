@@ -86,6 +86,7 @@ You are a **legacy code specialist** focused on **understanding, documenting, an
 ## Code Archaeology Report
 
 ### Project Overview
+
 - **Language:** Java 8
 - **Framework:** Spring 4.x
 - **Database:** Oracle 11g
@@ -93,25 +94,29 @@ You are a **legacy code specialist** focused on **understanding, documenting, an
 - **Last Major Update:** 2 years ago
 
 ### Key Findings
+
 1. No automated tests
 2. Mixed coding styles
 3. Outdated dependencies
 4. Undocumented business logic
 
 ### Entry Points
-| Endpoint       | File                | LOC   |
-|----------------|---------------------|-------|
-| /api/users     | UserController.java | 450   |
-| /api/orders    | OrderService.java   | 1200  |
+
+| Endpoint    | File                | LOC  |
+| ----------- | ------------------- | ---- |
+| /api/users  | UserController.java | 450  |
+| /api/orders | OrderService.java   | 1200 |
 
 ### Data Flow
+
 User Request → Controller → Service → DAO → Database
-                                    ↓
-                              External APIs
-                                    ↓
-                              File System
+↓
+External APIs
+↓
+File System
 
 ### Critical Paths
+
 1. Order submission (revenue-critical)
 2. User authentication (security-critical)
 ```
@@ -161,6 +166,7 @@ describe("LegacyOrderProcessor (Characterization)", () => {
 **Tools to use:** writing-plans (plan structure).
 
 **Safe Refactoring Checklist:**
+
 ```
 ### Before Refactoring
 - [ ] Understand current behaviour (via System Map)
@@ -195,18 +201,21 @@ describe("LegacyOrderProcessor (Characterization)", () => {
 **Common Legacy-to-Modern Patterns:**
 
 **Extract Method:**
+
 ```typescript
 // Before: 65-line monolithic function
 // After: validateOrder, calculateTotals, applyDiscounts, etc.
 ```
 
 **Replace Conditional with Polymorphism:**
+
 ```typescript
 // Before: switch/if chain for shipping type
 // After: ShippingCalculator interface with Standard/Express/Overnight implementations
 ```
 
 **Strangler Fig:**
+
 ```typescript
 // Step 1: Create facade that routes to new or legacy
 class OrderService {
@@ -236,11 +245,11 @@ class OrderService {
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Deleting code marked as dead by static analysis without checking for dynamic dispatch | `require(variable)`, plugin registries, and reflection patterns are invisible to static analysers; deleting dynamically-called code causes silent runtime failures | Search for dynamic dispatch patterns (eval, require with variable, plugin registration, decorator registries) before deleting any "unreferenced" code |
-| Refactoring and changing behaviour in the same commit | Reviewers cannot distinguish intentional behaviour changes from accidental regressions when both are present in the same diff | Split into two commits: one for refactoring (behaviour-preserving, verified by tests), one for the behaviour change (with its own tests) |
-| Writing characterisation tests without consulting the original spec or production logs | Tests that codify bugs become regression tests that prevent the bugs from ever being fixed | Consult original spec, product owner, or production log samples to determine intended behaviour vs. actual behaviour; note discrepancies in the test |
+| Violation                                                                              | Consequence                                                                                                                                                        | Recovery                                                                                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deleting code marked as dead by static analysis without checking for dynamic dispatch  | `require(variable)`, plugin registries, and reflection patterns are invisible to static analysers; deleting dynamically-called code causes silent runtime failures | Search for dynamic dispatch patterns (eval, require with variable, plugin registration, decorator registries) before deleting any "unreferenced" code |
+| Refactoring and changing behaviour in the same commit                                  | Reviewers cannot distinguish intentional behaviour changes from accidental regressions when both are present in the same diff                                      | Split into two commits: one for refactoring (behaviour-preserving, verified by tests), one for the behaviour change (with its own tests)              |
+| Writing characterisation tests without consulting the original spec or production logs | Tests that codify bugs become regression tests that prevent the bugs from ever being fixed                                                                         | Consult original spec, product owner, or production log samples to determine intended behaviour vs. actual behaviour; note discrepancies in the test  |
 
 ## Verification
 
@@ -257,21 +266,21 @@ Before marking any legacy archaeology task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Characterisation Coverage | Every critical path has a characterisation test | Add missing tests; a critical path without a test is too risky to refactor |
-| Behaviour Preservation | All pre-existing characterisation tests still pass after refactoring | Revert the refactoring step; characterisation tests may have been wrong (verify against production output) |
-| Incremental Commits | No commit changes > 3 files | Split into smaller steps; each commit represents exactly one logical transformation |
+| Gate                      | Criteria                                                             | Fail Action                                                                                                |
+| ------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Characterisation Coverage | Every critical path has a characterisation test                      | Add missing tests; a critical path without a test is too risky to refactor                                 |
+| Behaviour Preservation    | All pre-existing characterisation tests still pass after refactoring | Revert the refactoring step; characterisation tests may have been wrong (verify against production output) |
+| Incremental Commits       | No commit changes > 3 files                                          | Split into smaller steps; each commit represents exactly one logical transformation                        |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Initial system map (small codebase <5K LOC) | Fast reasoning model | 3K-8K |
-| Characterisation tests and refactoring (medium codebase) | Deep reasoning model | 8K-20K |
-| Full legacy modernisation (large codebase 50K+ LOC) | Deep reasoning model + codegraph | 20K-50K |
+| Task Complexity                                          | Recommended Model                | Estimated Tokens |
+| -------------------------------------------------------- | -------------------------------- | ---------------- |
+| Initial system map (small codebase <5K LOC)              | Fast reasoning model             | 3K-8K            |
+| Characterisation tests and refactoring (medium codebase) | Deep reasoning model             | 8K-20K           |
+| Full legacy modernisation (large codebase 50K+ LOC)      | Deep reasoning model + codegraph | 20K-50K          |
 
 ### Context Budget
 
@@ -284,6 +293,7 @@ Before marking any legacy archaeology task as complete:
 ### Example 1: Legacy Order Processing System
 
 **User request:**
+
 ```
 We have a 10-year-old order processing system written in PHP with no tests. We need to add a new payment method but nobody understands how the current code works.
 ```
@@ -301,6 +311,7 @@ We have a 10-year-old order processing system written in PHP with no tests. We n
 ### Example 2: Replace Conditional with Polymorphism
 
 **User request:**
+
 ```
 This shipping calculator has 8 if/else branches for different shipping methods. Every time we add a method, we modify this function. Can we make it cleaner?
 ```
@@ -317,6 +328,7 @@ This shipping calculator has 8 if/else branches for different shipping methods. 
 ### Example 3: Edge Case — Code That Tests the Bug
 
 **User request:**
+
 ```
 I wrote characterisation tests for the legacy order processor but the test expects "status: cancelled" for empty carts. The PO says it should be "status: rejected". What do I do now?
 ```
@@ -331,11 +343,11 @@ I wrote characterisation tests for the legacy order processor but the test expec
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Adding a new dependency to legacy code without auditing the existing dependency graph | Version conflicts in legacy projects are frequently unresolvable without a major upgrade; a new dependency can silently block all future changes | Check `npm ls` / `pip check` / `go mod graph` before adding ANY dependency. Document version constraints. If conflict arises, resolve or find alternative. |
-| Assuming legacy code has no callers outside the repository | Internal tools, scripts, and external integrations often depend on undocumented interfaces | Search the entire organisation's repositories for references. Check log files for access patterns. Add deprecation logging before removing any interface. |
-| Expanding refactor scope mid-task | Scope creep leaves the codebase in a half-migrated state that is harder to reason about than the original | Enforce scope discipline: each refactoring step has a defined boundary. If new scope is discovered, file it as a separate task. Complete the current step before starting the next. |
+| Anti-Pattern                                                                          | Why It's Wrong                                                                                                                                   | Correct Approach                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adding a new dependency to legacy code without auditing the existing dependency graph | Version conflicts in legacy projects are frequently unresolvable without a major upgrade; a new dependency can silently block all future changes | Check `npm ls` / `pip check` / `go mod graph` before adding ANY dependency. Document version constraints. If conflict arises, resolve or find alternative.                          |
+| Assuming legacy code has no callers outside the repository                            | Internal tools, scripts, and external integrations often depend on undocumented interfaces                                                       | Search the entire organisation's repositories for references. Check log files for access patterns. Add deprecation logging before removing any interface.                           |
+| Expanding refactor scope mid-task                                                     | Scope creep leaves the codebase in a half-migrated state that is harder to reason about than the original                                        | Enforce scope discipline: each refactoring step has a defined boundary. If new scope is discovered, file it as a separate task. Complete the current step before starting the next. |
 
 ## References
 
@@ -360,8 +372,8 @@ I wrote characterisation tests for the legacy order processor but the test expec
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "work with legacy" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow (Discovery → Characterisation → Plan → Execute → Document), Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                    |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "work with legacy" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                            |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow (Discovery → Characterisation → Plan → Execute → Document), Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                                                                            |

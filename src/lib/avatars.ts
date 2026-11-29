@@ -25,7 +25,9 @@ export async function resolveAvatarUrl(value?: string | null): Promise<string | 
   let inFlight = pending.get(value);
   if (!inFlight) {
     inFlight = (async () => {
-      const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(value, SIGNED_URL_TTL);
+      const { data, error } = await supabase.storage
+        .from(BUCKET)
+        .createSignedUrl(value, SIGNED_URL_TTL);
       if (error || !data?.signedUrl) return null;
       return data.signedUrl;
     })().finally(() => pending.delete(value) as unknown as void);

@@ -114,7 +114,9 @@ function ResetPasswordPage() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
-              <h1 className="font-display text-3xl font-bold text-balance">Choose a new password</h1>
+              <h1 className="font-display text-3xl font-bold text-balance">
+                Choose a new password
+              </h1>
               <p className="mt-2 text-sm text-pretty text-muted-foreground">
                 You're signed in with your reset link. Pick something you'll remember.
               </p>

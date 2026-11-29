@@ -128,30 +128,35 @@ grep -rnE "console\.log|debugger|TODO|FIXME|print\(" src/ 2>/dev/null || echo "c
 ## Pre-Merge Checklist
 
 ### Code Quality
+
 - [ ] All code reviewed and approved
 - [ ] No commented-out code
 - [ ] No TODO comments without tickets
 - [ ] Code follows style guide
 
 ### Testing
+
 - [ ] All tests pass
 - [ ] Coverage meets threshold
 - [ ] New code has tests
 - [ ] Edge cases tested
 
 ### Documentation
+
 - [ ] README updated (if needed)
 - [ ] API docs updated (if needed)
 - [ ] CHANGELOG updated
 - [ ] Migration guide (if breaking change)
 
 ### Verification
+
 - [ ] Verified manually
 - [ ] No regressions
 - [ ] Performance acceptable
 - [ ] Security reviewed
 
 ### Administrative
+
 - [ ] PR description complete
 - [ ] Linked to issue/ticket
 - [ ] Milestone set
@@ -172,13 +177,16 @@ grep -rnE "console\.log|debugger|TODO|FIXME|print\(" src/ 2>/dev/null || echo "c
 ### [1.2.0] - [Date]
 
 #### Added
+
 - User notification preferences
 - Export to PDF feature
 
 #### Changed
+
 - Improved dashboard performance
 
 #### Fixed
+
 - Login timeout issue
 ```
 
@@ -191,12 +199,14 @@ grep -rnE "console\.log|debugger|TODO|FIXME|print\(" src/ 2>/dev/null || echo "c
 **Tools to use:** `gh` CLI, GitHub UI, `git`
 
 **Option A: Squash and Merge** — Best for feature branches with messy commit history.
+
 ```bash
 # Via GitHub UI: "Squash and merge"
 # Creates one clean commit on main
 ```
 
 **Option B: Merge Commit (`--no-ff`)** — Best for preserving full history.
+
 ```bash
 git checkout main
 git merge --no-ff feature/my-feature
@@ -204,6 +214,7 @@ git push origin main
 ```
 
 **Option C: Rebase and Merge (`--ff-only`)** — Best for clean linear history.
+
 ```bash
 git checkout main
 git merge --ff-only feature/my-feature
@@ -212,11 +223,11 @@ git push origin main
 
 **Merge Strategy Decision:**
 
-| Strategy | When to Use | When NOT to Use |
-|---|---|---|
-| Squash and Merge | Feature branch has WIP commits, fixup commits, or other noise | Individual commits have diagnostic value for `git bisect` |
-| Merge Commit (`--no-ff`) | Team wants to preserve branch topology; non-linear history is acceptable | Team prefers linear history; merge commits add noise |
-| Rebase and Merge (`--ff-only`) | Team requires linear history; every commit on main should be buildable | Commits have been force-pushed; rebase conflicts are complex |
+| Strategy                       | When to Use                                                              | When NOT to Use                                              |
+| ------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Squash and Merge               | Feature branch has WIP commits, fixup commits, or other noise            | Individual commits have diagnostic value for `git bisect`    |
+| Merge Commit (`--no-ff`)       | Team wants to preserve branch topology; non-linear history is acceptable | Team prefers linear history; merge commits add noise         |
+| Rebase and Merge (`--ff-only`) | Team requires linear history; every commit on main should be buildable   | Commits have been force-pushed; rebase conflicts are complex |
 
 **Verification gate:** Correct merge strategy chosen. Branch is merged. Main branch is up to date.
 
@@ -256,6 +267,7 @@ Add to `task.md`:
 
 ```markdown
 ## Post-Merge
+
 - [ ] continuous-learning-v2 queued: [date]
 - [ ] Any observations from this branch recorded
 ```
@@ -264,14 +276,14 @@ Add to `task.md`:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Merging a branch with failing CI | A broken build on the base branch blocks all other developers | Revert the merge immediately; fix CI; re-merge after green |
-| Merging without review approval | Unreviewed code reaches production; bypasses the quality gate | If via hotfix process, document the emergency; otherwise revert and get review |
-| Squash-merging commits that have individual diagnostic value | Squashing destroys the ability to bisect a regression to a specific commit | Use merge commit or rebase-merge when individual commits carry diagnostic value |
-| Skipping changelog update | The next developer cannot understand what changed and why without reading the full diff | Add the changelog entry retrospectively; document the oversight |
-| Not deleting the branch after merge | Accumulated stale branches make it impossible to distinguish active from completed work | Enable "automatically delete head branches" in repo settings; manually clean up stale branches |
-| Merging without CI green for "trivial" changes | Trivial changes have caused outages when they invalidate assumptions in other parts of the system | Always wait for CI, regardless of how trivial the change appears |
+| Violation                                                    | Consequence                                                                                       | Recovery                                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Merging a branch with failing CI                             | A broken build on the base branch blocks all other developers                                     | Revert the merge immediately; fix CI; re-merge after green                                     |
+| Merging without review approval                              | Unreviewed code reaches production; bypasses the quality gate                                     | If via hotfix process, document the emergency; otherwise revert and get review                 |
+| Squash-merging commits that have individual diagnostic value | Squashing destroys the ability to bisect a regression to a specific commit                        | Use merge commit or rebase-merge when individual commits carry diagnostic value                |
+| Skipping changelog update                                    | The next developer cannot understand what changed and why without reading the full diff           | Add the changelog entry retrospectively; document the oversight                                |
+| Not deleting the branch after merge                          | Accumulated stale branches make it impossible to distinguish active from completed work           | Enable "automatically delete head branches" in repo settings; manually clean up stale branches |
+| Merging without CI green for "trivial" changes               | Trivial changes have caused outages when they invalidate assumptions in other parts of the system | Always wait for CI, regardless of how trivial the change appears                               |
 
 ## Verification
 
@@ -319,29 +331,31 @@ git branch -a | grep -v "main\|master\|develop"
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| CI Status | All required checks green | Do not merge; fix CI first |
-| Review Approval | At least 1 reviewer approved | Request review; wait for approval |
-| Changelog Updated | CHANGELOG.md has entry for this branch | Add changelog entry before merge |
-| Branch Cleanup | Branch deleted after merge | Delete branch; enable auto-delete in repo settings |
+| Gate              | Criteria                               | Fail Action                                        |
+| ----------------- | -------------------------------------- | -------------------------------------------------- |
+| CI Status         | All required checks green              | Do not merge; fix CI first                         |
+| Review Approval   | At least 1 reviewer approved           | Request review; wait for approval                  |
+| Changelog Updated | CHANGELOG.md has entry for this branch | Add changelog entry before merge                   |
+| Branch Cleanup    | Branch deleted after merge             | Delete branch; enable auto-delete in repo settings |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Standard merge (all green, no conflicts) | Haiku | 2K-4K |
-| Merge with rebase conflicts | Sonnet | 4K-8K |
-| Complex merge (history concerns, strategy decision) | Sonnet | 5K-10K |
+| Task Complexity                                     | Recommended Model | Estimated Tokens |
+| --------------------------------------------------- | ----------------- | ---------------- |
+| Standard merge (all green, no conflicts)            | Haiku             | 2K-4K            |
+| Merge with rebase conflicts                         | Sonnet            | 4K-8K            |
+| Complex merge (history concerns, strategy decision) | Sonnet            | 5K-10K           |
 
 ### Parallelization
+
 - **Verification commands:** Can run `npm test`, `npm run lint`, `npm run build` in parallel
 - **Documentation updates:** Can run concurrently with verification
 - **Merge execution:** Must be sequential — pre-merge checks before merge, cleanup after
 
 ### Context Budget
+
 - **Expected context usage:** 3K-8K per branch finish
 - **RTK optimization:** Use `rtk` prefix for all shell commands (60-90% token savings)
 
@@ -352,6 +366,7 @@ git branch -a | grep -v "main\|master\|develop"
 **Input:** "The authentication feature is complete, reviewed, and approved. Ship it."
 
 **Execution:**
+
 1. **Pre-Flight:** All tests pass. Lint passes. Build succeeds. Review approved. All conversations resolved.
 2. **Rebase:** `git fetch origin && git rebase origin/main` — no conflicts.
 3. **Changelog:** Entry added under `[1.2.0]` — "Added user authentication with JWT and OAuth"
@@ -366,6 +381,7 @@ git branch -a | grep -v "main\|master\|develop"
 **Input:** During rebase on `main`, `src/config.ts` has a conflict (both your branch and main modified the same section).
 
 **Correct response:**
+
 ```
 Rebase conflict detected in src/config.ts:
 - Your branch added: AUTH_TIMEOUT=3600
@@ -386,6 +402,7 @@ Resolution: Keep both settings.
 **Input:** All checks were green 2 hours ago, but CI is now red due to a flaky test.
 
 **Correct response:**
+
 ```
 ⚠️  CI is red — cannot merge.
 
@@ -402,17 +419,18 @@ Recommendation: Option 1 — investigate the flaky test.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Merging your own PR without review (except emergencies) | Self-merged code bypasses the quality gate unreviewed by anyone else | Get at least one review approval except in documented production emergencies |
-| Squash-merging everything regardless of commit quality | Destroys diagnostic value for bisect; loses individual commit authorship | Choose the merge strategy based on the branch's commit history, not habit |
-| Keeping branches alive for weeks without merging | Branches diverge further from main with every merge; conflict complexity grows | Keep branches short-lived (days, not weeks); rebase frequently |
-| Not updating local main after merge | Local environment is stale; next branch starts from an outdated main | Always `git pull origin main` after a merge |
-| Forgetting to queue continuous-learning | Lessons from the branch are lost and will be re-learned at cost | Queue `continuous-learning-v2` as part of the post-merge checklist |
+| Anti-Pattern                                            | Why It's Wrong                                                                 | Correct Approach                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Merging your own PR without review (except emergencies) | Self-merged code bypasses the quality gate unreviewed by anyone else           | Get at least one review approval except in documented production emergencies |
+| Squash-merging everything regardless of commit quality  | Destroys diagnostic value for bisect; loses individual commit authorship       | Choose the merge strategy based on the branch's commit history, not habit    |
+| Keeping branches alive for weeks without merging        | Branches diverge further from main with every merge; conflict complexity grows | Keep branches short-lived (days, not weeks); rebase frequently               |
+| Not updating local main after merge                     | Local environment is stale; next branch starts from an outdated main           | Always `git pull origin main` after a merge                                  |
+| Forgetting to queue continuous-learning                 | Lessons from the branch are lost and will be re-learned at cost                | Queue `continuous-learning-v2` as part of the post-merge checklist           |
 
 ## References
 
 ### Internal Dependencies
+
 - `requesting-code-review` — Required upstream skill; PR must be reviewed before finishing the branch
 - `receiving-code-review` — Required upstream skill; review comments must be resolved before finishing
 - `verification-loop` — Required upstream skill; final verification gates must pass
@@ -420,18 +438,20 @@ Recommendation: Option 1 — investigate the flaky test.
 - `rtk` — Recommended; for token-optimized verification commands
 
 ### External Standards
+
 - [GitHub Flow](https://guides.github.com/introduction/flow/) — Feature branch workflow that this skill implements
 - [Conventional Commits](https://www.conventionalcommits.org/) — Squash commit message standard
 - [Semantic Versioning](https://semver.org/) — Version numbering for CHANGELOG entries
 
 ### Related Skills
+
 - `using-git-worktrees` — Complementary; worktrees enable parallel branch work that this skill finishes
 - `verification-loop` — Precedes branch finishing; confirms code is ready to ship
 - `continuous-learning-v2` — Follows branch finishing; captures insights from the branch
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (merge conflict, red CI), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added merge strategy decision table; enhanced CI/review gate enforcement |
-| 1.0.0 | 2024-01-15 | Initial version — branch finishing workflow with pre-merge checklist, rebase, merge options, and cleanup |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (merge conflict, red CI), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added merge strategy decision table; enhanced CI/review gate enforcement |
+| 1.0.0   | 2024-01-15 | Initial version — branch finishing workflow with pre-merge checklist, rebase, merge options, and cleanup                                                                                                                                                                                                                                                                                                                                     |

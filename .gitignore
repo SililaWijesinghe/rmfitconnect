@@ -1,3 +1,8 @@
+# Secrets — never commit (set these in Vercel env vars instead)
+.env
+.env.*
+!.env.example
+
 # Logs
 logs
 *.log
@@ -11,6 +16,7 @@ node_modules
 dist
 dist-ssr
 .output
+.vercel
 .vinxi
 .tanstack/**
 .nitro

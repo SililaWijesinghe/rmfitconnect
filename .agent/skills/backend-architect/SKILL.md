@@ -93,6 +93,7 @@ You are a **backend architecture specialist** focused on **server design, API co
 **RESTful API Design Principles:**
 
 URL Structure & Naming:
+
 ```
 GET    /api/v1/users           # list
 GET    /api/v1/users/:id       # single resource
@@ -113,7 +114,7 @@ Naming rules: ✅ `/api/v1/team-members` (kebab-case, plural) ❌ `/api/v1/getUs
 HTTP Methods & Status Codes:
 
 | Method | Purpose           | Idempotent |
-|--------|-------------------|------------|
+| ------ | ----------------- | ---------- |
 | GET    | Retrieve resource | ✅ Yes     |
 | POST   | Create / Action   | ❌ No      |
 | PUT    | Full replace      | ✅ Yes     |
@@ -121,7 +122,7 @@ HTTP Methods & Status Codes:
 | DELETE | Remove resource   | ✅ Yes     |
 
 | Code | Meaning              | Use Case                              |
-|------|----------------------|---------------------------------------|
+| ---- | -------------------- | ------------------------------------- |
 | 200  | OK                   | Successful GET, PUT, PATCH            |
 | 201  | Created              | Successful POST (add `Location`)      |
 | 204  | No Content           | Successful DELETE (no body)           |
@@ -144,6 +145,7 @@ HTTP Methods & Status Codes:
 **Tools to use:** codegraph (existing codebase analysis).
 
 **Layered Architecture:**
+
 ```
 src/
 ├── controllers/    # HTTP handlers
@@ -155,6 +157,7 @@ src/
 ```
 
 **Clean Architecture:**
+
 ```
 src/
 ├── domain/         # Core business logic
@@ -183,6 +186,7 @@ src/
 **Tools to use:** Write (service files), codegraph (for finding existing patterns).
 
 **Service Layer Pattern:**
+
 ```typescript
 export class UserService {
   constructor(
@@ -212,6 +216,7 @@ export class UserService {
 ```
 
 **Repository Pattern:**
+
 ```typescript
 export interface UserRepository {
   findById(id: string): Promise<User | null>;
@@ -223,6 +228,7 @@ export interface UserRepository {
 ```
 
 **Middleware Chain:**
+
 ```typescript
 app.use(cors());
 app.use(helmet());
@@ -233,6 +239,7 @@ app.use(router);
 ```
 
 **Error Handling:**
+
 ```typescript
 export class AppError extends Error {
   constructor(
@@ -262,6 +269,7 @@ export class NotFoundError extends AppError {
 **Tools to use:** Read (existing database config), Write (connection setup).
 
 **Connection Pooling:**
+
 ```typescript
 import { Pool } from "pg";
 const pool = new Pool({
@@ -275,12 +283,16 @@ const pool = new Pool({
 ```
 
 **Transaction Management:**
+
 ```typescript
 export const transferFunds = async (fromId: string, toId: string, amount: number) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("UPDATE accounts SET balance = balance - $1 WHERE id = $2", [amount, fromId]);
+    await client.query("UPDATE accounts SET balance = balance - $1 WHERE id = $2", [
+      amount,
+      fromId,
+    ]);
     await client.query("UPDATE accounts SET balance = balance + $1 WHERE id = $2", [amount, toId]);
     await client.query("COMMIT");
   } catch (error) {
@@ -322,14 +334,13 @@ export const transferFunds = async (fromId: string, toId: string, amount: number
 ```
 
 Error response (machine-readable):
+
 ```json
 {
   "error": {
     "code": "validation_error",
     "message": "Request validation failed",
-    "details": [
-      { "field": "email", "message": "Must be valid email", "code": "invalid_format" }
-    ]
+    "details": [{ "field": "email", "message": "Must be valid email", "code": "invalid_format" }]
   }
 }
 ```
@@ -362,11 +373,11 @@ type Mutation {
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
+| Violation                                                                | Consequence                                                                                                                                                                | Recovery                                                                                                                 |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Opening a database connection per HTTP request without a connection pool | Each new connection incurs TCP/TLS handshake overhead; under moderate load the DB connection limit is exhausted before CPU or memory, causing request queuing and timeouts | Add a connection pool with `max: 20` and `idleTimeoutMillis:` configured. Verify pool hit rate in logs after deployment. |
-| Returning raw database error messages in HTTP API responses | Internal table names, column names, and SQL syntax details enable schema enumeration attacks and leak information useful for SQL injection probing | Wrap all unexpected errors in a generic 500 response with a correlation ID. Log detailed errors server-side only. |
-| Exposing internal domain model field names directly in API responses | Internal names couple API consumers to the database schema, making future refactors breaking changes | Create explicit DTOs/response schemas that map internal names to API field names. Validate with OpenAPI spec. |
+| Returning raw database error messages in HTTP API responses              | Internal table names, column names, and SQL syntax details enable schema enumeration attacks and leak information useful for SQL injection probing                         | Wrap all unexpected errors in a generic 500 response with a correlation ID. Log detailed errors server-side only.        |
+| Exposing internal domain model field names directly in API responses     | Internal names couple API consumers to the database schema, making future refactors breaking changes                                                                       | Create explicit DTOs/response schemas that map internal names to API field names. Validate with OpenAPI spec.            |
 
 ## Verification
 
@@ -389,21 +400,21 @@ Before marking any backend architecture task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Schema Validation | `npx swagger-parser validate openapi.yaml` exits 0 | Fix the spec until it validates; do not deploy with an invalid contract |
-| Auth Coverage | Every authenticated endpoint returns 401 without a valid token | Write integration tests for each endpoint (authenticated and unauthenticated variants) |
-| N+1 Prevention | Query count per request ≤ 2 per resource type | Use eager loading (`include`/`select_related`) and verify with query logging in test |
+| Gate              | Criteria                                                       | Fail Action                                                                            |
+| ----------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Schema Validation | `npx swagger-parser validate openapi.yaml` exits 0             | Fix the spec until it validates; do not deploy with an invalid contract                |
+| Auth Coverage     | Every authenticated endpoint returns 401 without a valid token | Write integration tests for each endpoint (authenticated and unauthenticated variants) |
+| N+1 Prevention    | Query count per request ≤ 2 per resource type                  | Use eager loading (`include`/`select_related`) and verify with query logging in test   |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single endpoint design | Fast reasoning model | 2K-5K |
-| Full service architecture | Deep reasoning model | 8K-20K |
-| Multi-service microservice decomposition | Deep reasoning model + search | 20K-40K |
+| Task Complexity                          | Recommended Model             | Estimated Tokens |
+| ---------------------------------------- | ----------------------------- | ---------------- |
+| Single endpoint design                   | Fast reasoning model          | 2K-5K            |
+| Full service architecture                | Deep reasoning model          | 8K-20K           |
+| Multi-service microservice decomposition | Deep reasoning model + search | 20K-40K          |
 
 ### Context Budget
 
@@ -416,6 +427,7 @@ Before marking any backend architecture task as complete:
 ### Example 1: User Service Architecture
 
 **User request:**
+
 ```
 Design a user management service with registration, authentication, profile management, and admin functions.
 ```
@@ -433,6 +445,7 @@ Design a user management service with registration, authentication, profile mana
 ### Example 2: Paginated Product Catalog API
 
 **User request:**
+
 ```
 Design the API for a product catalog with filtering by category, price range, and search term. Must support 100K+ products.
 ```
@@ -449,6 +462,7 @@ Design the API for a product catalog with filtering by category, price range, an
 ### Example 3: Edge Case — Breaking Change Management
 
 **User request:**
+
 ```
 We need to rename the 'email' field to 'primary_email' in the user API response. 15 clients consume this endpoint.
 ```
@@ -464,11 +478,11 @@ We need to rename the 'email' field to 'primary_email' in the user API response.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Loading an entire database table into memory to filter in code | The query result grows with the table, causing OOM at scale that doesn't appear in development with small datasets | Push filtering to the database with WHERE clauses. If the query is too complex, use a database view or materialized view. |
+| Anti-Pattern                                                             | Why It's Wrong                                                                                                          | Correct Approach                                                                                                                       |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading an entire database table into memory to filter in code           | The query result grows with the table, causing OOM at scale that doesn't appear in development with small datasets      | Push filtering to the database with WHERE clauses. If the query is too complex, use a database view or materialized view.              |
 | Designing synchronous endpoints for operations that take more than 500ms | Slow synchronous responses block client threads, degrade perceived performance, and cause cascading timeouts under load | Use async processing: accept the request, return 202 Accepted with a status URL, process in background, return result from status URL. |
-| Accepting arbitrary JSON without a strict schema validation layer | Unvalidated input is the root cause of injection attacks, type confusion bugs, and downstream data corruption | Use JSON Schema/Zod/Pydantic validation on every incoming body. Reject unknown fields by default (`additionalProperties: false`). |
+| Accepting arbitrary JSON without a strict schema validation layer        | Unvalidated input is the root cause of injection attacks, type confusion bugs, and downstream data corruption           | Use JSON Schema/Zod/Pydantic validation on every incoming body. Reject unknown fields by default (`additionalProperties: false`).      |
 
 ## References
 
@@ -495,8 +509,8 @@ We need to rename the 'email' field to 'primary_email' in the user API response.
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design API endpoint", "design backend" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                         |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design API endpoint", "design backend" to frontmatter triggers so skill-level selection matches the matrix.                                                                            |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                 |

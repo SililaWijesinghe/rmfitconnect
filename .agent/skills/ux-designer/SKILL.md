@@ -110,13 +110,13 @@ You are a UX design specialist focused on creating intuitive user experiences an
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Using colour alone to convey information | ~8% of users with colour vision deficiency receive no information | Add secondary indicator (icon, text, pattern) alongside colour |
-| Skipping loading/error/empty state design | Raw browser spinners and unstyled error text on slow/failed calls | Design all states before shipping any component |
-| Placeholder text as only label (placeholder disappears on input) | Users have no label after starting to type; fails WCAG 2.1 SC 3.3.2 | Use proper `<label>` elements; placeholder is supplementary |
-| Designing only for happy path | Users hitting empty/error/permission-denied states see broken experience | Design all interaction states for every flow |
-| Touch target < 44x44px at 320px viewport | Users cannot reliably tap the target on mobile | Measure at 320px viewport; expand all undersized targets |
+| Violation                                                        | Consequence                                                              | Recovery                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Using colour alone to convey information                         | ~8% of users with colour vision deficiency receive no information        | Add secondary indicator (icon, text, pattern) alongside colour |
+| Skipping loading/error/empty state design                        | Raw browser spinners and unstyled error text on slow/failed calls        | Design all states before shipping any component                |
+| Placeholder text as only label (placeholder disappears on input) | Users have no label after starting to type; fails WCAG 2.1 SC 3.3.2      | Use proper `<label>` elements; placeholder is supplementary    |
+| Designing only for happy path                                    | Users hitting empty/error/permission-denied states see broken experience | Design all interaction states for every flow                   |
+| Touch target < 44x44px at 320px viewport                         | Users cannot reliably tap the target on mobile                           | Measure at 320px viewport; expand all undersized targets       |
 
 ## Verification
 
@@ -147,12 +147,12 @@ npx lighthouse http://localhost:3000 --accessibility
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Accessibility | axe-core scan: 0 critical violations | Fix violations before shipping |
-| Color Contrast | WCAG 2.1 AA: 4.5:1 normal, 3:1 large text | Adjust palette until all combinations pass |
-| Touch Targets | All interactive elements >= 44x44px at 320px | Expand undersized targets |
-| State Coverage | Loading, empty, error, success states exist for every component | Add missing states before shipping |
+| Gate           | Criteria                                                        | Fail Action                                |
+| -------------- | --------------------------------------------------------------- | ------------------------------------------ |
+| Accessibility  | axe-core scan: 0 critical violations                            | Fix violations before shipping             |
+| Color Contrast | WCAG 2.1 AA: 4.5:1 normal, 3:1 large text                       | Adjust palette until all combinations pass |
+| Touch Targets  | All interactive elements >= 44x44px at 320px                    | Expand undersized targets                  |
+| State Coverage | Loading, empty, error, success states exist for every component | Add missing states before shipping         |
 
 ## Examples
 
@@ -161,6 +161,7 @@ npx lighthouse http://localhost:3000 --accessibility
 **User request:** "Set up a design system for our new web app."
 
 **Skill execution:**
+
 1. Define design tokens: colors, typography, spacing, radii, shadows
 2. Define component patterns: button variants (primary, secondary, ghost, danger)
 3. Define component states for each variant
@@ -175,6 +176,7 @@ npx lighthouse http://localhost:3000 --accessibility
 **User request:** "Design the checkout flow."
 
 **Skill execution:**
+
 1. Map the happy path: Cart -> Shipping -> Payment -> Confirmation
 2. Error states: invalid card, address validation failure, payment timeout
 3. Empty states: cart with no items
@@ -196,25 +198,25 @@ npx lighthouse http://localhost:3000 --accessibility
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
+| Failure                                                                      | Cause                                                          | Recovery                                                                      |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Design system token used inconsistently, causing visual regression on mobile | Developer hardcodes hex colour instead of using token variable | Audit computed styles at 320px viewport; replace hardcoded values with tokens |
-| Accessibility review skipped, component ships with 0 ARIA labels | Deadline pressure; no automated a11y check in CI | Run axe-core in CI as blocking step |
-| User flow designed without edge case coverage | Happy-path flow designed first; edge states as afterthoughts | For every flow, design empty/error/loading states before flow is complete |
-| Interactive affordance missing on mobile touch target (<44px) | Component designed at desktop scale only | Measure all interactive elements at 320px viewport; expand undersized targets |
+| Accessibility review skipped, component ships with 0 ARIA labels             | Deadline pressure; no automated a11y check in CI               | Run axe-core in CI as blocking step                                           |
+| User flow designed without edge case coverage                                | Happy-path flow designed first; edge states as afterthoughts   | For every flow, design empty/error/loading states before flow is complete     |
+| Interactive affordance missing on mobile touch target (<44px)                | Component designed at desktop scale only                       | Measure all interactive elements at 320px viewport; expand undersized targets |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per session |
-|---|---|---|
-| User flow mapping | Sonnet | $0.10-$0.25 |
-| Design token definition | Sonnet | $0.10-$0.20 |
-| Component state design | Sonnet | $0.15-$0.30 |
-| Accessibility audit (WCAG review) | Haiku | $0.02-$0.05 |
-| Design system documentation | Sonnet | $0.15-$0.40 |
-| Interaction pattern review | Sonnet | $0.10-$0.25 |
+| Task                              | Recommended Model | Cost per session |
+| --------------------------------- | ----------------- | ---------------- |
+| User flow mapping                 | Sonnet            | $0.10-$0.25      |
+| Design token definition           | Sonnet            | $0.10-$0.20      |
+| Component state design            | Sonnet            | $0.15-$0.30      |
+| Accessibility audit (WCAG review) | Haiku             | $0.02-$0.05      |
+| Design system documentation       | Sonnet            | $0.15-$0.40      |
+| Interaction pattern review        | Sonnet            | $0.10-$0.25      |
 
 ### Token Budget
 
@@ -228,24 +230,28 @@ npx lighthouse http://localhost:3000 --accessibility
 ## References
 
 ### Internal Dependencies
+
 - `product-manager` — Defines requirements and user stories that UX designs fulfill
 - `frontend-architect` — Implements the design system components in code
 - `verification-loop` — Verifies accessibility and visual correctness
 
 ### External Standards
+
 - [WCAG 2.1 AA](https://www.w3.org/TR/WCAG21/) — Web Content Accessibility Guidelines
 - [axe-core](https://www.deque.com/axe/) — Automated accessibility testing engine
 - [Material Design 3](https://m3.material.io/) — Design system reference
 
 ### Related Skills
+
 - `product-manager` — Precedes ux-designer with user stories and requirements
 - `frontend-architect` — Follows ux-designer for implementation
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "improve UX" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "design system" trigger (owned by tech-lead per routing matrix) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "improve UX" to frontmatter triggers so skill-level selection matches the matrix.                                                                                          |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "design system" trigger (owned by tech-lead per routing matrix) — resolves cross-skill trigger collision.                                                                                                 |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

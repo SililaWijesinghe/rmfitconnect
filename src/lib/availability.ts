@@ -54,7 +54,9 @@ export async function fetchAvailability(
   });
   if (error) throw new Error(error.message);
   const rows = (data as AvailabilityRow[] | null) ?? [];
-  return new Map(rows.map((row) => [rowKey(row.slot_date, String(row.slot_start).slice(0, 5)), row]));
+  return new Map(
+    rows.map((row) => [rowKey(row.slot_date, String(row.slot_start).slice(0, 5)), row]),
+  );
 }
 
 /** Builds the 11 bookable slots for one day from an availability map. */
@@ -76,5 +78,8 @@ export function slotsForDay(dateKey: string, map: Map<string, AvailabilityRow>):
       };
     });
 
-  return [...build(MORNING_TIMES, MORNING_CAP, "morning"), ...build(EVENING_TIMES, EVENING_CAP, "evening")];
+  return [
+    ...build(MORNING_TIMES, MORNING_CAP, "morning"),
+    ...build(EVENING_TIMES, EVENING_CAP, "evening"),
+  ];
 }

@@ -13,14 +13,13 @@ import {
 
 import { supabase } from "@/integrations/supabase/client";
 import { useBookSlot, useCancelBooking } from "@/lib/bookings.functions";
-import { fetchAvailability, slotsForDay, type AvailabilityRow, type Slot } from "@/lib/availability";
 import {
-  dayLabel,
-  formatLongDateKey,
-  nextDays,
-  toDateKey,
-  todayKey,
-} from "@/lib/dates";
+  fetchAvailability,
+  slotsForDay,
+  type AvailabilityRow,
+  type Slot,
+} from "@/lib/availability";
+import { dayLabel, formatLongDateKey, nextDays, toDateKey, todayKey } from "@/lib/dates";
 import {
   GuideButton,
   SpotlightTour,
@@ -153,7 +152,9 @@ function BookPage() {
     } catch (error) {
       const message = (error as Error).message;
       setTarget(null);
-      toast.error(message.includes("Slot full") ? "That slot just filled — pick another." : message);
+      toast.error(
+        message.includes("Slot full") ? "That slot just filled — pick another." : message,
+      );
       await load(true);
     } finally {
       setPendingId(null);
@@ -198,8 +199,8 @@ function BookPage() {
 
       {status === "denied" && (
         <div className="glass border-l-2 border-red-500 p-4 text-sm text-pretty">
-          Your account wasn't approved, so booking is closed. Speak to RM directly if you think that's
-          a mistake.
+          Your account wasn't approved, so booking is closed. Speak to RM directly if you think
+          that's a mistake.
         </div>
       )}
 
@@ -213,7 +214,9 @@ function BookPage() {
               <p className="mt-2 font-display text-2xl leading-tight tracking-wide text-balance sm:text-3xl">
                 {formatLongDateKey(confirmed.date)}
               </p>
-              <p className="rm-tabular mt-1 font-display text-xl">{confirmed.start} – {endTime(confirmed.start)}</p>
+              <p className="rm-tabular mt-1 font-display text-xl">
+                {confirmed.start} – {endTime(confirmed.start)}
+              </p>
               <p className="mt-1 text-xs capitalize text-muted-foreground">
                 {confirmed.period} session · 1 hour · with RM
               </p>
@@ -278,7 +281,9 @@ function BookPage() {
                   <span className="text-[10px] uppercase tracking-wide opacity-75">
                     {isToday ? "Today" : date.toLocaleDateString(undefined, { weekday: "short" })}
                   </span>
-                  <span className="font-display text-xl font-bold leading-none">{date.getDate()}</span>
+                  <span className="font-display text-xl font-bold leading-none">
+                    {date.getDate()}
+                  </span>
                   <span className="text-[10px] opacity-75">
                     {date.toLocaleDateString(undefined, { month: "short" })}
                   </span>
@@ -377,7 +382,9 @@ function BookPage() {
       <Dialog open={!!target} onOpenChange={(open) => !open && setTarget(null)}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl border-white/15 bg-card p-5">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl tracking-wide">Confirm session</DialogTitle>
+            <DialogTitle className="font-display text-2xl tracking-wide">
+              Confirm session
+            </DialogTitle>
             <DialogDescription className="text-pretty">
               Check the details, then lock it in.
             </DialogDescription>
@@ -387,7 +394,10 @@ function BookPage() {
               <Row label="Day" value={formatLongDateKey(target.date)} />
               <Row label="Time" value={`${target.start} – ${endTime(target.start)}`} />
               <Row label="Length" value="1 hour" />
-              <Row label="Type" value={`${target.period === "morning" ? "Morning" : "Evening"} · with RM`} />
+              <Row
+                label="Type"
+                value={`${target.period === "morning" ? "Morning" : "Evening"} · with RM`}
+              />
               <Row
                 label="Seats"
                 value={`${target.left} of ${target.cap} left`}
@@ -455,15 +465,7 @@ function BookPage() {
   );
 }
 
-function Row({
-  label,
-  value,
-  emphasis,
-}: {
-  label: string;
-  value: string;
-  emphasis?: boolean;
-}) {
+function Row({ label, value, emphasis }: { label: string; value: string; emphasis?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt>
@@ -504,7 +506,10 @@ function SlotSection({
     <section data-tour={tourId} aria-label={`${title} sessions`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-          {title} <span className="font-sans text-[11px] normal-case tracking-normal opacity-70">{windowLabel}</span>
+          {title}{" "}
+          <span className="font-sans text-[11px] normal-case tracking-normal opacity-70">
+            {windowLabel}
+          </span>
         </h2>
         <span className="text-[11px] text-muted-foreground">{cap} clients max</span>
       </div>
@@ -555,7 +560,10 @@ function SlotSection({
                     {slot.start}
                   </span>
                   {slot.mine ? (
-                    <CheckCircle2 className="size-4 shrink-0 text-[color:var(--neon-cyan)]" aria-hidden="true" />
+                    <CheckCircle2
+                      className="size-4 shrink-0 text-[color:var(--neon-cyan)]"
+                      aria-hidden="true"
+                    />
                   ) : slot.full ? (
                     <Lock className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   ) : (
@@ -586,7 +594,10 @@ function SlotSection({
                       {busy ? "…" : seatsLabel}
                     </span>
                   </div>
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                  <div
+                    className="h-1 w-full overflow-hidden rounded-full bg-white/10"
+                    aria-hidden="true"
+                  >
                     <div
                       className={cn(
                         "h-full rounded-full",

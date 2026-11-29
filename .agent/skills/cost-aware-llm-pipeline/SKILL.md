@@ -257,13 +257,13 @@ messages = [
 
 ### When to Cache
 
-| Cache?    | Content Type                                            |
-| --------- | ------------------------------------------------------- |
-| Always    | System prompts (role, rules, guidelines)                |
-| Always    | Reference documents included in every call              |
-| Always    | Few-shot examples that don't change                     |
-| Never     | User-specific or per-request content                    |
-| Never     | Content shorter than 1,024 tokens (minimum for caching) |
+| Cache? | Content Type                                            |
+| ------ | ------------------------------------------------------- |
+| Always | System prompts (role, rules, guidelines)                |
+| Always | Reference documents included in every call              |
+| Always | Few-shot examples that don't change                     |
+| Never  | User-specific or per-request content                    |
+| Never  | Content shorter than 1,024 tokens (minimum for caching) |
 
 ---
 
@@ -300,13 +300,13 @@ async def cost_aware_pipeline(tasks: list[dict], budget: float = 1.00):
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Sending same prompt to most expensive model without testing cheaper option | 20x cost difference; cheaper model often sufficient | Test Haiku first; escalate to Sonnet/Opus only if quality fails |
-| Building pipeline without per-call cost logging | Cannot identify which stage caused cost spike | Instrument every call with cost tag (stage name, model, tokens) |
-| Using unbounded context as pipeline input | Cost multiplied by ratio of irrelevant tokens | Compress context; only send relevant subset |
-| Retrying failed model call without exponential backoff | Naive retry during outage exhausts monthly budget in minutes | Implement exponential backoff with jitter; cap at 3 retries |
-| Hardcoding model names as string literals | Swapping models requires changes in every call site | Use single configuration entry for model assignment |
+| Violation                                                                  | Consequence                                                  | Recovery                                                        |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- |
+| Sending same prompt to most expensive model without testing cheaper option | 20x cost difference; cheaper model often sufficient          | Test Haiku first; escalate to Sonnet/Opus only if quality fails |
+| Building pipeline without per-call cost logging                            | Cannot identify which stage caused cost spike                | Instrument every call with cost tag (stage name, model, tokens) |
+| Using unbounded context as pipeline input                                  | Cost multiplied by ratio of irrelevant tokens                | Compress context; only send relevant subset                     |
+| Retrying failed model call without exponential backoff                     | Naive retry during outage exhausts monthly budget in minutes | Implement exponential backoff with jitter; cap at 3 retries     |
+| Hardcoding model names as string literals                                  | Swapping models requires changes in every call site          | Use single configuration entry for model assignment             |
 
 ## Verification
 
@@ -337,22 +337,22 @@ python -c "from cost_tracker import get_session_costs; print(get_session_costs()
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Model Selection | Cheapest model that passes quality bar used for each task | Add routing logic; downgrade over-provisioned tasks |
-| Budget Enforcement | Pipeline stops when budget exceeded | Add budget gate check before each call |
-| Retry Safety | Only transient errors retried, max 3 attempts | Audit error handling; remove permanent-error retries |
-| Cost Visibility | Per-stage cost report generated | Add cost instrumentation to each pipeline step |
+| Gate               | Criteria                                                  | Fail Action                                          |
+| ------------------ | --------------------------------------------------------- | ---------------------------------------------------- |
+| Model Selection    | Cheapest model that passes quality bar used for each task | Add routing logic; downgrade over-provisioned tasks  |
+| Budget Enforcement | Pipeline stops when budget exceeded                       | Add budget gate check before each call               |
+| Retry Safety       | Only transient errors retried, max 3 attempts             | Audit error handling; remove permanent-error retries |
+| Cost Visibility    | Per-stage cost report generated                           | Add cost instrumentation to each pipeline step       |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Type | Recommended Model | Cost/1K calls |
-|---|---|---|
-| Extraction/formatting | Haiku | $0.01-$0.05 |
-| Standard coding/review | Sonnet | $0.05-$0.30 |
-| Architecture/research | Opus | $0.30-$1.50 |
+| Task Type              | Recommended Model | Cost/1K calls |
+| ---------------------- | ----------------- | ------------- |
+| Extraction/formatting  | Haiku             | $0.01-$0.05   |
+| Standard coding/review | Sonnet            | $0.05-$0.30   |
+| Architecture/research  | Opus              | $0.30-$1.50   |
 
 ### Parallelization
 
@@ -372,6 +372,7 @@ python -c "from cost_tracker import get_session_costs; print(get_session_costs()
 **User request:** "Process 1000 support tickets. Classify, summarize, and route them."
 
 **Skill execution:**
+
 1. Task 1 (Classify): Route to Haiku — simple intent classification
 2. Task 2 (Summarize): Route to Sonnet — needs reasoning and synthesis
 3. Task 3 (Route): Rules-based post-processing — no model needed
@@ -386,6 +387,7 @@ python -c "from cost_tracker import get_session_costs; print(get_session_costs()
 **User request:** "Our pipeline cost $50 yesterday instead of the usual $2. What happened?"
 
 **Skill execution:**
+
 1. Check cost logs: Retry loop ran 10x on each of 500 items
 2. Root cause: API had a brief outage; no backoff implemented
 3. Fix: Add exponential backoff with jitter, cap at 3 retries
@@ -398,6 +400,7 @@ python -c "from cost_tracker import get_session_costs; print(get_session_costs()
 **User request:** "We send the same 2000-token system prompt to Haiku 10,000 times a day."
 
 **Skill execution:**
+
 1. Add `cache_control: {"type": "ephemeral"}` to system prompt block
 2. First call: full price. Subsequent 9,999 calls: 10% of prompt cost
 3. Daily savings: ~$16/day (from $16 to $1.60 for prompt tokens)
@@ -415,31 +418,35 @@ python -c "from cost_tracker import get_session_costs; print(get_session_costs()
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Expensive model used for task cheap model handles | No routing logic; all requests sent to most capable model by default | Add task complexity classifier; route simple tasks to cheapest model |
-| Token budget exhausted mid-pipeline, truncating output | Input context not estimated before sending; no budget gate | Add pre-flight token count check; apply context compression |
-| Cost spike from prompt triggering verbose output | Open-ended instructions on high-token-price model | Use constrained output prompts; validate length before accepting |
-| Model downgrade silently degrades quality | Cheaper model selected for cost but quality not re-validated | Define minimum quality bar; run eval after model routing change |
-| Retry storm multiplies cost 3-10x during API outage | Exponential backoff not implemented | Implement backoff with jitter; cap at 3 retries; fail fast after budget exceeded |
+| Failure                                                | Cause                                                                | Recovery                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Expensive model used for task cheap model handles      | No routing logic; all requests sent to most capable model by default | Add task complexity classifier; route simple tasks to cheapest model             |
+| Token budget exhausted mid-pipeline, truncating output | Input context not estimated before sending; no budget gate           | Add pre-flight token count check; apply context compression                      |
+| Cost spike from prompt triggering verbose output       | Open-ended instructions on high-token-price model                    | Use constrained output prompts; validate length before accepting                 |
+| Model downgrade silently degrades quality              | Cheaper model selected for cost but quality not re-validated         | Define minimum quality bar; run eval after model routing change                  |
+| Retry storm multiplies cost 3-10x during API outage    | Exponential backoff not implemented                                  | Implement backoff with jitter; cap at 3 retries; fail fast after budget exceeded |
 
 ## References
 
 ### Internal Dependencies
+
 - `ml-engineer` — Uses cost-aware routing for LLM-based model evaluation and GenAI pipelines
 - `search-vector-architect` — Routes LLM calls in RAG pipeline to cheapest viable model
 
 ### External Standards
+
 - [Anthropic Pricing](https://www.anthropic.com/pricing) — Current model pricing (verify periodically)
 - [OpenAI Pricing](https://openai.com/api/pricing/) — Alternative provider pricing reference
 
 ### Related Skills
+
 - `ml-engineer` — Partner skill for model evaluation and selection
 - `rtk` — Companion skill for token optimization in CLI commands
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                            |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+
 ---

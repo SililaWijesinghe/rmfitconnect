@@ -66,6 +66,7 @@ You are a research-first engineering specialist. Your core belief: **the best co
 ### Step 1: Define the Need Precisely
 
 Write a one-sentence need statement:
+
 ```
 NEED: "A TypeScript library that validates JSON schemas at runtime
       with good TypeScript inference and minimal bundle size"
@@ -74,30 +75,31 @@ NEED: "A TypeScript library that validates JSON schemas at runtime
 ### Step 2: Parallel Search Strategy
 
 Run these searches simultaneously:
+
 - **Package registries:** npm, PyPI, crates.io
 - **Existing Skills/MCP:** Check if an MCP server or existing skill already provides this
 - **Web/GitHub:** Search for libraries, awesome lists, blog posts (filter last 12 months)
 
 ### Step 3: Evaluate Candidates
 
-| Criterion | Weight | Signal |
-|---|---|---|
-| Functionality match | 40% | Does it cover 80%+ of the need? |
-| Maintenance health | 20% | Recent commits, open issues, response time |
-| Community size | 15% | Stars, weekly downloads |
-| Documentation | 15% | README quality, examples, API docs |
-| License | 5% | MIT/Apache preferred |
-| Bundle/dep size | 5% | Critical for frontend |
+| Criterion           | Weight | Signal                                     |
+| ------------------- | ------ | ------------------------------------------ |
+| Functionality match | 40%    | Does it cover 80%+ of the need?            |
+| Maintenance health  | 20%    | Recent commits, open issues, response time |
+| Community size      | 15%    | Stars, weekly downloads                    |
+| Documentation       | 15%    | README quality, examples, API docs         |
+| License             | 5%     | MIT/Apache preferred                       |
+| Bundle/dep size     | 5%     | Critical for frontend                      |
 
 ### Step 4: Decision Matrix
 
-| Signal | Action |
-|---|---|
-| Exact match, well-maintained, MIT/Apache | **Adopt** |
-| Partial match (60-80%), good foundation | **Extend** |
-| Multiple weak matches | **Compose** |
-| Nothing suitable or security concerns | **Build** |
-| MCP server exists | **MCP** |
+| Signal                                   | Action      |
+| ---------------------------------------- | ----------- |
+| Exact match, well-maintained, MIT/Apache | **Adopt**   |
+| Partial match (60-80%), good foundation  | **Extend**  |
+| Multiple weak matches                    | **Compose** |
+| Nothing suitable or security concerns    | **Build**   |
+| MCP server exists                        | **MCP**     |
 
 ### Step 5: Document Research
 
@@ -105,15 +107,18 @@ Run these searches simultaneously:
 ## Search-First Research: [Feature Name]
 
 ### Need
+
 [One-sentence need statement]
 
 ### Candidates Evaluated
+
 | Package | Stars | Downloads/wk | Match% | Decision |
-|---|---|---|---|---|
-| lib-a | 12k | 2M | 95% | Adopt |
-| lib-b | 3k | 500k | 60% | Skip |
+| ------- | ----- | ------------ | ------ | -------- |
+| lib-a   | 12k   | 2M           | 95%    | Adopt    |
+| lib-b   | 3k    | 500k         | 60%    | Skip     |
 
 ### Decision
+
 **Action**: Adopt lib-a
 **Rationale**: [Why]
 **Install**: `npm install lib-a`
@@ -121,12 +126,12 @@ Run these searches simultaneously:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Writing from scratch without checking registry | Duplicates battle-tested logic; inherits all bugs the library solved | Install library, delete custom code |
-| Installing first npm result without comparing alternatives | Often older package with fewer features and more CVEs than newer alternative | Always evaluate top 3 candidates against rubric |
-| Ignoring MCP servers | Reinvents auth/error handling/pagination that server already implements | Check available MCP servers before implementing |
-| Skipping security audit after install | CVE invisible until npm audit | Run `npm audit --audit-level=high` immediately after install |
+| Violation                                                  | Consequence                                                                  | Recovery                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Writing from scratch without checking registry             | Duplicates battle-tested logic; inherits all bugs the library solved         | Install library, delete custom code                          |
+| Installing first npm result without comparing alternatives | Often older package with fewer features and more CVEs than newer alternative | Always evaluate top 3 candidates against rubric              |
+| Ignoring MCP servers                                       | Reinvents auth/error handling/pagination that server already implements      | Check available MCP servers before implementing              |
+| Skipping security audit after install                      | CVE invisible until npm audit                                                | Run `npm audit --audit-level=high` immediately after install |
 
 ## Verification
 
@@ -157,12 +162,12 @@ grep -c "Search-First Research\|search-first" docs/
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Search Completeness | >= 3 candidates evaluated | Search harder or document why only 1 exists |
-| Security | npm audit exits 0 with no HIGH/CRITICAL | Find alternative or document accepted risk |
-| Documentation | Research summary exists before implementation | Write summary before implementing |
-| Freshness | Library has commit in last 12 months | Find maintained alternative or fork |
+| Gate                | Criteria                                      | Fail Action                                 |
+| ------------------- | --------------------------------------------- | ------------------------------------------- |
+| Search Completeness | >= 3 candidates evaluated                     | Search harder or document why only 1 exists |
+| Security            | npm audit exits 0 with no HIGH/CRITICAL       | Find alternative or document accepted risk  |
+| Documentation       | Research summary exists before implementation | Write summary before implementing           |
+| Freshness           | Library has commit in last 12 months          | Find maintained alternative or fork         |
 
 ## Examples
 
@@ -171,6 +176,7 @@ grep -c "Search-First Research\|search-first" docs/
 **User request:** "We need runtime JSON schema validation in our TypeScript API."
 
 **Skill execution:**
+
 1. NEED: "TypeScript library for JSON schema validation with good inference and small bundle"
 2. Search npm: found zod (15M/wk), yup (5M/wk), joi (3M/wk)
 3. Score: zod 95% (great inference, small bundle, active maintenance), yup 60% (inference issues), joi 50% (no TypeScript native)
@@ -184,6 +190,7 @@ grep -c "Search-First Research\|search-first" docs/
 **User request:** "Use library X for image processing."
 
 **Skill execution:**
+
 1. Research: library X has 2M weekly downloads
 2. npm audit: CRITICAL CVE (CVE-2024-XXXX)
 3. Evaluate alternatives: library Y has same functionality, no CVEs, same downloads
@@ -201,24 +208,24 @@ grep -c "Search-First Research\|search-first" docs/
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Library unmaintained (last commit 3+ years ago) | Search ranked by stars not by recency | Filter to candidates with commit in last 12 months |
-| Multiple options, no clear winner, analysis paralysis | Evaluated on stars alone without rubric | Apply full rubric; pick highest total score |
-| Library has known CVE not yet patched | Security scan skipped | Run `npm audit` immediately; find alternative |
+| Failure                                                | Cause                                    | Recovery                                            |
+| ------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------- |
+| Library unmaintained (last commit 3+ years ago)        | Search ranked by stars not by recency    | Filter to candidates with commit in last 12 months  |
+| Multiple options, no clear winner, analysis paralysis  | Evaluated on stars alone without rubric  | Apply full rubric; pick highest total score         |
+| Library has known CVE not yet patched                  | Security scan skipped                    | Run `npm audit` immediately; find alternative       |
 | License is AGPL, incompatible with proprietary product | License column skipped during evaluation | Check LICENSE before integration; choose MIT/Apache |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per search |
-|---|---|---|
-| Need definition | Haiku | $0.01-$0.02 |
-| Parallel search orchestration | None (deterministic) | $0.00 |
-| Candidate scoring (5 candidates) | Haiku | $0.02-$0.05 |
-| Decision synthesis | Sonnet | $0.05-$0.10 |
-| Security audit review | Haiku | $0.01-$0.03 |
+| Task                             | Recommended Model    | Cost per search |
+| -------------------------------- | -------------------- | --------------- |
+| Need definition                  | Haiku                | $0.01-$0.02     |
+| Parallel search orchestration    | None (deterministic) | $0.00           |
+| Candidate scoring (5 candidates) | Haiku                | $0.02-$0.05     |
+| Decision synthesis               | Sonnet               | $0.05-$0.10     |
+| Security audit review            | Haiku                | $0.01-$0.03     |
 
 ### Token Budget
 
@@ -231,21 +238,25 @@ grep -c "Search-First Research\|search-first" docs/
 ## References
 
 ### Internal Dependencies
+
 - `mega-mind` — Invokes search-first automatically at start of any "implement feature" task
 - `brainstorming` — Runs after search-first (knowing what's available changes which approaches are viable)
 - `tech-lead` — Uses search-first results for architecture decisions
 
 ### External Standards
+
 - [bundlephobia.com](https://bundlephobia.com) — Bundle size analysis for npm packages
 
 ### Related Skills
+
 - `brainstorming` — Follows search-first in standard development chain
 - `tech-lead` — Consumes search-first results for architecture decisions
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "search for library" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "search for library" to frontmatter triggers so skill-level selection matches the matrix.                                                                                  |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

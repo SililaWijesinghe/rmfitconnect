@@ -250,13 +250,13 @@ git pull origin main
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Creating a worktree on a branch already checked out elsewhere | Git refuses with "fatal: already checked out"; trying to work around it by detaching HEAD in the wrong directory corrupts active state | Check `git worktree list` first; if the branch exists in another worktree, move to that worktree or delete it |
-| Leaving worktrees orphaned after their branch is merged | Orphaned worktrees consume disk space and pollute `git worktree list`, making it impossible to tell which are active | Run `git worktree prune`; for each stale entry, run `git worktree remove <path>` |
-| Running package install in one worktree expecting it in another | Each worktree has independent dependencies; packages installed in worktree A are not available in worktree B | Install dependencies in each worktree separately; do NOT share or symlink `node_modules` |
-| Creating a worktree inside the main repository directory | A nested worktree is picked up by git as untracked content, creating confusing `git status` output | Always place worktrees outside the main repo tree (use `../` paths) |
-| Manually deleting a worktree directory without running `git worktree prune` | Stale entries remain in the git worktree registry; `git worktree list` shows paths that no longer exist | After manual deletion, always run `git worktree prune` to clean the registry |
+| Violation                                                                   | Consequence                                                                                                                            | Recovery                                                                                                      |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Creating a worktree on a branch already checked out elsewhere               | Git refuses with "fatal: already checked out"; trying to work around it by detaching HEAD in the wrong directory corrupts active state | Check `git worktree list` first; if the branch exists in another worktree, move to that worktree or delete it |
+| Leaving worktrees orphaned after their branch is merged                     | Orphaned worktrees consume disk space and pollute `git worktree list`, making it impossible to tell which are active                   | Run `git worktree prune`; for each stale entry, run `git worktree remove <path>`                              |
+| Running package install in one worktree expecting it in another             | Each worktree has independent dependencies; packages installed in worktree A are not available in worktree B                           | Install dependencies in each worktree separately; do NOT share or symlink `node_modules`                      |
+| Creating a worktree inside the main repository directory                    | A nested worktree is picked up by git as untracked content, creating confusing `git status` output                                     | Always place worktrees outside the main repo tree (use `../` paths)                                           |
+| Manually deleting a worktree directory without running `git worktree prune` | Stale entries remain in the git worktree registry; `git worktree list` shows paths that no longer exist                                | After manual deletion, always run `git worktree prune` to clean the registry                                  |
 
 ## Verification
 
@@ -297,29 +297,31 @@ done
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Branch Uniqueness | No branch checked out in more than one worktree | Detach HEAD in one worktree or use a different branch |
-| Worktree Cleanup | No merged branches have active worktrees | Remove worktrees for merged branches; run `git worktree prune` |
-| Naming Convention | Worktree name follows `<project>-<branch>` format | Rename the worktree directory |
-| Independent Dependencies | Each worktree has its own dependencies (no symlinks) | Remove symlinks, install independently |
+| Gate                     | Criteria                                             | Fail Action                                                    |
+| ------------------------ | ---------------------------------------------------- | -------------------------------------------------------------- |
+| Branch Uniqueness        | No branch checked out in more than one worktree      | Detach HEAD in one worktree or use a different branch          |
+| Worktree Cleanup         | No merged branches have active worktrees             | Remove worktrees for merged branches; run `git worktree prune` |
+| Naming Convention        | Worktree name follows `<project>-<branch>` format    | Rename the worktree directory                                  |
+| Independent Dependencies | Each worktree has its own dependencies (no symlinks) | Remove symlinks, install independently                         |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Creating/maintaining worktrees | Haiku | 1K-3K |
-| Troubleshooting worktree issues | Sonnet | 3K-6K |
-| Complex multi-workflow orchestration | Sonnet | 5K-10K |
+| Task Complexity                      | Recommended Model | Estimated Tokens |
+| ------------------------------------ | ----------------- | ---------------- |
+| Creating/maintaining worktrees       | Haiku             | 1K-3K            |
+| Troubleshooting worktree issues      | Sonnet            | 3K-6K            |
+| Complex multi-workflow orchestration | Sonnet            | 5K-10K           |
 
 ### Parallelization
+
 - **Worktree creation:** Sequential — each depends on `git worktree list` to verify no conflicts
 - **Dependency installation:** Can run in parallel across worktrees (independent `node_modules`)
 - **Testing:** Can run tests in separate worktrees simultaneously without interference
 
 ### Context Budget
+
 - **Expected context usage:** 2K-5K per worktree session
 - **Disk space per worktree:** Full working tree (source + `node_modules`) — typically 200MB-1GB per worktree
 
@@ -330,6 +332,7 @@ done
 **Input:** "I'm deep into implementing the dashboard redesign, but there's a production bug with the login page that needs an immediate fix."
 
 **Execution:**
+
 1. **Assess:** Single-branch worktree won't work — need both contexts simultaneously
 2. **Create worktree:** `git worktree add ../myapp-hotfix-login -b hotfix/login-error`
 3. **Install deps:** `cd ../myapp-hotfix-login && npm install`
@@ -345,6 +348,7 @@ done
 **Input:** `git worktree add ../myapp-feature feature/my-feature` returns `fatal: 'feature/my-feature' is already checked out`
 
 **Correct response:**
+
 ```
 Branch 'feature/my-feature' is already checked out in the main repo.
 Options:
@@ -366,6 +370,7 @@ Recommendation: Option A — detach HEAD, then create the worktree.
 **Input:** You're in `myapp`, but your IDE session restored from a previous project root and you're editing files in the wrong worktree.
 
 **Correct response:**
+
 ```
 Always verify your current directory before running tests or making edits:
   git branch --show-current
@@ -377,32 +382,35 @@ Create per-worktree IDE windows:
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Creating a worktree without checking if the branch is already checked out | Git refuses with "already checked out"; working around it by detaching HEAD in the wrong directory corrupts active state | Always run `git worktree list` first; work within the constraints |
-| Leaving worktrees orphaned after their branch is merged | Each orphaned worktree consumes disk space and appears in `git worktree list`, making it impossible to tell which worktrees are active | Remove worktrees promptly after merge; run `git worktree prune` periodically |
-| Sharing build output directories between worktrees | Concurrent builds from two worktrees writing to the same directory produce interleaved, corrupted artifacts | Each worktree must have its own build output directory; configure separately |
-| Keeping worktrees for completed branches as "archives" | Worktrees are not archives; they are active working directories. Branches deleted remotely mean the worktree's branch no exists | Archive by tagging the commit, then remove the worktree |
-| Forgetting to `git worktree prune` after manual worktree directory deletion | Manually deleted worktree directories leave stale entries in the git worktree registry | After manual deletion, always run `git worktree prune` |
+| Anti-Pattern                                                                | Why It's Wrong                                                                                                                         | Correct Approach                                                             |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Creating a worktree without checking if the branch is already checked out   | Git refuses with "already checked out"; working around it by detaching HEAD in the wrong directory corrupts active state               | Always run `git worktree list` first; work within the constraints            |
+| Leaving worktrees orphaned after their branch is merged                     | Each orphaned worktree consumes disk space and appears in `git worktree list`, making it impossible to tell which worktrees are active | Remove worktrees promptly after merge; run `git worktree prune` periodically |
+| Sharing build output directories between worktrees                          | Concurrent builds from two worktrees writing to the same directory produce interleaved, corrupted artifacts                            | Each worktree must have its own build output directory; configure separately |
+| Keeping worktrees for completed branches as "archives"                      | Worktrees are not archives; they are active working directories. Branches deleted remotely mean the worktree's branch no exists        | Archive by tagging the commit, then remove the worktree                      |
+| Forgetting to `git worktree prune` after manual worktree directory deletion | Manually deleted worktree directories leave stale entries in the git worktree registry                                                 | After manual deletion, always run `git worktree prune`                       |
 
 ## References
 
 ### Internal Dependencies
+
 - `finishing-a-development-branch` — Recommended downstream; for finishing the branch that was worked on in a worktree
 - `receiving-code-review` — Optional; PR review in a separate worktree uses this skill
 
 ### External Standards
+
 - [Git Worktree Documentation](https://git-scm.com/docs/git-worktree) — Official Git worktree reference
 - [Git Worktree Tutorial (Atlassian)](https://www.atlassian.com/git/tutorials/git-worktree) — Practical worktree usage guide
 
 ### Related Skills
+
 - `finishing-a-development-branch` — Follows worktree usage; the branch worked on in a worktree needs to be merged and cleaned up
 - `debugging` — Can use worktrees for debugging production issues without disrupting active development
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "work with git" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases ("already checked out", wrong IDE window), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added clean-merged script; enhanced naming convention enforcement |
-| 1.0.0 | 2024-01-15 | Initial version — Git worktree basics with 3 workflow patterns and common issue troubleshooting |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "work with git" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                                                                                                                                           |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases ("already checked out", wrong IDE window), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added clean-merged script; enhanced naming convention enforcement |
+| 1.0.0   | 2024-01-15 | Initial version — Git worktree basics with 3 workflow patterns and common issue troubleshooting                                                                                                                                                                                                                                                                                                                                                        |

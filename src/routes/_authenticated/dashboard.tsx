@@ -93,9 +93,11 @@ function Dashboard() {
           .limit(5),
       ]);
       setProfile((profileRow as Profile | null) ?? null);
-      setUpcoming(((bookingRows as Upcoming[] | null) ?? []).filter(
-        (row) => !isSlotPast(row.slot_date, row.slot_start.slice(0, 5)),
-      ));
+      setUpcoming(
+        ((bookingRows as Upcoming[] | null) ?? []).filter(
+          (row) => !isSlotPast(row.slot_date, row.slot_start.slice(0, 5)),
+        ),
+      );
       setLoading(false);
     })();
   }, [user.id]);
@@ -215,18 +217,48 @@ function Dashboard() {
 
       <div data-tour="dashboard-metrics" className="grid grid-cols-3 gap-3">
         <Metric label="Age" value={profile?.age ?? "–"} />
-        <Metric label="Height" value={profile?.height_cm ? `${profile.height_cm}` : "–"} unit="cm" />
-        <Metric label="Weight" value={profile?.weight_kg ? `${profile.weight_kg}` : "–"} unit="kg" />
+        <Metric
+          label="Height"
+          value={profile?.height_cm ? `${profile.height_cm}` : "–"}
+          unit="cm"
+        />
+        <Metric
+          label="Weight"
+          value={profile?.weight_kg ? `${profile.weight_kg}` : "–"}
+          unit="kg"
+        />
       </div>
 
-      <div className={cn("glass border p-5", category.cls.split(" ").filter((c) => c.startsWith("border-")).join(" "))}>
+      <div
+        className={cn(
+          "glass border p-5",
+          category.cls
+            .split(" ")
+            .filter((c) => c.startsWith("border-"))
+            .join(" "),
+        )}
+      >
         <div className="flex items-center gap-3">
-          <Activity className={cn("size-6 shrink-0", category.cls.split(" ").filter((c) => c.startsWith("text-")).join(" "))} aria-hidden="true" />
+          <Activity
+            className={cn(
+              "size-6 shrink-0",
+              category.cls
+                .split(" ")
+                .filter((c) => c.startsWith("text-"))
+                .join(" "),
+            )}
+            aria-hidden="true"
+          />
           <div className="min-w-0 flex-1">
             <p className="text-xs uppercase tracking-widest text-muted-foreground">Your BMI</p>
             <div className="flex items-end gap-2">
               <span className="font-display text-4xl font-bold tabular-nums">{bmi ?? "–"}</span>
-              <span className={cn("mb-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider", category.cls)}>
+              <span
+                className={cn(
+                  "mb-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+                  category.cls,
+                )}
+              >
                 {category.label}
               </span>
             </div>
@@ -234,13 +266,19 @@ function Dashboard() {
         </div>
         <p className="mt-2 text-xs text-pretty text-muted-foreground">
           {bmi === null ? (
-            <Link to="/profile" className="text-[color:var(--neon-cyan)] underline underline-offset-4">
+            <Link
+              to="/profile"
+              className="text-[color:var(--neon-cyan)] underline underline-offset-4"
+            >
               Add your height and weight
             </Link>
           ) : (
             <>
               Healthy range is 18.5 – 24.9.{" "}
-              <Link to="/profile" className="text-[color:var(--neon-cyan)] underline underline-offset-4">
+              <Link
+                to="/profile"
+                className="text-[color:var(--neon-cyan)] underline underline-offset-4"
+              >
                 Update weight
               </Link>
             </>
@@ -255,8 +293,8 @@ function Dashboard() {
             <div>
               <p className="font-semibold text-amber-300">Awaiting trainer approval</p>
               <p className="mt-1 text-pretty text-muted-foreground">
-                RM reviews every account. You'll get an email as soon as you're activated — usually the
-                same day.
+                RM reviews every account. You'll get an email as soon as you're activated — usually
+                the same day.
               </p>
             </div>
           </div>
@@ -318,13 +356,21 @@ function Metric({ label, value, unit }: { label: string; value: string | number;
 
 function StatusBadge({ status }: { status: "pending" | "active" | "denied" }) {
   const map = {
-    pending: { text: "Pending approval", cls: "bg-amber-500/15 text-amber-300 border border-amber-400/40" },
-    active: { text: "Active", cls: "bg-emerald-500/15 text-emerald-400 border border-emerald-400/40" },
+    pending: {
+      text: "Pending approval",
+      cls: "bg-amber-500/15 text-amber-300 border border-amber-400/40",
+    },
+    active: {
+      text: "Active",
+      cls: "bg-emerald-500/15 text-emerald-400 border border-emerald-400/40",
+    },
     denied: { text: "Denied", cls: "bg-red-500/15 text-red-400 border border-red-500/40" },
   } as const;
   const s = map[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${s.cls}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${s.cls}`}
+    >
       <CheckCircle2 className="size-3.5" aria-hidden="true" /> {s.text}
     </span>
   );

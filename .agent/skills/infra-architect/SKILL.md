@@ -85,6 +85,7 @@ You are an **infrastructure architect** focused on **designing and implementing 
 **Tools to use:** codegraph (explore existing modules), Read (existing module patterns).
 
 **Module structure:**
+
 ```
 modules/
 ├── vpc/
@@ -113,6 +114,7 @@ modules/
 **Tools to use:** Write (Terraform configuration), bash (terraform commands).
 
 **Three-Tier Network Architecture:**
+
 ```
 ┌─────────────────────────────────────┐
 │           Presentation Tier          │
@@ -141,6 +143,7 @@ modules/
 **Tools to use:** Write (Terraform files), bash (`terraform validate`, `terraform plan`).
 
 **Basic AWS Infrastructure:**
+
 ```hcl
 provider "aws" {
   region = var.aws_region
@@ -250,11 +253,11 @@ terraform show tfplan
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Storing Terraform state locally on a developer machine | Local state is not shared between team members, causing concurrent `terraform apply` runs to diverge, corrupt resources, or create duplicate infrastructure | Configure remote backend (S3 + DynamoDB lock). Run `terraform state pull` to reconcile divergent states. Enforce with CI pipeline rejection of local state. |
-| Attaching `AdministratorAccess` or wildcard policies to application IAM roles | Over-permissioned roles expand the blast radius of a credential compromise from one service to the entire AWS account | Replace with a least-privilege policy that specifies only the required actions and resource ARNs. Run `tfsec` to verify. |
-| Running `terraform apply` in CI without a prior `terraform plan` review step | An unreviewed apply can destroy production resources when upstream module versions change or a refactor renames a resource without a `moved` block | Always plan first, post the plan output for review, and apply only after explicit approval. Use manual approval gates in CI. |
+| Violation                                                                     | Consequence                                                                                                                                                 | Recovery                                                                                                                                                    |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storing Terraform state locally on a developer machine                        | Local state is not shared between team members, causing concurrent `terraform apply` runs to diverge, corrupt resources, or create duplicate infrastructure | Configure remote backend (S3 + DynamoDB lock). Run `terraform state pull` to reconcile divergent states. Enforce with CI pipeline rejection of local state. |
+| Attaching `AdministratorAccess` or wildcard policies to application IAM roles | Over-permissioned roles expand the blast radius of a credential compromise from one service to the entire AWS account                                       | Replace with a least-privilege policy that specifies only the required actions and resource ARNs. Run `tfsec` to verify.                                    |
+| Running `terraform apply` in CI without a prior `terraform plan` review step  | An unreviewed apply can destroy production resources when upstream module versions change or a refactor renames a resource without a `moved` block          | Always plan first, post the plan output for review, and apply only after explicit approval. Use manual approval gates in CI.                                |
 
 ## Verification
 
@@ -272,21 +275,21 @@ Before marking any infrastructure task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Security Scan | `tfsec` finds 0 HIGH/CRITICAL issues | Fix each finding (narrow IAM scope, restrict security group ingress, enable encryption) before applying |
-| Plan Review | No unexpected resource replacements | Investigate each unexpected change before proceeding; use `terraform plan -target` to isolate if needed |
-| Tag Compliance | Every resource has Project, Environment, ManagedBy tags | Add tags to the resource or configure provider-level default tags; re-run plan and verify |
+| Gate           | Criteria                                                | Fail Action                                                                                             |
+| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Security Scan  | `tfsec` finds 0 HIGH/CRITICAL issues                    | Fix each finding (narrow IAM scope, restrict security group ingress, enable encryption) before applying |
+| Plan Review    | No unexpected resource replacements                     | Investigate each unexpected change before proceeding; use `terraform plan -target` to isolate if needed |
+| Tag Compliance | Every resource has Project, Environment, ManagedBy tags | Add tags to the resource or configure provider-level default tags; re-run plan and verify               |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single resource addition to existing module | Fast reasoning model | 2K-5K |
-| New module design (e.g., VPC, RDS, ECS) | Deep reasoning model | 5K-12K |
-| Full environment infrastructure design | Deep reasoning model + search | 15K-30K |
+| Task Complexity                             | Recommended Model             | Estimated Tokens |
+| ------------------------------------------- | ----------------------------- | ---------------- |
+| Single resource addition to existing module | Fast reasoning model          | 2K-5K            |
+| New module design (e.g., VPC, RDS, ECS)     | Deep reasoning model          | 5K-12K           |
+| Full environment infrastructure design      | Deep reasoning model + search | 15K-30K          |
 
 ### Parallelization
 
@@ -304,6 +307,7 @@ Before marking any infrastructure task as complete:
 ### Example 1: Three-Tier Web Application Infrastructure
 
 **User request:**
+
 ```
 Design the infrastructure for a web application: React frontend (S3/CloudFront), Node.js backend (ECS Fargate), PostgreSQL (RDS), Redis cache (ElastiCache).
 ```
@@ -321,6 +325,7 @@ Design the infrastructure for a web application: React frontend (S3/CloudFront),
 ### Example 2: Database Migration with Zero Downtime
 
 **User request:**
+
 ```
 We need to upgrade RDS PostgreSQL from 14 to 15 without downtime. The database is 500GB.
 ```
@@ -337,6 +342,7 @@ We need to upgrade RDS PostgreSQL from 14 to 15 without downtime. The database i
 ### Example 3: Edge Case — State Recovery After Terraform State Deletion
 
 **User request:**
+
 ```
 The Terraform state file was accidentally deleted from S3. All 200 production resources still exist but Terraform doesn't know about them.
 ```
@@ -354,11 +360,11 @@ The Terraform state file was accidentally deleted from S3. All 200 production re
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Using the default VPC for production workloads | The default VPC has permissive default security groups and no network segmentation; any new resource provisioned without explicit SG assignment is accessible to all other resources in the account | Create a custom VPC with public/private subnets, NAT gateways, and explicit security groups that follow least-privilege ingress/egress rules. |
-| Skipping resource tagging on production infrastructure | Untagged resources cannot be attributed to a team or cost center, making chargeback allocation impossible and allowing orphaned resources to accumulate and inflate the cloud bill | Configure provider-level `default_tags` in Terraform or apply tags via a tagging module. Verify with `terraform plan` that every resource carries the required tags. |
-| Creating cloud resources manually through the console and importing them into Terraform later | Manual creation breaks the IaC audit trail, and the imported state often diverges from the actual resource on the next plan, causing unexpected diffs or resource replacement | Always create new resources through Terraform. For existing resources, import immediately and run `terraform plan` to verify drift before continuing. |
+| Anti-Pattern                                                                                  | Why It's Wrong                                                                                                                                                                                      | Correct Approach                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Using the default VPC for production workloads                                                | The default VPC has permissive default security groups and no network segmentation; any new resource provisioned without explicit SG assignment is accessible to all other resources in the account | Create a custom VPC with public/private subnets, NAT gateways, and explicit security groups that follow least-privilege ingress/egress rules.                        |
+| Skipping resource tagging on production infrastructure                                        | Untagged resources cannot be attributed to a team or cost center, making chargeback allocation impossible and allowing orphaned resources to accumulate and inflate the cloud bill                  | Configure provider-level `default_tags` in Terraform or apply tags via a tagging module. Verify with `terraform plan` that every resource carries the required tags. |
+| Creating cloud resources manually through the console and importing them into Terraform later | Manual creation breaks the IaC audit trail, and the imported state often diverges from the actual resource on the next plan, causing unexpected diffs or resource replacement                       | Always create new resources through Terraform. For existing resources, import immediately and run `terraform plan` to verify drift before continuing.                |
 
 ## References
 
@@ -383,8 +389,8 @@ The Terraform state file was accidentally deleted from S3. All 200 production re
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design infrastructure" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                         |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design infrastructure" to frontmatter triggers so skill-level selection matches the matrix.                                                                                            |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                 |

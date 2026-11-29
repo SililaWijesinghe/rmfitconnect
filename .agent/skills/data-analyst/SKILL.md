@@ -409,13 +409,13 @@ Before publishing any analysis, actively check for:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Reporting p-value without effect size | Statistical significance at large N detects trivial differences — 0.001% lift at p=0.001 has zero business value | Always report effect size, CI, and practical significance alongside p-value |
-| Multiple comparisons without correction (Bonferroni/BH) | Testing 20 metrics at p=0.05 produces ~1 false positive by random chance | Apply Bonferroni or Benjamini-Hochberg correction |
-| Analyzing only converted users (survivorship bias) | Eliminates the drop-off population, producing inflated rates detached from full user journey | Reconstruct full population including pre-funnel drop-offs |
-| Peeking at A/B test results and stopping early (p-hacking) | Inflates false positive rate far above nominal alpha | Pre-calculate required sample size; do not peek before N is reached |
-| Presenting analysis without data quality gate | Confident wrong conclusions from dirty data | Always run `assess_data_quality()` before analysis |
+| Violation                                                  | Consequence                                                                                                      | Recovery                                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Reporting p-value without effect size                      | Statistical significance at large N detects trivial differences — 0.001% lift at p=0.001 has zero business value | Always report effect size, CI, and practical significance alongside p-value |
+| Multiple comparisons without correction (Bonferroni/BH)    | Testing 20 metrics at p=0.05 produces ~1 false positive by random chance                                         | Apply Bonferroni or Benjamini-Hochberg correction                           |
+| Analyzing only converted users (survivorship bias)         | Eliminates the drop-off population, producing inflated rates detached from full user journey                     | Reconstruct full population including pre-funnel drop-offs                  |
+| Peeking at A/B test results and stopping early (p-hacking) | Inflates false positive rate far above nominal alpha                                                             | Pre-calculate required sample size; do not peek before N is reached         |
+| Presenting analysis without data quality gate              | Confident wrong conclusions from dirty data                                                                      | Always run `assess_data_quality()` before analysis                          |
 
 ## Verification
 
@@ -448,22 +448,22 @@ python data_quality_check.py --table orders
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Data Quality | All critical issues resolved (0 critical severity) | Halt analysis until data is clean |
-| Statistical Rigor | Effect size + CI + power reported for all A/B tests | Add missing metrics; p-value alone is reject |
-| Reproducibility | Script runs from scratch with exit code 0 | Fix hardcoded paths or manual steps |
-| Bias Detection | Simpson's paradox and survivorship bias checked | Document checks with findings (even if none found) |
+| Gate              | Criteria                                            | Fail Action                                        |
+| ----------------- | --------------------------------------------------- | -------------------------------------------------- |
+| Data Quality      | All critical issues resolved (0 critical severity)  | Halt analysis until data is clean                  |
+| Statistical Rigor | Effect size + CI + power reported for all A/B tests | Add missing metrics; p-value alone is reject       |
+| Reproducibility   | Script runs from scratch with exit code 0           | Fix hardcoded paths or manual steps                |
+| Bias Detection    | Simpson's paradox and survivorship bias checked     | Document checks with findings (even if none found) |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Approach | Estimated Tokens |
-|---|---|---|
-| Small dataset EDA (<10K rows) | pandas in ctx_execute | 1-2KB |
+| Task Complexity                     | Recommended Approach   | Estimated Tokens     |
+| ----------------------------------- | ---------------------- | -------------------- |
+| Small dataset EDA (<10K rows)       | pandas in ctx_execute  | 1-2KB                |
 | Large dataset analysis (>100K rows) | SQL via data warehouse | 0.5-1KB (query only) |
-| A/B test with visualization | Python + statsmodels | 2-5KB |
+| A/B test with visualization         | Python + statsmodels   | 2-5KB                |
 
 ### Parallelization
 
@@ -483,6 +483,7 @@ python data_quality_check.py --table orders
 **User request:** "We ran a test where 5000 users saw the old checkout and 5000 saw the new one. Old had 250 purchases, new had 310."
 
 **Skill execution:**
+
 1. Run `analyze_ab_test(250, 5000, 310, 5000)`
 2. Result: p=0.006, absolute lift=1.2%, CI=[0.3%, 2.1%], power=0.82
 3. Recommendation: SHIP (significant + practically significant)
@@ -495,6 +496,7 @@ python data_quality_check.py --table orders
 **User request:** "Find the biggest drop-off in our signup funnel this month."
 
 **Skill execution:**
+
 1. Write funnel SQL against events table
 2. Identify step with largest relative drop (e.g., email verification at 55% drop)
 3. Segment by device type — mobile users drop 2x more than desktop
@@ -508,6 +510,7 @@ python data_quality_check.py --table orders
 **User request:** "Overall conversion is up 5%, but every segment is flat or down. What's going on?"
 
 **Skill execution:**
+
 1. Identify the confounding variable: traffic mix shifted to a higher-converting channel
 2. Report both aggregate and segmented findings
 3. The segment-level finding is more actionable
@@ -543,27 +546,30 @@ python data_quality_check.py --table orders
 ## References
 
 ### Internal Dependencies
+
 - `data-engineer` — Builds and maintains the data pipelines this skill queries
 - `ml-engineer` — Receives analysis findings that suggest predictive opportunities
 - `doc-writer` — Converts insight narratives into stakeholder-facing reports
 - `observability-specialist` — Turns key metrics into monitored SLOs
 
 ### External Standards
+
 - [American Statistical Association Statement on p-values](https://doi.org/10.1080/00031305.2016.1154108) — Six principles for p-value interpretation
 - [Cochran-Mantel-Haenszel test](https://en.wikipedia.org/wiki/Cochran%E2%80%93Mantel%E2%80%93Haenszel_statistics) — Simpson's paradox detection
 - [Benjamini-Hochberg procedure](https://www.jstor.org/stable/2346101) — Multiple comparison correction
 
 ### Related Skills
+
 - `data-engineer` — Precedes data-analyst in the Data vertical chain
 - `ml-engineer` — Follows data-analyst when analysis suggests predictive modeling
 - `doc-writer` — Transforms raw analysis output into stakeholder-ready reports
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "analyze data" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "analyze data" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                            |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
 
 ---
 

@@ -206,7 +206,7 @@ model User {
 
 Prisma cannot generate CONCURRENTLY index creation. Write it manually:
 
-```bash
+````bash
 # Create an empty migration shell, then edit the SQL
 npx prisma migrate dev --create-only --name add_email_index_concurrently
 ``'
@@ -215,7 +215,7 @@ npx prisma migrate dev --create-only --name add_email_index_concurrently
 -- prisma/migrations/20260317_add_email_index_concurrently/migration.sql
 -- Prisma cannot generate CONCURRENTLY, so we write raw SQL
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email ON users (email);
-```
+````
 
 ---
 
@@ -352,13 +352,13 @@ Phase 3: CONTRACT
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Adding NOT NULL column without DEFAULT on existing table | Full table rewrite l lock for minutes | Add DEFAULT first, then set NOT NULL |
-| Dropping column while old app version is deployed | Immediate SELECT/INSERT failures | Remove app references first, then drop column |
-| Skipping rollback (DOWN) migration | Failed forward migration leaves unknown intermediate state | Always define and test DOWN migration |
-| Testing only against development database | Dev timings != production timings; hour-long locks hidden | Test against production-sized data copy |
-| Non-concurrent index on busy table | Blocks all reads/writes for duration of build | Always use CONCURRENTLY on production tables |
+| Violation                                                         | Consequence                                                                                        | Recovery                                                   |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Adding NOT NULL column without DEFAULT on existing table          | Full table rewrite l lock for minutes                                                              | Add DEFAULT first, then set NOT NULL                       |
+| Dropping column while old app version is deployed                 | Immediate SELECT/INSERT failures                                                                   | Remove app references first, then drop column              |
+| Skipping rollback (DOWN) migration                                | Failed forward migration leaves unknown intermediate state                                         | Always define and test DOWN migration                      |
+| Testing only against development database                         | Dev timings != production timings; hour-long locks hidden                                          | Test against production-sized data copy                    |
+| Non-concurrent index on busy table                                | Blocks all reads/writes for duration of build                                                      | Always use CONCURRENTLY on production tables               |
 | Deploying app + migration atomically without compatibility window | Zero-downtime requires both old schema + new code and new schema + old code to work simultaneously | Phase deployments: schema first, app second, cleanup third |
 
 ## Verification
@@ -391,22 +391,22 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Rollback | DOWN migration tested in staging | Do not deploy UP until DOWN is verified |
-| Lock Safety | `lock_timeout` set on all production migrations | Add `SET lock_timeout = '5s'` before DDL |
-| Data Integrity | Row counts match before/after migration | Investigate mismatch; restore from backup |
-| Production Parity | Test dataset >= 80% of production size | Scale up test data until threshold met |
+| Gate              | Criteria                                        | Fail Action                               |
+| ----------------- | ----------------------------------------------- | ----------------------------------------- |
+| Rollback          | DOWN migration tested in staging                | Do not deploy UP until DOWN is verified   |
+| Lock Safety       | `lock_timeout` set on all production migrations | Add `SET lock_timeout = '5s'` before DDL  |
+| Data Integrity    | Row counts match before/after migration         | Investigate mismatch; restore from backup |
+| Production Parity | Test dataset >= 80% of production size          | Scale up test data until threshold met    |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Approach | Cost |
-|---|---|---|
-| Simple column add | Direct DDL (instant for nullable) | Free |
-| Index on large table | CONCURRENTLY | CPU cost, no downtime |
-| Data backfill (million rows) | Batched UPDATE (10K per batch) | DB CPU, no lock contention |
+| Task                         | Approach                          | Cost                       |
+| ---------------------------- | --------------------------------- | -------------------------- |
+| Simple column add            | Direct DDL (instant for nullable) | Free                       |
+| Index on large table         | CONCURRENTLY                      | CPU cost, no downtime      |
+| Data backfill (million rows) | Batched UPDATE (10K per batch)    | DB CPU, no lock contention |
 
 ### Parallelization
 
@@ -426,6 +426,7 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 **User request:** "Add `display_name` to users table (1M rows) and populate from `username`."
 
 **Skill execution:**
+
 1. Migration 001: `ALTER TABLE users ADD COLUMN display_name TEXT;` (instant, nullable)
 2. Migration 002: Batched UPDATE (10K rows per batch, SKIP LOCKED)
 3. Deploy app: write to both `username` and `display_name`
@@ -438,6 +439,7 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 **User request:** "Add an index on `orders.user_id` (50M rows) using Prisma."
 
 **Skill execution:**
+
 1. Create empty migration: `npx prisma migrate dev --create-only --name add_orders_user_id_idx`
 2. Replace generated SQL with `CREATE INDEX CONCURRENTLY idx_orders_user_id ON orders (user_id);`
 3. Note: cannot run in a transaction block
@@ -450,6 +452,7 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 **User request:** "Our migration failed halfway through. What now?"
 
 **Skill execution:**
+
 1. Check which part of the migration succeeded/failed
 2. Run the DOWN migration to revert to pre-migration state
 3. Investigate: was it a timeout, lock contention, or data integrity issue?
@@ -470,12 +473,12 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 
 ## Failure Modes
 
-| Situation                          | Response                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
-| Migration fails mid-way            | Have rollback migration ready. Use transactions where possible.                 |
-| Schema change breaks running app   | Use expand-contract pattern. Add new column, migrate data, remove old.          |
-| Large table migration times out    | Use batched migrations. Add progress logging. Consider pt-online-schema-change. |
-| Data loss during migration         | Always backup before migration. Test on staging with production-size data.      |
+| Situation                        | Response                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| Migration fails mid-way          | Have rollback migration ready. Use transactions where possible.                 |
+| Schema change breaks running app | Use expand-contract pattern. Add new column, migrate data, remove old.          |
+| Large table migration times out  | Use batched migrations. Add progress logging. Consider pt-online-schema-change. |
+| Data loss during migration       | Always backup before migration. Test on staging with production-size data.      |
 
 ## Tips
 
@@ -488,22 +491,25 @@ psql -c "SET lock_timeout = '5s';" -f migration.sql
 ## References
 
 ### Internal Dependencies
+
 - `data-engineer` — Handles OLAP/warehouse schema evolution (partner skill)
 - `verification-loop` — Verifies migration correctness end-to-end
 - `observability-specialist` — Monitors migration execution and lock contention
 
 ### External Standards
+
 - [PostgreSQL Documentation: CREATE INDEX CONCURRENTLY](https://www.postgresql.org/docs/current/sql-createindex.html) — Non-blocking index creation
 - [Prisma Migrate Documentation](https://www.prisma.io/docs/orm/prisma-migrate) — Migration patterns for Prisma
 - [Expand-Contract Pattern](https://www.prisma.io/dataguide/types/relational/expand-contract-pattern) — Zero-downtime schema changes
 
 ### Related Skills
+
 - `data-engineer` — Partner skill for OLAP schema changes
 - `verification-loop` — Follows database-migrations for verification
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "migrate database" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                            |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "migrate database" to frontmatter triggers so skill-level selection matches the matrix.                                                                    |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |

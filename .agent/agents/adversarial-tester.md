@@ -32,7 +32,8 @@ When designing a test campaign, apply this sequence:
    - **MEDIUM**: internal APIs, batch jobs, reporting
    - **LOW**: logging, metrics, admin UIs
 
-   These four levels grade *surfaces* — how much damage an untested path could cause. Finding severity is graded separately, on the finding itself: CRITICAL / MAJOR / MINOR / INFO.
+   These four levels grade _surfaces_ — how much damage an untested path could cause. Finding severity is graded separately, on the finding itself: CRITICAL / MAJOR / MINOR / INFO.
+
 3. **Select test type per surface**:
    - API endpoint → fuzz inputs + load test + auth boundary test
    - External dependency → chaos: kill/delay/throttle

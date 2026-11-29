@@ -122,73 +122,82 @@ function AdminClients() {
         </div>
       ) : (
         filtered.map((c) => {
-        const bmi = calcBMI(c.height_cm, c.weight_kg);
-        const cat = bmiCategory(bmi);
-        const opened = openId === c.id;
-        const statusCls =
-          c.status === "active"
-            ? "text-emerald-400"
-            : c.status === "denied"
-            ? "text-red-400"
-            : "text-amber-300";
-        return (
-          <div key={c.id} className="glass">
-            <button
-              onClick={() => (opened ? setOpenId(null) : open(c.id))}
-              className="flex w-full items-center gap-3 p-4 text-left"
-            >
-              <Avatar url={c.avatar_url} name={c.full_name} size={56} />
-              <div className="flex-1 min-w-0">
-                <p className="font-display text-xl font-bold tracking-wide">{c.full_name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {c.phone ?? "no phone"} ·{" "}
-                  <span className={`capitalize font-semibold ${statusCls}`}>{c.status}</span>
-                </p>
-              </div>
-              <span className={`hidden rounded-full border px-3 py-1 text-xs font-semibold sm:inline ${cat.cls}`}>
-                BMI {bmi ?? "–"}
-              </span>
-              <ChevronDown
-                className={`size-4 shrink-0 text-muted-foreground transition-transform ${opened ? "rotate-180" : ""}`}
-                aria-hidden="true"
-              />
-            </button>
-            {opened && (
-              <div className="border-t border-white/10 p-4 text-sm">
-                <div className="grid grid-cols-4 gap-3 text-sm text-muted-foreground">
-                  <Stat label="Age" v={c.age} />
-                  <Stat label="Height" v={c.height_cm ? `${c.height_cm}cm` : null} />
-                  <Stat label="Weight" v={c.weight_kg ? `${c.weight_kg}kg` : null} />
-                  <Stat label="BMI" v={bmi} highlight={cat.cls} />
-                </div>
-                <div className={`mt-4 rounded-lg border px-4 py-3 text-base font-semibold ${cat.cls}`}>
-                  {cat.label}
-                </div>
-                <div className="mt-3 space-y-2">
-                  <Section title="Injuries" value={health?.injuries} danger />
-                  <Section title="Allergies" value={health?.allergies} danger />
-                  <Section title="Notes" value={health?.notes} />
-                </div>
-                <div className="mt-5">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Recent sessions
+          const bmi = calcBMI(c.height_cm, c.weight_kg);
+          const cat = bmiCategory(bmi);
+          const opened = openId === c.id;
+          const statusCls =
+            c.status === "active"
+              ? "text-emerald-400"
+              : c.status === "denied"
+                ? "text-red-400"
+                : "text-amber-300";
+          return (
+            <div key={c.id} className="glass">
+              <button
+                onClick={() => (opened ? setOpenId(null) : open(c.id))}
+                className="flex w-full items-center gap-3 p-4 text-left"
+              >
+                <Avatar url={c.avatar_url} name={c.full_name} size={56} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-display text-xl font-bold tracking-wide">{c.full_name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {c.phone ?? "no phone"} ·{" "}
+                    <span className={`capitalize font-semibold ${statusCls}`}>{c.status}</span>
                   </p>
-                  {bookings.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No bookings yet.</p>
-                  ) : (
-                    <ul className="space-y-1 text-sm">
-                      {bookings.map((b, i) => (
-                        <li key={i}>
-                          {new Date(b.slot_date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · {b.slot_start.slice(0, 5)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </div>
-              </div>
-            )}
-          </div>
-        );
+                <span
+                  className={`hidden rounded-full border px-3 py-1 text-xs font-semibold sm:inline ${cat.cls}`}
+                >
+                  BMI {bmi ?? "–"}
+                </span>
+                <ChevronDown
+                  className={`size-4 shrink-0 text-muted-foreground transition-transform ${opened ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {opened && (
+                <div className="border-t border-white/10 p-4 text-sm">
+                  <div className="grid grid-cols-4 gap-3 text-sm text-muted-foreground">
+                    <Stat label="Age" v={c.age} />
+                    <Stat label="Height" v={c.height_cm ? `${c.height_cm}cm` : null} />
+                    <Stat label="Weight" v={c.weight_kg ? `${c.weight_kg}kg` : null} />
+                    <Stat label="BMI" v={bmi} highlight={cat.cls} />
+                  </div>
+                  <div
+                    className={`mt-4 rounded-lg border px-4 py-3 text-base font-semibold ${cat.cls}`}
+                  >
+                    {cat.label}
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    <Section title="Injuries" value={health?.injuries} danger />
+                    <Section title="Allergies" value={health?.allergies} danger />
+                    <Section title="Notes" value={health?.notes} />
+                  </div>
+                  <div className="mt-5">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      Recent sessions
+                    </p>
+                    {bookings.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No bookings yet.</p>
+                    ) : (
+                      <ul className="space-y-1 text-sm">
+                        {bookings.map((b, i) => (
+                          <li key={i}>
+                            {new Date(b.slot_date).toLocaleDateString(undefined, {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            })}{" "}
+                            · {b.slot_start.slice(0, 5)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
         })
       )}
     </div>
@@ -211,15 +220,7 @@ function Stat({
     </div>
   );
 }
-function Section({
-  title,
-  value,
-  danger,
-}: {
-  title: string;
-  value?: string;
-  danger?: boolean;
-}) {
+function Section({ title, value, danger }: { title: string; value?: string; danger?: boolean }) {
   const has = value?.trim();
   return (
     <div>

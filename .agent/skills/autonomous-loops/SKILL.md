@@ -67,13 +67,13 @@ You are an autonomous workflow architect. You design AI agent pipelines that run
 
 ## Loop Pattern Spectrum
 
-| Pattern | Complexity | Best For |
-|---|---|---|
-| Sequential Pipeline | Low | Daily dev steps, scripted workflows |
-| Infinite Agentic Loop | Medium | Parallel content generation, spec-driven work |
-| Continuous PR Loop | Medium | Multi-day iterative projects with CI gates |
-| De-Sloppify Pass | Add-on | Quality cleanup after any implement step |
-| RFC-Driven DAG (Ralphinho) | High | Large features, multi-unit parallel work |
+| Pattern                    | Complexity | Best For                                      |
+| -------------------------- | ---------- | --------------------------------------------- |
+| Sequential Pipeline        | Low        | Daily dev steps, scripted workflows           |
+| Infinite Agentic Loop      | Medium     | Parallel content generation, spec-driven work |
+| Continuous PR Loop         | Medium     | Multi-day iterative projects with CI gates    |
+| De-Sloppify Pass           | Add-on     | Quality cleanup after any implement step      |
+| RFC-Driven DAG (Ralphinho) | High       | Large features, multi-unit parallel work      |
 
 ## Decision Matrix
 
@@ -91,13 +91,13 @@ Is the task a single focused change?
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Starting loop without MAX_ITERATIONS | Exhausts compute/context/API budget silently | Add MAX_ITERATIONS ceiling before starting |
-| Skipping state persistence between iterations | State lost on crash; restart from iteration 0 | Persist state to disk after each iteration |
-| Continuing loop after failing test | Downstream iterations compound on broken foundation | Stop on first failing test; fix before continuing |
-| Running loop on production without feature branch | No clean rollback path; experimental changes conflated with production | Always use feature branch or sandbox |
-| Using generating model as sole quality judge | Systematically biased toward rating own output correct | Use separate evaluator or deterministic test |
+| Violation                                         | Consequence                                                            | Recovery                                          |
+| ------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- |
+| Starting loop without MAX_ITERATIONS              | Exhausts compute/context/API budget silently                           | Add MAX_ITERATIONS ceiling before starting        |
+| Skipping state persistence between iterations     | State lost on crash; restart from iteration 0                          | Persist state to disk after each iteration        |
+| Continuing loop after failing test                | Downstream iterations compound on broken foundation                    | Stop on first failing test; fix before continuing |
+| Running loop on production without feature branch | No clean rollback path; experimental changes conflated with production | Always use feature branch or sandbox              |
+| Using generating model as sole quality judge      | Systematically biased toward rating own output correct                 | Use separate evaluator or deterministic test      |
 
 ## Verification
 
@@ -128,12 +128,12 @@ git log --oneline | wc -l
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Termination | MAX_ITERATIONS set and completion signal defined | Do not start loop without both |
-| State Persistence | State written to disk between iterations | Add persistence before production use |
-| CI Gate | Tests run after each iteration; failure stops loop | Add CI check gate |
-| Stagnation | Detector for N consecutive identical outputs | Add stagnation check before running |
+| Gate              | Criteria                                           | Fail Action                           |
+| ----------------- | -------------------------------------------------- | ------------------------------------- |
+| Termination       | MAX_ITERATIONS set and completion signal defined   | Do not start loop without both        |
+| State Persistence | State written to disk between iterations           | Add persistence before production use |
+| CI Gate           | Tests run after each iteration; failure stops loop | Add CI check gate                     |
+| Stagnation        | Detector for N consecutive identical outputs       | Add stagnation check before running   |
 
 ## Examples
 
@@ -142,6 +142,7 @@ git log --oneline | wc -l
 **User request:** "Set up an automated daily code review pipeline."
 
 **Skill execution:**
+
 1. Choose: Sequential Pipeline (single focused workflow)
 2. Define steps: Plan -> Execute Review -> Generate Fixes
 3. Each step independently re-runnable, passes context via files
@@ -155,6 +156,7 @@ git log --oneline | wc -l
 **User request:** "Our PR loop keeps making the same change and undoing it."
 
 **Skill execution:**
+
 1. Check stagnation detector: not implemented
 2. Loop was producing same output for 6 consecutive iterations
 3. Add: detect if `git diff` output is identical to previous iteration
@@ -172,24 +174,24 @@ git log --oneline | wc -l
 
 ## Failure Modes
 
-| Situation | Response |
-|---|---|
-| Loop runs forever | Add max iterations. Escalate to human after N cycles. |
-| Loop produces same output | Detect stagnation. Change approach or escalate. |
-| Loop corrupts files | Use git checkpoint before each iteration. Rollback on regression. |
+| Situation                     | Response                                                             |
+| ----------------------------- | -------------------------------------------------------------------- |
+| Loop runs forever             | Add max iterations. Escalate to human after N cycles.                |
+| Loop produces same output     | Detect stagnation. Change approach or escalate.                      |
+| Loop corrupts files           | Use git checkpoint before each iteration. Rollback on regression.    |
 | Loop misses completion signal | Persist completion state to an external file checked each iteration. |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per loop |
-|---|---|---|
-| Sequential Pipeline orchestration | Haiku | $0.01-$0.05 |
-| Infinite Agentic Loop (per iteration) | Haiku | $0.01-$0.03 |
-| Continuous PR Loop (per cycle) | Sonnet | $0.10-$0.30 |
-| Stagnation detection check | Haiku | $0.01-$0.02 |
-| Quality gate review | Sonnet | $0.05-$0.15 |
+| Task                                  | Recommended Model | Cost per loop |
+| ------------------------------------- | ----------------- | ------------- |
+| Sequential Pipeline orchestration     | Haiku             | $0.01-$0.05   |
+| Infinite Agentic Loop (per iteration) | Haiku             | $0.01-$0.03   |
+| Continuous PR Loop (per cycle)        | Sonnet            | $0.10-$0.30   |
+| Stagnation detection check            | Haiku             | $0.01-$0.02   |
+| Quality gate review                   | Sonnet            | $0.05-$0.15   |
 
 ### Token Budget
 
@@ -201,21 +203,25 @@ git log --oneline | wc -l
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Used as exit gate for any autonomous loop
 - `writing-plans` — Provides the spec that autonomous loops execute against
 - `cost-aware-llm-pipeline` — Routes loop subtasks to appropriate model tier
 
 ### External Standards
+
 - [DAG (Directed Acyclic Graph)](https://en.wikipedia.org/wiki/Directed_acyclic_graph) — Foundation for Ralphinho pattern's task graph
 
 ### Related Skills
+
 - `verification-loop` — Exit gate for autonomous loops
 - `writing-plans` — Input spec provider
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "autonomous pipeline" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "autonomous pipeline" to frontmatter triggers so skill-level selection matches the matrix.                                                                                 |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

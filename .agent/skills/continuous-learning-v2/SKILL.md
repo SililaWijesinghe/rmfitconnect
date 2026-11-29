@@ -104,13 +104,13 @@ Session Activity -> Observation Log (.agent/instincts/observations/)
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Promoting instinct from single observation | One data point treated as universal pattern; no context recorded | Require >= 2 independent observations before promotion |
-| Adding instinct without checking for conflicts | Contradictory instincts cause non-deterministic behavior | Search existing instincts in same domain before adding |
-| Writing observations only at session end | Key decision moments forgotten by summary time | Write observation immediately after each significant decision |
-| Assigning high confidence without validation data | Confidence without evidence is indistinguishable from bias | Only assign high confidence with verifiable evidence |
-| Skipping instinct file format validation | Malformed file fails silently; agent regresses to baseline | Validate YAML/JSONL format after every write |
+| Violation                                         | Consequence                                                      | Recovery                                                      |
+| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| Promoting instinct from single observation        | One data point treated as universal pattern; no context recorded | Require >= 2 independent observations before promotion        |
+| Adding instinct without checking for conflicts    | Contradictory instincts cause non-deterministic behavior         | Search existing instincts in same domain before adding        |
+| Writing observations only at session end          | Key decision moments forgotten by summary time                   | Write observation immediately after each significant decision |
+| Assigning high confidence without validation data | Confidence without evidence is indistinguishable from bias       | Only assign high confidence with verifiable evidence          |
+| Skipping instinct file format validation          | Malformed file fails silently; agent regresses to baseline       | Validate YAML/JSONL format after every write                  |
 
 ## Verification
 
@@ -141,12 +141,12 @@ grep "confidence:" .agent/instincts/personal/*.yaml
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Observation Count | >= 1 per user correction | Capture at least one observation per correction |
-| Evidence Quality | All instincts have non-empty evidence field | Add evidence before saving instinct |
-| Conflict Check | No conflicts with existing instincts | Resolve conflicts before adding |
-| Format Validation | Files parse as valid JSONL/YAML | Fix format errors before session end |
+| Gate              | Criteria                                    | Fail Action                                     |
+| ----------------- | ------------------------------------------- | ----------------------------------------------- |
+| Observation Count | >= 1 per user correction                    | Capture at least one observation per correction |
+| Evidence Quality  | All instincts have non-empty evidence field | Add evidence before saving instinct             |
+| Conflict Check    | No conflicts with existing instincts        | Resolve conflicts before adding                 |
+| Format Validation | Files parse as valid JSONL/YAML             | Fix format errors before session end            |
 
 ## Examples
 
@@ -155,6 +155,7 @@ grep "confidence:" .agent/instincts/personal/*.yaml
 **User request:** "No, use Vitest not Jest. I've told you this before."
 
 **Skill execution:**
+
 1. Create instinct: `prefer-vitest.yaml`, confidence=0.9
 2. Evidence: "User explicitly stated preference for Vitest over Jest"
 3. Check for conflicts: no conflicts found
@@ -167,6 +168,7 @@ grep "confidence:" .agent/instincts/personal/*.yaml
 **User request:** "Actually, for this monorepo, use Jest because Vitest has issues with the workspace setup."
 
 **Skill execution:**
+
 1. Compare with existing `prefer-vitest.yaml` (confidence=0.9, scope=global)
 2. Conflict detected: new instinct says Jest, existing says Vitest
 3. Resolution: new instinct has `supersedes: prefer-vitest`, scope=project
@@ -183,23 +185,23 @@ grep "confidence:" .agent/instincts/personal/*.yaml
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Instinct extracted from single session over-generalised | One data point treated as universal pattern; context not recorded | Tag every instinct with source session and domain; require 2+ observations |
-| Low-confidence observation promoted without validation | Agent assigns high confidence to pattern observed only once | Only promote to active when confidence >= 0.7 after validation |
-| Instinct conflicts with existing, causing contradictory behaviour | New instinct added without checking for conflicts | Search instinct file for related entries; resolve conflicts with supersedes note |
-| Session observation written too late | Observation captured at end-of-session; key moments forgotten | Write observations immediately after each significant decision |
+| Failure                                                           | Cause                                                             | Recovery                                                                         |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Instinct extracted from single session over-generalised           | One data point treated as universal pattern; context not recorded | Tag every instinct with source session and domain; require 2+ observations       |
+| Low-confidence observation promoted without validation            | Agent assigns high confidence to pattern observed only once       | Only promote to active when confidence >= 0.7 after validation                   |
+| Instinct conflicts with existing, causing contradictory behaviour | New instinct added without checking for conflicts                 | Search instinct file for related entries; resolve conflicts with supersedes note |
+| Session observation written too late                              | Observation captured at end-of-session; key moments forgotten     | Write observations immediately after each significant decision                   |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per session |
-|---|---|---|
-| Observation extraction (per session) | Haiku | $0.01-$0.03 |
-| Instinct conflict check (10 instincts) | Haiku | $0.02-$0.05 |
-| Instinct promotion evaluation | Sonnet | $0.05-$0.10 |
-| Skill evolution (3+ instincts → skill) | Sonnet | $0.10-$0.25 |
+| Task                                   | Recommended Model | Cost per session |
+| -------------------------------------- | ----------------- | ---------------- |
+| Observation extraction (per session)   | Haiku             | $0.01-$0.03      |
+| Instinct conflict check (10 instincts) | Haiku             | $0.02-$0.05      |
+| Instinct promotion evaluation          | Sonnet            | $0.05-$0.10      |
+| Skill evolution (3+ instincts → skill) | Sonnet            | $0.10-$0.25      |
 
 ### Token Budget
 
@@ -212,22 +214,26 @@ grep "confidence:" .agent/instincts/personal/*.yaml
 ## References
 
 ### Internal Dependencies
+
 - `skill-stocktake` — Periodic audit of instincts for relevance and overlap
 - `autoresearch-loop` — Uses instinct library as input for broader skill improvements
 - `skill-generator` — Converts 3+ related instincts into a new skill
 
 ### External Standards
+
 - [Spaced Repetition](https://en.wikipedia.org/wiki/Spaced_repetition) — Inspiration for instinct decay mechanism (90/180/365 day intervals)
 
 ### Related Skills
+
 - `skill-stocktake` — Follows continuous-learning-v2 for periodic instinct audit
 - `autoresearch-loop` — Uses extracted instincts as input for system-wide improvements
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "end of session" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Added first-use bootstrap (`mkdir -p`) for `.agent/instincts/{observations,personal,evolved}` — these directories are not shipped with installs. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                 |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "end of session" to frontmatter triggers so skill-level selection matches the matrix.                                                           |
+| 2.0.1   | 2026-10-14 | Added first-use bootstrap (`mkdir -p`) for `.agent/instincts/{observations,personal,evolved}` — these directories are not shipped with installs.                                                        |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples, References, Changelog. |
+
 ---

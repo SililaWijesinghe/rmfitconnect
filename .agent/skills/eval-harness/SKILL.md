@@ -93,31 +93,37 @@ EDD is TDD applied to probabilistic systems:
 ## Eval Types
 
 ### 1. Capability Evals
+
 Measure "Can the system do X?" for new features or complex reasoning tasks.
+
 - Run multiple times (k=3 to k=5) because models are non-deterministic
 - Accept partial success: pass@3 >= 0.90 means 9/10 runs should pass
 - Focus on the happy path and main edge cases
 
 ### 2. Regression Evals
+
 Measure "Did we break Y?" for existing functionality.
+
 - Run at every relevant change (prompt edit, model upgrade, logic refactor)
 - Zero tolerance: pass^3 = 1.00 (all three runs must pass)
 - Critical for release gates on authentication, data writes, billing logic
 
 ### 3. Coverage Evals
+
 Measure "Does our eval suite cover all defined trigger scenarios?"
+
 - Map each "When to Activate" bullet to at least one eval case
 - Flag any trigger scenario with no corresponding eval as "uncovered"
 - Minimum target: 80% of trigger scenarios have at least one eval case
 
 ## Grader Types
 
-| Grader | Type | Best For | Reliability |
-|---|---|---|---|
-| **Code Grader** | Deterministic | Assertions, return values, file side-effects | Highest |
-| **Rule Grader** | Pattern | Regex matches, schema constraints, JSON structure | High |
-| **Model Grader** | LLM-as-Judge | Subjective quality, tone, reasoning, completeness | Medium |
-| **Human Grader** | Manual | Ambiguous outputs, final release sign-off | Authoritative |
+| Grader           | Type          | Best For                                          | Reliability   |
+| ---------------- | ------------- | ------------------------------------------------- | ------------- |
+| **Code Grader**  | Deterministic | Assertions, return values, file side-effects      | Highest       |
+| **Rule Grader**  | Pattern       | Regex matches, schema constraints, JSON structure | High          |
+| **Model Grader** | LLM-as-Judge  | Subjective quality, tone, reasoning, completeness | Medium        |
+| **Human Grader** | Manual        | Ambiguous outputs, final release sign-off         | Authoritative |
 
 ## Metrics: pass@k vs pass^k
 
@@ -133,12 +139,12 @@ pass^k:  "Does it pass ALL k attempts?"
 
 **Recommended Thresholds:**
 
-| Eval Type | Metric | Threshold |
-|---|---|---|
-| New capability | pass@3 | >= 0.90 |
-| Regression gate | pass^3 | = 1.00 |
-| Critical path (auth, billing) | pass^5 | = 1.00 |
-| Subjective quality | pass@5 with model grader | >= 0.80 |
+| Eval Type                     | Metric                   | Threshold |
+| ----------------------------- | ------------------------ | --------- |
+| New capability                | pass@3                   | >= 0.90   |
+| Regression gate               | pass^3                   | = 1.00    |
+| Critical path (auth, billing) | pass^5                   | = 1.00    |
+| Subjective quality            | pass@5 with model grader | >= 0.80   |
 
 ## Instructions
 
@@ -161,9 +167,11 @@ Before creating any eval definition:
 ## EVAL DEFINITION: auth-service
 
 ### Feature Description
+
 JWT authentication with refresh token rotation.
 
 ### Trigger Scenarios (maps to skill "When to Activate")
+
 1. User logs in with valid credentials
 2. User attempts login with wrong password
 3. JWT token expires and refresh is attempted
@@ -171,16 +179,19 @@ JWT authentication with refresh token rotation.
 5. User logs out and token is invalidated
 
 ### Capability Evals
+
 1. Given valid credentials, returns a JWT and refresh token
 2. Given expired JWT + valid refresh token, returns new JWT
 3. Given revoked refresh token, returns 401
 
 ### Regression Evals
+
 1. Existing login flow still produces correct user claims in JWT
 2. Password hashing algorithm is unchanged (bcrypt, cost=12)
 3. Token expiry defaults are unchanged (15min access, 7d refresh)
 
 ### Cost Budget
+
 - Max $0.10 per full eval suite run
 - Use claude-haiku for grading where possible
 ```
@@ -215,6 +226,7 @@ uv run pytest tests/evals/ -m "regression" --tb=short -q --timeout=120
 
 ```markdown
 # EVAL REPORT: auth-service
+
 - Capability evals: pass@3 scores documented
 - Regression evals: pass^3 results
 - Coverage: X/Y trigger scenarios covered
@@ -225,6 +237,7 @@ uv run pytest tests/evals/ -m "regression" --tb=short -q --timeout=120
 ### Step 5: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Eval Suite Results
 - Feature: [name]
@@ -238,12 +251,12 @@ uv run pytest tests/evals/ -m "regression" --tb=short -q --timeout=120
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Evaluating against a single run (k=1) | A single pass result has a non-trivial chance of being a lucky outlier that hides a 60% failure rate. One data point is noise, not signal. | Increase k to at least 3. Re-run all eval cases. Record the pass@k result, not the single-run pass/fail. |
-| Sharing code between implementation and grader | A grader that reuses implementation logic reproduces the same bugs it is supposed to detect, giving a false green result on exactly the cases where the implementation is wrong. | Rewrite the grader independently. Confirm the grader does not import or call any function from the implementation module. |
-| Tuning prompts solely against eval cases | Optimizing directly on the evaluation set is overfitting — the prompt passes every eval case but fails on production inputs. | Hold out 20% of eval cases as a validation set. Never tune against the held-out cases. Run the validation set before considering the prompt ready. |
-| Skipping coverage analysis | Trigger scenarios with no corresponding eval case are unguarded regression paths that silently break in production. | Run `eval_coverage.py` before declaring the suite complete. For each uncovered trigger scenario, add at least one eval case. |
+| Violation                                      | Consequence                                                                                                                                                                      | Recovery                                                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Evaluating against a single run (k=1)          | A single pass result has a non-trivial chance of being a lucky outlier that hides a 60% failure rate. One data point is noise, not signal.                                       | Increase k to at least 3. Re-run all eval cases. Record the pass@k result, not the single-run pass/fail.                                           |
+| Sharing code between implementation and grader | A grader that reuses implementation logic reproduces the same bugs it is supposed to detect, giving a false green result on exactly the cases where the implementation is wrong. | Rewrite the grader independently. Confirm the grader does not import or call any function from the implementation module.                          |
+| Tuning prompts solely against eval cases       | Optimizing directly on the evaluation set is overfitting — the prompt passes every eval case but fails on production inputs.                                                     | Hold out 20% of eval cases as a validation set. Never tune against the held-out cases. Run the validation set before considering the prompt ready. |
+| Skipping coverage analysis                     | Trigger scenarios with no corresponding eval case are unguarded regression paths that silently break in production.                                                              | Run `eval_coverage.py` before declaring the suite complete. For each uncovered trigger scenario, add at least one eval case.                       |
 
 ## Verification
 
@@ -277,22 +290,22 @@ grep -cE "1\.00|100%" tests/evals/*.py
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| pass@k threshold | All capability evals >= 0.90 | Analyze which cases regressed. Targeted fix on failed cases — do not reduce threshold. |
-| pass^k threshold | All regression evals = 1.00 | Investigate the failing regression case. This is a stability issue, not a capability gap. |
-| Cost budget | Total <= $0.20 per full run | Switch expensive cases to cheaper models (Haiku instead of Opus). Reduce k from 5 to 3 for non-critical cases. |
-| Coverage | >= 80% trigger scenarios mapped | Add eval cases for uncovered trigger scenarios. Run coverage analysis and confirm the gap is closed. |
+| Gate             | Criteria                        | Fail Action                                                                                                    |
+| ---------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| pass@k threshold | All capability evals >= 0.90    | Analyze which cases regressed. Targeted fix on failed cases — do not reduce threshold.                         |
+| pass^k threshold | All regression evals = 1.00     | Investigate the failing regression case. This is a stability issue, not a capability gap.                      |
+| Cost budget      | Total <= $0.20 per full run     | Switch expensive cases to cheaper models (Haiku instead of Opus). Reduce k from 5 to 3 for non-critical cases. |
+| Coverage         | >= 80% trigger scenarios mapped | Add eval cases for uncovered trigger scenarios. Run coverage analysis and confirm the gap is closed.           |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Code/rule grader evals | Claude Haiku / GPT-4o Mini | 1,000-3,000 |
-| LLM-as-judge for subjective quality | Claude Sonnet / GPT-4o | 3,000-8,000 |
-| Full eval suite with model graders + coverage analysis | Claude Opus / GPT-4o | 15,000-40,000 |
+| Task Complexity                                        | Recommended Model          | Estimated Tokens |
+| ------------------------------------------------------ | -------------------------- | ---------------- |
+| Code/rule grader evals                                 | Claude Haiku / GPT-4o Mini | 1,000-3,000      |
+| LLM-as-judge for subjective quality                    | Claude Sonnet / GPT-4o     | 3,000-8,000      |
+| Full eval suite with model graders + coverage analysis | Claude Opus / GPT-4o       | 15,000-40,000    |
 
 ### Parallelization
 
@@ -311,11 +324,13 @@ grep -cE "1\.00|100%" tests/evals/*.py
 ### Example 1: Setting Up Eval-Driven Development for Auth
 
 **User request:**
+
 ```
 I'm building an authentication service with JWT + refresh tokens. Set up the eval suite before I implement.
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Confirmed non-deterministic (LLM-generated token claims), budget set to $0.10
 2. DEFINE: Created .agent/evals/auth-service.md with 3 capability evals and 3 regression evals
@@ -328,11 +343,13 @@ I'm building an authentication service with JWT + refresh tokens. Set up the eva
 ### Example 2: Regression Eval for Prompt Change
 
 **User request:**
+
 ```
 I changed the system prompt for the code review agent. Run regression evals before I deploy.
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Existing eval suite found at .agent/evals/code-reviewer.md
 2. Selected regression evals only (pass^3 = 1.00 tolerance)
@@ -345,11 +362,11 @@ I changed the system prompt for the code review agent. Run regression evals befo
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Using a model grader for deterministic outputs | An LLM judge introduces non-deterministic variance into a check whose correct answer is verifiable with a simple `assert`, turning a 100% reliable test into one that fails unpredictably | Use code/rule graders for all deterministic checks. Reserve model graders for subjective quality, tone, and completeness. |
-| Using flaky graders for pass^k regression gates | A model grader with inconsistent judgment fires the regression gate on runs that actually pass, causing developers to dismiss failures as "just flakiness" | Improve the judge prompt with explicit rubric. Add few-shot examples. If flakiness persists, switch to code grader. |
-| Ignoring cost in eval design | Evals that cost more than $1 per run will be skipped in developer workflows and disabled in CI under budget pressure, eliminating the quality gate entirely | Set a hard budget ceiling per suite run. Track cost per case. Optimize expensive cases with cheaper models or reduced k. |
+| Anti-Pattern                                    | Why It's Wrong                                                                                                                                                                            | Correct Approach                                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Using a model grader for deterministic outputs  | An LLM judge introduces non-deterministic variance into a check whose correct answer is verifiable with a simple `assert`, turning a 100% reliable test into one that fails unpredictably | Use code/rule graders for all deterministic checks. Reserve model graders for subjective quality, tone, and completeness. |
+| Using flaky graders for pass^k regression gates | A model grader with inconsistent judgment fires the regression gate on runs that actually pass, causing developers to dismiss failures as "just flakiness"                                | Improve the judge prompt with explicit rubric. Add few-shot examples. If flakiness persists, switch to code grader.       |
+| Ignoring cost in eval design                    | Evals that cost more than $1 per run will be skipped in developer workflows and disabled in CI under budget pressure, eliminating the quality gate entirely                               | Set a hard budget ceiling per suite run. Track cost per case. Optimize expensive cases with cheaper models or reduced k.  |
 
 ## References
 
@@ -376,7 +393,7 @@ I changed the system prompt for the code review agent. Run regression evals befo
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Blocking Violations (table), Step 0 Pre-Flight, Quality Gates with Fail Actions, Performance & Cost, Examples, References, Changelog. Preserved all EDD content, eval types, grader types, pass@k/pass^k metrics, CI/CD integration, coverage analysis, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                             |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Blocking Violations (table), Step 0 Pre-Flight, Quality Gates with Fail Actions, Performance & Cost, Examples, References, Changelog. Preserved all EDD content, eval types, grader types, pass@k/pass^k metrics, CI/CD integration, coverage analysis, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                                     |

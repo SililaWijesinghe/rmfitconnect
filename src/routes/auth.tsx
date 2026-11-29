@@ -60,7 +60,11 @@ function AuthPage() {
       <main className="mx-auto w-full max-w-md px-4 pb-16 pt-4">
         <div className="glass-strong p-5 sm:p-8">
           <h1 className="font-display text-3xl font-bold text-balance">
-            {mode === "signup" ? "Join the crew" : mode === "forgot" ? "Reset password" : "Welcome back"}
+            {mode === "signup"
+              ? "Join the crew"
+              : mode === "forgot"
+                ? "Reset password"
+                : "Welcome back"}
           </h1>
           <p className="mt-2 text-sm text-pretty text-muted-foreground">
             {mode === "signup"
@@ -309,11 +313,7 @@ const signupSchema = z.object({
     .max(80, "Keep the name under 80 characters."),
   email: z.string().trim().email("Enter a valid email address."),
   password: z.string().min(6, "Use at least 6 characters.").max(72, "Use 72 characters or fewer."),
-  phone: z
-    .string()
-    .trim()
-    .min(6, "Enter a contact number.")
-    .max(20, "That number looks too long."),
+  phone: z.string().trim().min(6, "Enter a contact number.").max(20, "That number looks too long."),
   age: z
     .number({ invalid_type_error: "Enter your age." })
     .int("Enter a whole number.")
@@ -466,7 +466,12 @@ function SignUpForm() {
         </div>
       </Field>
 
-      <Field label="Phone" htmlFor="signup-phone" error={errors.phone} hint="RM uses this if email fails.">
+      <Field
+        label="Phone"
+        htmlFor="signup-phone"
+        error={errors.phone}
+        hint="RM uses this if email fails."
+      >
         <input
           id="signup-phone"
           className={cn(fieldClass, errors.phone && "border-red-500/60")}
@@ -553,9 +558,8 @@ function AwaitingConfirmation({ email }: { email: string }) {
       </div>
       <h2 className="mt-4 font-display text-2xl tracking-wide text-balance">Confirm your email</h2>
       <p className="mt-2 text-sm text-pretty text-muted-foreground">
-        We sent a confirmation link to{" "}
-        <span className="font-medium text-foreground">{email}</span>. Open it and you'll land back in
-        the app.
+        We sent a confirmation link to <span className="font-medium text-foreground">{email}</span>.
+        Open it and you'll land back in the app.
       </p>
       <ul className="mt-4 space-y-2">
         {[
@@ -636,8 +640,8 @@ function ForgotForm({ onBack }: { onBack: () => void }) {
         </div>
         <h2 className="mt-4 font-display text-2xl tracking-wide text-balance">Check your inbox</h2>
         <p className="mt-2 text-sm text-pretty text-muted-foreground">
-          If <span className="font-medium text-foreground">{email}</span> has an account, a reset link
-          is on its way. It expires in one hour.
+          If <span className="font-medium text-foreground">{email}</span> has an account, a reset
+          link is on its way. It expires in one hour.
         </p>
         <button
           type="button"

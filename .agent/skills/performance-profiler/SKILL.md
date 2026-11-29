@@ -151,13 +151,13 @@ const users = await User.findAll({
 
 ## Performance Metrics
 
-| Metric                   | Target  | Tool            |
-| ------------------------ | ------- | --------------- |
-| First Contentful Paint   | < 1.5s  | Lighthouse      |
-| Largest Contentful Paint | < 2.5s  | Lighthouse      |
-| Time to Interactive      | < 3.5s  | Lighthouse      |
-| API Response Time        | < 200ms | Custom          |
-| Database Query           | < 50ms  | DB logs         |
+| Metric                   | Target  | Tool       |
+| ------------------------ | ------- | ---------- |
+| First Contentful Paint   | < 1.5s  | Lighthouse |
+| Largest Contentful Paint | < 2.5s  | Lighthouse |
+| Time to Interactive      | < 3.5s  | Lighthouse |
+| API Response Time        | < 200ms | Custom     |
+| Database Query           | < 50ms  | DB logs    |
 
 ## Profiling Tools
 
@@ -179,14 +179,14 @@ curl -w "Time: %{time_total}s\n" -o /dev/null -s URL
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Optimizing without profiling first | Fixes the wrong bottleneck 90% of the time | Profile first; use flame graph to identify hot path |
-| Benchmarking only in development | Dev benchmarks show 3x worse numbers; decisions based on misleading data | Profile on release build with production-like load |
-| Optimizing hot path without before/after measurement | Cannot confirm improvement; "looks faster" is not provably faster | Measure baseline p95 before and after under identical load |
-| Caching impure function | Serves stale or incorrect results on cache hits | Verify function purity before caching |
-| Removing abstraction for performance without measuring gain | Permanent readability cost for unproven gain | Profile abstraction as hot path before removing |
-| Profiling under synthetic load only | Synthetic load misses production access patterns | Profile under real traffic or realistic simulation |
+| Violation                                                   | Consequence                                                              | Recovery                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Optimizing without profiling first                          | Fixes the wrong bottleneck 90% of the time                               | Profile first; use flame graph to identify hot path        |
+| Benchmarking only in development                            | Dev benchmarks show 3x worse numbers; decisions based on misleading data | Profile on release build with production-like load         |
+| Optimizing hot path without before/after measurement        | Cannot confirm improvement; "looks faster" is not provably faster        | Measure baseline p95 before and after under identical load |
+| Caching impure function                                     | Serves stale or incorrect results on cache hits                          | Verify function purity before caching                      |
+| Removing abstraction for performance without measuring gain | Permanent readability cost for unproven gain                             | Profile abstraction as hot path before removing            |
+| Profiling under synthetic load only                         | Synthetic load misses production access patterns                         | Profile under real traffic or realistic simulation         |
 
 ## Verification
 
@@ -221,23 +221,23 @@ npm test
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Baseline | p95 latency recorded before any change | Cannot start optimization without baseline |
-| Improvement | >= 10% improvement on target metric | Reject optimization; try different approach |
-| Correctness | Full test suite passes | Revert optimization that breaks functionality |
+| Gate               | Criteria                                            | Fail Action                                          |
+| ------------------ | --------------------------------------------------- | ---------------------------------------------------- |
+| Baseline           | p95 latency recorded before any change              | Cannot start optimization without baseline           |
+| Improvement        | >= 10% improvement on target metric                 | Reject optimization; try different approach          |
+| Correctness        | Full test suite passes                              | Revert optimization that breaks functionality        |
 | Profiling Evidence | Flame graph or profiler output shows the bottleneck | Optimization targeted at non-bottleneck is guesswork |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Approach | Cost |
-|---|---|---|
-| Quick Lighthouse audit | Run Lighthouse in browser | Free |
-| Backend profiling | Node --prof / clinic / async-profiler | Free |
-| Database optimization | EXPLAIN ANALYZE + index tuning | Free |
-| Bundle analysis | webpack-bundle-analyzer / vite-bundle-analyzer | Free |
+| Task                   | Approach                                       | Cost |
+| ---------------------- | ---------------------------------------------- | ---- |
+| Quick Lighthouse audit | Run Lighthouse in browser                      | Free |
+| Backend profiling      | Node --prof / clinic / async-profiler          | Free |
+| Database optimization  | EXPLAIN ANALYZE + index tuning                 | Free |
+| Bundle analysis        | webpack-bundle-analyzer / vite-bundle-analyzer | Free |
 
 ### Parallelization
 
@@ -257,6 +257,7 @@ npm test
 **User request:** "Our /api/users endpoint takes 2 seconds."
 
 **Skill execution:**
+
 1. Measure baseline: p95=2100ms
 2. Profile: N+1 query pattern (users -> posts for each user)
 3. Fix: eager loading with `include: [{ model: Post }]`
@@ -270,6 +271,7 @@ npm test
 **User request:** "Our profiler shows the function takes 500ms but users say it's fast."
 
 **Skill execution:**
+
 1. Check profiling overhead: sampling profiler at 10ms intervals on 5ms median service
 2. Observer effect: profiler inflated p99 by 40%+
 3. Switch to async-profiler at 1ms interval
@@ -288,31 +290,35 @@ npm test
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Profiling overhead distorts latency measurements (observer effect) | Sampling profiler at 10ms intervals on service with 5ms median latency inflates p99 by 40%+ | Switch to lower-overhead profiler (async-profiler at 1ms interval); validate overhead <5% |
-| Benchmark run on debug build, showing 3x worse numbers | Developer ran `cargo build` or `node --inspect` instead of release build | Re-run benchmark on release build; document build flags alongside results |
-| Optimization eliminates hot path but introduces regression in cold path | Caching speeds up profiled workload but degrades first-request latency | Run full benchmark suite (not just hot path) before and after |
-| Memory leak fix reduces heap but increases GC pause frequency | Shorter-lived objects cause more frequent minor GC cycles | Capture GC pause duration before and after; confirm p99 GC pauses remain within SLA |
+| Failure                                                                 | Cause                                                                                       | Recovery                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Profiling overhead distorts latency measurements (observer effect)      | Sampling profiler at 10ms intervals on service with 5ms median latency inflates p99 by 40%+ | Switch to lower-overhead profiler (async-profiler at 1ms interval); validate overhead <5% |
+| Benchmark run on debug build, showing 3x worse numbers                  | Developer ran `cargo build` or `node --inspect` instead of release build                    | Re-run benchmark on release build; document build flags alongside results                 |
+| Optimization eliminates hot path but introduces regression in cold path | Caching speeds up profiled workload but degrades first-request latency                      | Run full benchmark suite (not just hot path) before and after                             |
+| Memory leak fix reduces heap but increases GC pause frequency           | Shorter-lived objects cause more frequent minor GC cycles                                   | Capture GC pause duration before and after; confirm p99 GC pauses remain within SLA       |
 
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Verifies optimization doesn't introduce regressions
 - `rtk` — Compresses profiling tool output for token efficiency
 - `context-optimizer` — Manages large profiling output in context
 
 ### External Standards
+
 - [Web Vitals](https://web.dev/vitals/) — Core Web Vitals metrics and targets
 - [Lighthouse Documentation](https://developer.chrome.com/docs/lighthouse/) — Auditing tool reference
 
 ### Related Skills
+
 - `verification-loop` — Follows performance-profiler for regression checking
 - `code-polisher` — Can handle non-performance code quality improvements
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                        |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+
 ---

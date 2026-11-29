@@ -173,7 +173,7 @@ Flag these patterns immediately:
 Remediation is allowed; unilateral approval is not.
 
 1. **Fix in a separate change** from the finding report, so the diff can be reviewed on its own.
-2. **Rotate, then remove.** A leaked secret is revoked or rotated first (assume it is already compromised), then purged from code *and* history; deleting the line is not remediation.
+2. **Rotate, then remove.** A leaked secret is revoked or rotated first (assume it is already compromised), then purged from code _and_ history; deleting the line is not remediation.
 3. **Re-review before merge.** Any fix authored here is approved by someone else — `code-reviewer` for ordinary code, a second security pass for auth, crypto or injection fixes.
 4. **Re-run the original detection** and record the evidence. Should be fixed is not evidence.
 

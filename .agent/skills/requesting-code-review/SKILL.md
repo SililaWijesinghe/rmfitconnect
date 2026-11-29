@@ -90,6 +90,7 @@ You are a **code review preparation specialist** focused on producing review-rea
 ## Self-Review Checklist
 
 ### Code Quality
+
 - [ ] Code follows project style guide
 - [ ] No commented-out code
 - [ ] No debug logging left in
@@ -97,18 +98,21 @@ You are a **code review preparation specialist** focused on producing review-rea
 - [ ] Functions are focused and small (< 50 lines)
 
 ### Testing
+
 - [ ] All tests pass
 - [ ] New code has tests
 - [ ] Edge cases covered
 - [ ] Test coverage maintained or improved
 
 ### Documentation
+
 - [ ] README updated if needed
 - [ ] API documentation updated
 - [ ] Complex logic has comments
 - [ ] Type definitions are complete
 
 ### Security
+
 - [ ] No hardcoded secrets
 - [ ] Input validation in place
 - [ ] No SQL injection risks
@@ -127,31 +131,38 @@ You are a **code review preparation specialist** focused on producing review-rea
 ## Pull Request: [Title]
 
 ### Summary
+
 Brief description of what this PR does and why.
 
 ### Changes
+
 - Change 1 (file: path/to/file)
 - Change 2 (file: path/to/file)
 - Change 3 (file: path/to/file)
 
 ### Testing
+
 - How to test this change
 - What tests were added
 
 ### Screenshots (if applicable)
+
 Before/After screenshots
 
 ### Checklist
+
 - [ ] All tests pass
 - [ ] Self-review completed
 - [ ] Documentation updated
 - [ ] No security issues
 
 ### Questions for Reviewers
+
 - Any concerns about the approach?
 - Any suggestions for improvement?
 
 ### Related Issues
+
 Fixes #123
 Relates to #456
 ```
@@ -203,14 +214,14 @@ Annotate the PR or comment with focus areas:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Requesting review on a PR with failing CI | Reviewer must mentally filter test failures from logic issues; review is less effective | Fix CI first; re-request review only after all checks pass |
-| Submitting a PR larger than 400 lines without splitting | Reviewer loses ability to hold the full diff in working memory; critical defects are reliably missed | Split the PR into logical chunks; if splitting is impossible, provide a guided walkthrough |
-| Requesting review without a description of what changed and why | Reviewer must guess at intent from the diff alone; comments address the "how" rather than verifying the "why" | Add the missing description before assigning reviewers |
-| Re-requesting review without summarising what changed since the last review | Reviewer must re-read the entire diff to find the changes; wastes their time and delays approval | Always summarise changes since last review when re-requesting |
-| Assigning a reviewer without checking their availability | Review latency blocks the PR without any apparent reason | Check reviewer availability first; have a backup reviewer identified |
-| Requesting review on a draft PR | Comments on draft code are wasted if the implementation changes before the PR is marked ready | Mark the PR as "Ready for Review" before requesting; use Draft only for early feedback |
+| Violation                                                                   | Consequence                                                                                                   | Recovery                                                                                   |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Requesting review on a PR with failing CI                                   | Reviewer must mentally filter test failures from logic issues; review is less effective                       | Fix CI first; re-request review only after all checks pass                                 |
+| Submitting a PR larger than 400 lines without splitting                     | Reviewer loses ability to hold the full diff in working memory; critical defects are reliably missed          | Split the PR into logical chunks; if splitting is impossible, provide a guided walkthrough |
+| Requesting review without a description of what changed and why             | Reviewer must guess at intent from the diff alone; comments address the "how" rather than verifying the "why" | Add the missing description before assigning reviewers                                     |
+| Re-requesting review without summarising what changed since the last review | Reviewer must re-read the entire diff to find the changes; wastes their time and delays approval              | Always summarise changes since last review when re-requesting                              |
+| Assigning a reviewer without checking their availability                    | Review latency blocks the PR without any apparent reason                                                      | Check reviewer availability first; have a backup reviewer identified                       |
+| Requesting review on a draft PR                                             | Comments on draft code are wasted if the implementation changes before the PR is marked ready                 | Mark the PR as "Ready for Review" before requesting; use Draft only for early feedback     |
 
 ## Verification
 
@@ -252,28 +263,30 @@ gh pr view --json title,body
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Self-Review Completeness | All checklist items ticked | Complete missing items before assigning reviewers |
-| PR Size | <= 400 lines diff | Split PR or provide guided walkthrough |
-| CI Status | All required checks pass (green) | Fix issues, re-run CI, re-request only after green |
-| Description Completeness | Answers "what changed", "why", "how to verify" | Add missing sections before proceeding |
+| Gate                     | Criteria                                       | Fail Action                                        |
+| ------------------------ | ---------------------------------------------- | -------------------------------------------------- |
+| Self-Review Completeness | All checklist items ticked                     | Complete missing items before assigning reviewers  |
+| PR Size                  | <= 400 lines diff                              | Split PR or provide guided walkthrough             |
+| CI Status                | All required checks pass (green)               | Fix issues, re-run CI, re-request only after green |
+| Description Completeness | Answers "what changed", "why", "how to verify" | Add missing sections before proceeding             |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Self-review and checklist | Haiku | 2K-4K |
-| PR description writing | Sonnet | 3K-6K |
-| PR with complex architecture decisions | Sonnet | 5K-10K |
+| Task Complexity                        | Recommended Model | Estimated Tokens |
+| -------------------------------------- | ----------------- | ---------------- |
+| Self-review and checklist              | Haiku             | 2K-4K            |
+| PR description writing                 | Sonnet            | 3K-6K            |
+| PR with complex architecture decisions | Sonnet            | 5K-10K           |
 
 ### Parallelization
+
 - **Self-review:** Single-threaded — each file reviewed sequentially
 - **PR preparation:** Can run verification commands in parallel (`npm test` + `npm run lint` simultaneously)
 
 ### Context Budget
+
 - **Expected context usage:** 4K-8K per review request
 - **PR size management:** Diffs > 400 lines should be split to avoid overwhelming the reviewer's context
 
@@ -284,21 +297,30 @@ gh pr view --json title,body
 **Input:** "I've completed the notification preferences feature. Requesting review."
 
 **Execution:**
+
 1. **Pre-Flight:** Self-review checklist completed. `npm test` exits 0. Diff is 235 lines (under 400). No debug artifacts.
 2. **PR Description:**
    ```markdown
    ## Pull Request: Add user notification preferences
+
    ### Summary
+
    Implements user notification preferences, allowing users to control which notifications they receive.
+
    ### Changes
+
    - Added NotificationPreferences model (src/models/preferences.ts)
    - Created /settings/notifications page (src/pages/settings/notifications.tsx)
    - Updated notification service to check preferences (src/services/notification.ts)
+
    ### Testing
+
    1. Create a new user
    2. Navigate to Settings > Notifications
    3. Toggle preferences and verify behavior matches
+
    ### Questions for Reviewers
+
    - Is the preference structure flexible enough for future types?
    ```
 3. **Review Focus:** 🔴 Architecture review of the model design; 🟡 Security review of user input
@@ -309,6 +331,7 @@ gh pr view --json title,body
 **Input:** "Requesting review on the dashboard refactor. It's 800 lines."
 
 **Correct response (blocking violation prevented):**
+
 ```
 ⚠️  PR is 800 lines — exceeds the 400-line limit.
 
@@ -329,6 +352,7 @@ I'll provide a guided walkthrough:
 **Input:** Ready to submit, but self-review checklist reveals a TODO comment left in the code.
 
 **Correct response:**
+
 ```
 Self-review flagged: TODO comment in src/services/notification.ts line 42.
 - Fixed: Implemented the TODO (added rate limiting for notification dispatch)
@@ -339,34 +363,37 @@ Self-review flagged: TODO comment in src/services/notification.ts line 42.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Bundling feature, refactor, and bug fix in one PR | Reviewer cannot evaluate each change on its merits; the diff is confusing and likely too large | Separate into distinct PRs — one per concern |
-| Submitting with "minor changes" not described in the PR | Unmentioned changes bypass reviewer scrutiny; the reviewer approved code they didn't know existed | Every change, however small, must be listed in the PR description |
-| Requesting review without specifying what kind of review is needed | The reviewer doesn't know whether to focus on architecture, logic, security, or style | Prefix review focus with priority (🔴 architecture, 🟡 security, 🟢 style) |
-| Requesting review at end of day Friday | Review sits in the reviewer's queue for 72+ hours; momentum is lost | Request review early in the week when reviewers are available |
+| Anti-Pattern                                                       | Why It's Wrong                                                                                    | Correct Approach                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Bundling feature, refactor, and bug fix in one PR                  | Reviewer cannot evaluate each change on its merits; the diff is confusing and likely too large    | Separate into distinct PRs — one per concern                               |
+| Submitting with "minor changes" not described in the PR            | Unmentioned changes bypass reviewer scrutiny; the reviewer approved code they didn't know existed | Every change, however small, must be listed in the PR description          |
+| Requesting review without specifying what kind of review is needed | The reviewer doesn't know whether to focus on architecture, logic, security, or style             | Prefix review focus with priority (🔴 architecture, 🟡 security, 🟢 style) |
+| Requesting review at end of day Friday                             | Review sits in the reviewer's queue for 72+ hours; momentum is lost                               | Request review early in the week when reviewers are available              |
 
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Recommended before requesting review; ensures the code passes all quality gates
 - `test-driven-development` — Optional; if TDD was used, the test coverage is already strong
 - `finishing-a-development-branch` — Required downstream skill; handles the merge and branch cleanup after review
 - `security-reviewer` — Optional but recommended for security-sensitive changes
 
 ### External Standards
+
 - [Google's Code Review Developer Guide](https://google.github.io/eng-practices/review/) — Industry-standard review practices
 - [SmartBear's Code Review Best Practices](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/) — PR size limits and review checklists
 - [Conventional Commits](https://www.conventionalcommits.org/) — Commit message standard for PR titles
 
 ### Related Skills
+
 - `receiving-code-review` — Complementary; handles the other side of the review exchange
 - `code-polisher` — Can run a quality pass before the self-review checklist
 - `finishing-a-development-branch` — Follows after review approval; merges and cleans up
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (PR size violation, self-review catch), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added review focus categorization |
-| 1.0.0 | 2024-01-15 | Initial version — structured review flow with pre-review checklist and PR template |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (PR size violation, self-review catch), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added review focus categorization |
+| 1.0.0   | 2024-01-15 | Initial version — structured review flow with pre-review checklist and PR template                                                                                                                                                                                                                                                                                                                                  |

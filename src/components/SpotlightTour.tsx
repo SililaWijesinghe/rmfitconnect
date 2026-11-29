@@ -102,9 +102,7 @@ export function SpotlightTour({
   /* Resolve which steps actually have a target on this page. */
   useEffect(() => {
     if (!open) return;
-    const found = steps.filter((s) =>
-      document.querySelector(`[data-tour="${s.target}"]`),
-    );
+    const found = steps.filter((s) => document.querySelector(`[data-tour="${s.target}"]`));
     if (found.length === 0) {
       onOpenChange(false);
       return;

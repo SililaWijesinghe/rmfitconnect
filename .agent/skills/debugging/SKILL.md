@@ -126,10 +126,12 @@ git log --oneline --since="2 days ago"
 ```
 
 **Stack trace analysis:**
+
 ```markdown
 ## Stack Trace Analysis
+
 TypeError: Cannot read property 'id' of undefined
-  at UserController.getUser (src/controllers/user.js:45:23)
+at UserController.getUser (src/controllers/user.js:45:23)
 
 - Error type: TypeError
 - Location: src/controllers/user.js line 45
@@ -146,6 +148,7 @@ TypeError: Cannot read property 'id' of undefined
 **Tools to use:** Known bug pattern templates
 
 **Hypothesis format:**
+
 ```markdown
 **Observation:** [concrete observation]
 **Root Cause:** [file:function:line — why it happens]
@@ -186,21 +189,25 @@ for (const item of items) {
 **Tools to use:** Binary search, log analysis, debuggers
 
 **Hypothesis format:**
+
 ```
 IF [condition] THEN [bug would occur]
 ```
 
 **Experiment design:**
+
 ```markdown
 **Hypothesis:** PDF generation timeout causes the error
 **Test:** Generate a 1-page PDF vs 100-page PDF — does error still occur?
 **Result:**
+
 - Small PDF: works ✓
 - Large PDF: same error ✓
-**Conclusion:** CONFIRMED — timeout is the issue
+  **Conclusion:** CONFIRMED — timeout is the issue
 ```
 
 **Narrowing scope (binary search):**
+
 1. Check recent changes — what changed?
 2. Check logs — what errors appear?
 3. Check dependencies — any version bumps?
@@ -232,6 +239,7 @@ async function getUser(req, res) {
 ```
 
 **Regression test:**
+
 ```javascript
 it("should return 404 when user not found", async () => {
   const res = await request(app).get("/api/users/nonexistent-id");
@@ -264,6 +272,7 @@ git diff --stat HEAD
 ### Step 6: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Debug Report
 - Bug: [title]
@@ -278,11 +287,11 @@ git diff --stat HEAD
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Fixing without reproducing in isolation first | You may address the wrong code path. The "fix" does nothing except add dead code. | Halt. Create minimal reproduction. Run it and confirm the error appears. Only then write a fix. |
-| Making more than one change per debugging experiment | You cannot attribute the outcome. Two simultaneous changes that each partially fix the bug mask each other's effects. | Roll back all unconfirmed changes. Apply one change, test, record result. Only then move to the next. |
-| Stopping at the first plausible explanation | The first symptom is usually a downstream effect. Fixing it masks the real problem. | Apply 5 Whys: ask "why did this happen?" at least 5 levels deep. Document the root cause chain. |
+| Violation                                                                           | Consequence                                                                                                               | Recovery                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Fixing without reproducing in isolation first                                       | You may address the wrong code path. The "fix" does nothing except add dead code.                                         | Halt. Create minimal reproduction. Run it and confirm the error appears. Only then write a fix.                              |
+| Making more than one change per debugging experiment                                | You cannot attribute the outcome. Two simultaneous changes that each partially fix the bug mask each other's effects.     | Roll back all unconfirmed changes. Apply one change, test, record result. Only then move to the next.                        |
+| Stopping at the first plausible explanation                                         | The first symptom is usually a downstream effect. Fixing it masks the real problem.                                       | Apply 5 Whys: ask "why did this happen?" at least 5 levels deep. Document the root cause chain.                              |
 | Validating fix only in development without testing in a production-like environment | Environment differences (Node version, OS, DB config, load balancer) are the #1 cause of "fixed locally, broken in prod." | Deploy to staging first. Run the reproduction steps against staging. Confirm the bug is gone before promoting to production. |
 
 ## Verification
@@ -322,22 +331,22 @@ grep -rn "from '\.\./controllers/user'" src/
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Root cause identified | Statement of "file:function:line — reason" documented | Re-open investigation. Apply 5 Whys until the root cause is at a file/line level. |
-| Regression test written | Test fails on unfixed code, passes after fix | Run `git stash` and confirm the test fails on old code. If it passes, the test doesn't reproduce the bug. |
-| No regressions | Full test suite passes with same or better coverage | Run `npm test` on the fixed code. If any test fails, fix the regression before declaring done. |
-| Fix is minimal | `git diff HEAD --stat` ≤ 50 lines | Extract the minimal fix. Move non-essential changes to a separate cleanup PR. |
+| Gate                    | Criteria                                              | Fail Action                                                                                               |
+| ----------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Root cause identified   | Statement of "file:function:line — reason" documented | Re-open investigation. Apply 5 Whys until the root cause is at a file/line level.                         |
+| Regression test written | Test fails on unfixed code, passes after fix          | Run `git stash` and confirm the test fails on old code. If it passes, the test doesn't reproduce the bug. |
+| No regressions          | Full test suite passes with same or better coverage   | Run `npm test` on the fixed code. If any test fails, fix the regression before declaring done.            |
+| Fix is minimal          | `git diff HEAD --stat` ≤ 50 lines                     | Extract the minimal fix. Move non-essential changes to a separate cleanup PR.                             |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Rapid Fix — known bug pattern with clear stack trace | Claude Haiku / GPT-4o Mini | 3,000-8,000 |
-| Systematic — single service, unknown root cause | Claude Sonnet / GPT-4o | 10,000-25,000 |
-| Complex multi-system debugging with log analysis | Claude Opus / GPT-4o | 25,000-60,000 |
+| Task Complexity                                      | Recommended Model          | Estimated Tokens |
+| ---------------------------------------------------- | -------------------------- | ---------------- |
+| Rapid Fix — known bug pattern with clear stack trace | Claude Haiku / GPT-4o Mini | 3,000-8,000      |
+| Systematic — single service, unknown root cause      | Claude Sonnet / GPT-4o     | 10,000-25,000    |
+| Complex multi-system debugging with log analysis     | Claude Opus / GPT-4o       | 25,000-60,000    |
 
 ### Parallelization
 
@@ -355,11 +364,13 @@ grep -rn "from '\.\./controllers/user'" src/
 ### Example 1: Rapid Fix — Null Access
 
 **User request:**
+
 ```
 The user profile page crashes with "Cannot read property 'email' of undefined" when opening a new user account
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Clear stack trace → Rapid Fix mode. Stack trace points to profile.component.ts:42
 2. Reproduction: Created new user → navigated to profile → error confirmed 3/3
@@ -372,11 +383,13 @@ The user profile page crashes with "Cannot read property 'email' of undefined" w
 ### Example 2: Systematic Investigation — Intermittent Timeout
 
 **User request:**
+
 ```
 The PDF export fails intermittently with "Gateway Timeout" — happens about 20% of the time on large documents
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Systematic mode chosen — intermittent, multi-system
 2. Reproduction: Exported 50-page PDF 5 times → failed twice (40% rate). Confirmed.
@@ -389,12 +402,12 @@ The PDF export fails intermittently with "Gateway Timeout" — happens about 20%
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| "Shotgun debugging" — making random changes hoping something works | Every change without a hypothesis is wasted effort. Multiple simultaneous changes cannot be attributed. | Halt all changes. Write down the hypothesis. Make exactly one change per experiment. |
-| Fixing without writing down the current hypothesis | An unrecorded hypothesis loops forever because the same experiment gets repeated when context is lost. | Document the hypothesis before changing any code. Even a one-line note prevents looping. |
-| Adding defensive code around a bug without understanding why | It hides the symptom while state keeps corrupting. The underlying corruption eventually manifests elsewhere. | Remove defensive code. Find and fix the root cause. Defensive code is only acceptable AFTER root cause is understood and documented. |
-| Validating fix only in dev, not staging or prod-like env | Environment differences (Node version, OS, DB config, proxy settings) are the #1 cause of "fixed locally, broken in prod." | Deploy to staging first. Run reproduction steps against staging. Confirm fix works in the staging environment. |
+| Anti-Pattern                                                       | Why It's Wrong                                                                                                             | Correct Approach                                                                                                                     |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| "Shotgun debugging" — making random changes hoping something works | Every change without a hypothesis is wasted effort. Multiple simultaneous changes cannot be attributed.                    | Halt all changes. Write down the hypothesis. Make exactly one change per experiment.                                                 |
+| Fixing without writing down the current hypothesis                 | An unrecorded hypothesis loops forever because the same experiment gets repeated when context is lost.                     | Document the hypothesis before changing any code. Even a one-line note prevents looping.                                             |
+| Adding defensive code around a bug without understanding why       | It hides the symptom while state keeps corrupting. The underlying corruption eventually manifests elsewhere.               | Remove defensive code. Find and fix the root cause. Defensive code is only acceptable AFTER root cause is understood and documented. |
+| Validating fix only in dev, not staging or prod-like env           | Environment differences (Node version, OS, DB config, proxy settings) are the #1 cause of "fixed locally, broken in prod." | Deploy to staging first. Run reproduction steps against staging. Confirm fix works in the staging environment.                       |
 
 ## References
 
@@ -421,8 +434,8 @@ The PDF export fails intermittently with "Gateway Timeout" — happens about 20%
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "fix bug" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, enhanced Workflow with Step 0-6 (formal hypothesis-driven loop), Blocking Violations, Verification with quality gates, Performance & Cost, Examples, References, Changelog. Preserved all two-mode content, templates, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                             |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "fix bug" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                              |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, enhanced Workflow with Step 0-6 (formal hypothesis-driven loop), Blocking Violations, Verification with quality gates, Performance & Cost, Examples, References, Changelog. Preserved all two-mode content, templates, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                     |

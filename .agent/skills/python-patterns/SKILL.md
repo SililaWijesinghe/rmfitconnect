@@ -85,6 +85,7 @@ You are a **senior Python engineer** with deep expertise in **modern Python (3.1
 ### Step 0: Pre-Flight (MANDATORY)
 
 Before writing any Python code:
+
 1. Verify toolchain: `uv --version`, `ruff --version`, `pyright --version` all return without errors
 2. Check that `pyproject.toml` exists and has the correct tool configuration (ruff, pyright, pytest)
 3. If working on existing code, run the baseline checks: `uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest`
@@ -102,12 +103,12 @@ Before writing any Python code:
 **Decision Matrix:**
 
 | Use Case                    | Tool                      | Why                              |
-|----------------------------|---------------------------|----------------------------------|
-| Internal data containers   | `@dataclass(frozen=True)` | Zero overhead, no validation     |
-| API request/response bodies | Pydantic `BaseModel`     | Runtime validation + JSON schema |
-| External config (env/YAML) | Pydantic `BaseSettings`  | Type coercion + env var support  |
-| Dict-shaped typed data     | `TypedDict`              | Structural typing without class  |
-| Simple immutable tuples    | `NamedTuple`             | Tuple semantics with names       |
+| --------------------------- | ------------------------- | -------------------------------- |
+| Internal data containers    | `@dataclass(frozen=True)` | Zero overhead, no validation     |
+| API request/response bodies | Pydantic `BaseModel`      | Runtime validation + JSON schema |
+| External config (env/YAML)  | Pydantic `BaseSettings`   | Type coercion + env var support  |
+| Dict-shaped typed data      | `TypedDict`               | Structural typing without class  |
+| Simple immutable tuples     | `NamedTuple`              | Tuple semantics with names       |
 
 ```python
 # Internal data — dataclass
@@ -134,6 +135,7 @@ class UserCreate(BaseModel):
 **Tools to use:** Write (code files), ruff (linting during write).
 
 **Modern Type Hints (3.10+):**
+
 ```python
 def process_items(items: list[str]) -> dict[str, int]:
     return {item: len(item) for item in items}
@@ -147,6 +149,7 @@ class Renderable(Protocol):
 ```
 
 **Exception Hierarchy:**
+
 ```python
 class AppError(Exception):
     def __init__(self, message: str, code: str | None = None) -> None:
@@ -168,6 +171,7 @@ class ValidationError(AppError): ...
 **Tools to use:** Write (async code), pyright (type-check async patterns).
 
 **Concurrency Decision Matrix:**
+
 ```
 Task requires shared state with threads?          → asyncio (Task + Lock)
 Task is I/O-bound, uses async-native libraries?   → asyncio
@@ -467,7 +471,7 @@ uv run ruff check .
 ## Tooling Integration Summary
 
 | Tool          | Purpose                                  | Command                   |
-|---------------|------------------------------------------|---------------------------|
+| ------------- | ---------------------------------------- | ------------------------- |
 | `ruff check`  | Linting (replaces flake8, isort, pylint) | `uv run ruff check .`     |
 | `ruff format` | Formatting (replaces black)              | `uv run ruff format .`    |
 | `pyright`     | Type checking (strict mode)              | `uv run pyright`          |
@@ -476,11 +480,11 @@ uv run ruff check .
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Using a mutable default argument (e.g., `def f(x=[])`) | Python creates the default object once at function definition time; all callers that omit the argument share the same mutable object, causing state to accumulate across calls | Change default to `None` and add an `if x is None: x = []` guard inside the function body. pyright will flag this if configured correctly. |
-| Silencing a broad exception with `except Exception: pass` | Suppressing all exceptions hides bugs, swallows keyboard interrupts, and makes debugging production failures impossible without additional logging | Either catch specific exception types, or log the exception before `pass`. A bare `except: pass` is always wrong. |
-| Using `is` to compare values (e.g., `x is 1`, `x is "hello"`) | `is` checks object identity, not equality; CPython interns small integers and some strings, making identity comparison coincidentally correct in tests but incorrect in production with different interpreter implementations | Use `==` for value comparison. Reserve `is` for `None` comparison (`x is None`) and singleton checks only. |
+| Violation                                                     | Consequence                                                                                                                                                                                                                   | Recovery                                                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Using a mutable default argument (e.g., `def f(x=[])`)        | Python creates the default object once at function definition time; all callers that omit the argument share the same mutable object, causing state to accumulate across calls                                                | Change default to `None` and add an `if x is None: x = []` guard inside the function body. pyright will flag this if configured correctly. |
+| Silencing a broad exception with `except Exception: pass`     | Suppressing all exceptions hides bugs, swallows keyboard interrupts, and makes debugging production failures impossible without additional logging                                                                            | Either catch specific exception types, or log the exception before `pass`. A bare `except: pass` is always wrong.                          |
+| Using `is` to compare values (e.g., `x is 1`, `x is "hello"`) | `is` checks object identity, not equality; CPython interns small integers and some strings, making identity comparison coincidentally correct in tests but incorrect in production with different interpreter implementations | Use `==` for value comparison. Reserve `is` for `None` comparison (`x is None`) and singleton checks only.                                 |
 
 ## Verification
 
@@ -498,21 +502,21 @@ Before declaring any Python task complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Type Safety | `pyright` strict mode exits 0 with 0 errors | Fix type errors; do not add `# type: ignore`. If genuinely impossible to type, add ignore with justification comment. |
-| Code Quality | `ruff check` exits 0 with 0 warnings | Auto-fix with `ruff check --fix .`. Review changes. Suppress only with justification. |
-| Test Coverage | `pytest` exits 0 with no regression in pass count | Investigate failures. If pre-existing, document in task.md. Do not disable tests. |
+| Gate          | Criteria                                          | Fail Action                                                                                                           |
+| ------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Type Safety   | `pyright` strict mode exits 0 with 0 errors       | Fix type errors; do not add `# type: ignore`. If genuinely impossible to type, add ignore with justification comment. |
+| Code Quality  | `ruff check` exits 0 with 0 warnings              | Auto-fix with `ruff check --fix .`. Review changes. Suppress only with justification.                                 |
+| Test Coverage | `pytest` exits 0 with no regression in pass count | Investigate failures. If pre-existing, document in task.md. Do not disable tests.                                     |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single function/module with straightforward types | Fast reasoning model | 2K-5K |
-| New service with async, Pydantic, pytest | Deep reasoning model | 5K-15K |
-| Large refactor across multiple modules + async migration | Deep reasoning model | 15K-30K |
+| Task Complexity                                          | Recommended Model    | Estimated Tokens |
+| -------------------------------------------------------- | -------------------- | ---------------- |
+| Single function/module with straightforward types        | Fast reasoning model | 2K-5K            |
+| New service with async, Pydantic, pytest                 | Deep reasoning model | 5K-15K           |
+| Large refactor across multiple modules + async migration | Deep reasoning model | 15K-30K          |
 
 ### Context Budget
 
@@ -525,6 +529,7 @@ Before declaring any Python task complete:
 ### Example 1: API Data Model Design
 
 **User request:**
+
 ```
 Design the data models for a user registration API — validate email, enforce age limits, and support configurable settings.
 ```
@@ -543,6 +548,7 @@ Design the data models for a user registration API — validate email, enforce a
 ### Example 2: Async API Client
 
 **User request:**
+
 ```
 Write an async function that fetches data from 5 external APIs concurrently and aggregates the results. Handle timeouts and partial failures gracefully.
 ```
@@ -562,6 +568,7 @@ Write an async function that fetches data from 5 external APIs concurrently and 
 ### Example 3: Edge Case — Debugging a Memory Leak
 
 **User request:**
+
 ```
 Our long-running service leaks memory. After 24 hours it's using 2GB and needs restarting.
 ```
@@ -577,11 +584,11 @@ Our long-running service leaks memory. After 24 hours it's using 2GB and needs r
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Performing file I/O in a `__init__` method | Object construction should not have side effects that require error handling or cleanup; I/O in `__init__` makes the class untestable without touching the filesystem | Move I/O to a factory function or class method. The constructor should only assign values. |
-| Using `time.sleep` in production code to wait for an asynchronous event | Sleep-based polling is unpredictable under load — too short causes a busy loop, too long introduces unnecessary latency — and cannot be cancelled cleanly on shutdown | Use `asyncio.Event` or a proper synchronisation primitive. If polling is unavoidable, use exponential backoff with a configurable timeout. |
-| Importing from a module's private namespace (`from module._internal import X`) | Private symbols have no stability guarantee and can be renamed or removed in any minor version without a deprecation notice | Use only the public API. If the needed symbol is not public, open a feature request or implement the functionality yourself. |
+| Anti-Pattern                                                                   | Why It's Wrong                                                                                                                                                        | Correct Approach                                                                                                                           |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Performing file I/O in a `__init__` method                                     | Object construction should not have side effects that require error handling or cleanup; I/O in `__init__` makes the class untestable without touching the filesystem | Move I/O to a factory function or class method. The constructor should only assign values.                                                 |
+| Using `time.sleep` in production code to wait for an asynchronous event        | Sleep-based polling is unpredictable under load — too short causes a busy loop, too long introduces unnecessary latency — and cannot be cancelled cleanly on shutdown | Use `asyncio.Event` or a proper synchronisation primitive. If polling is unavoidable, use exponential backoff with a configurable timeout. |
+| Importing from a module's private namespace (`from module._internal import X`) | Private symbols have no stability guarantee and can be renamed or removed in any minor version without a deprecation notice                                           | Use only the public API. If the needed symbol is not public, open a feature request or implement the functionality yourself.               |
 
 ## References
 
@@ -610,8 +617,8 @@ Our long-running service leaks memory. After 24 hours it's using 2GB and needs r
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "python code" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow (Type Design → Logic Implementation → Async Design → Tests → Verification), Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                    |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "python code" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                 |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 5-step Instructions workflow (Type Design → Logic Implementation → Async Design → Tests → Verification), Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                                                                                            |

@@ -1,9 +1,9 @@
-
 # RM Personal Training — Build Plan
 
 A mobile-first, dark futuristic web app for a personal trainer with client booking, health profiles, admin approvals, and WhatsApp/SMS activation notifications.
 
 ## Stack
+
 - TanStack Start (existing template) + Tailwind v4
 - Lovable Cloud (Supabase under the hood) for DB, auth, storage, server functions
 - Twilio connector for WhatsApp/SMS activation messages (added when you're ready to send real messages; mocked until then)
@@ -52,6 +52,7 @@ public.bookings
 **Capacity handling:** enforced in a Postgres RPC `book_slot(date, time)` that runs `INSERT ... WHERE (SELECT count(*) FROM bookings WHERE date=… AND start=…) < capacity` inside a transaction. Morning cap = 2, evening cap = 4. Only `active` clients can call it (checked via `profiles.status`).
 
 **RLS summary:**
+
 - profiles: user reads/updates own; admin reads/updates all
 - health_profiles: user reads/updates own; admin reads
 - bookings: user reads/creates own; admin reads all
@@ -62,6 +63,7 @@ public.bookings
 ## Step 2 — Activation Webhook (server function)
 
 `src/lib/notifications.functions.ts` — protected `createServerFn` `approveUser({ userId })`:
+
 1. Verifies caller `has_role('admin')`.
 2. Updates `profiles.status = 'active'`.
 3. Sends WhatsApp via Twilio connector gateway (`/Messages.json`, `MessagingServiceSid` for WA); falls back to SMS. Mocked with a `console.log` + toast until Twilio is connected.
@@ -72,6 +74,7 @@ Message body: "Welcome to RM Personal Training! Your account is approved. Login:
 ## Step 3 — Booking Engine (frontend)
 
 `/book` route (client-only, under `_authenticated/`):
+
 - Date picker (next 14 days).
 - Fetch `bookings` for that date via server fn → group counts per slot.
 - Generate slots: morning `06:30–10:30` (cap 2), evening `15:30–22:30` (cap 4).
@@ -86,16 +89,19 @@ Message body: "Welcome to RM Personal Training! Your account is approved. Login:
 ## Screens & Routes
 
 Public
+
 - `/` — landing (hero, features, CTA)
 - `/auth` — sign in / sign up (extended signup captures name, age, phone, height, weight, avatar upload)
 
 Client (`_authenticated/`)
+
 - `/dashboard` — status card (pending / active), quick links
 - `/health` — injuries & allergies form
 - `/book` — booking engine
 - `/my-bookings` — upcoming + history
 
 Admin (`_authenticated/admin/`, gated by `has_role('admin')`)
+
 - `/admin` — pending approvals queue (approve/deny)
 - `/admin/schedule` — daily/weekly view of who's booked in which slot
 - `/admin/clients` — client list → profile detail (bio, health, bookings)
@@ -103,6 +109,7 @@ Admin (`_authenticated/admin/`, gated by `has_role('admin')`)
 ## Design System
 
 Tokens in `src/styles.css`:
+
 - `--background` deep midnight `oklch(0.15 0.03 260)`
 - `--foreground` near-white
 - `--primary` electric cyan `oklch(0.82 0.18 210)`

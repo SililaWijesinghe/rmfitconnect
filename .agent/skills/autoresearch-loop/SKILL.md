@@ -75,13 +75,13 @@ Phase 6: Iterate or Terminate
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Starting research run without written baseline | Cannot distinguish improvement from random variation | Establish baseline before making changes |
-| Skipping weaknesses analysis between runs | Same interventions every run; diminishing returns; regresses strong skills | Analyze weaknesses before each iteration |
-| Inflating scores by applying lenient criteria not applied to baseline | False signal that loop has converged | Apply same criteria to baseline and current run |
-| Rewriting entire SKILL.md when targeted edits suffice | Destroys validated content; frequently introduces regressions | Make targeted edits, not wholesale replacements |
-| Running rescore immediately after edits without review pass | Biased toward rating own output highly | Separate review or rubric-anchored scoring |
+| Violation                                                             | Consequence                                                                | Recovery                                        |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| Starting research run without written baseline                        | Cannot distinguish improvement from random variation                       | Establish baseline before making changes        |
+| Skipping weaknesses analysis between runs                             | Same interventions every run; diminishing returns; regresses strong skills | Analyze weaknesses before each iteration        |
+| Inflating scores by applying lenient criteria not applied to baseline | False signal that loop has converged                                       | Apply same criteria to baseline and current run |
+| Rewriting entire SKILL.md when targeted edits suffice                 | Destroys validated content; frequently introduces regressions              | Make targeted edits, not wholesale replacements |
+| Running rescore immediately after edits without review pass           | Biased toward rating own output highly                                     | Separate review or rubric-anchored scoring      |
 
 ## Verification
 
@@ -96,12 +96,12 @@ Phase 6: Iterate or Terminate
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Baseline | Written and scored before any change | Do not start without baseline |
-| Regression | No previously-passing skill degrades | Revert change that caused regression |
-| Improvement | Measurable positive delta from baseline | Revert changes with <= 0% improvement |
-| Termination | Diminishing returns detected or all evals pass | Stop iterating when threshold met |
+| Gate        | Criteria                                       | Fail Action                           |
+| ----------- | ---------------------------------------------- | ------------------------------------- |
+| Baseline    | Written and scored before any change           | Do not start without baseline         |
+| Regression  | No previously-passing skill degrades           | Revert change that caused regression  |
+| Improvement | Measurable positive delta from baseline        | Revert changes with <= 0% improvement |
+| Termination | Diminishing returns detected or all evals pass | Stop iterating when threshold met     |
 
 ## Examples
 
@@ -110,6 +110,7 @@ Phase 6: Iterate or Terminate
 **User request:** "The mega-mind skill keeps routing authentication requests to the wrong skill."
 
 **Skill execution:**
+
 1. Baseline: measure routing accuracy — 40% of auth requests go to correct skill
 2. Weakness analysis: trigger phrases for auth-related skills overlap
 3. Generate improvement: narrow "security-reviewer" trigger to security-specific terms
@@ -124,6 +125,7 @@ Phase 6: Iterate or Terminate
 **User request:** "We've been iterating for 5 rounds and improvements are tiny."
 
 **Skill execution:**
+
 1. Check iteration 3 through 5: improvements were 8%, 3%, 1%
 2. Apply termination condition: 3 iterations with <5% improvement
 3. Document final state: 92% routing accuracy, 94% instruction completeness
@@ -142,12 +144,12 @@ Phase 6: Iterate or Terminate
 
 ### Model Selection
 
-| Task | Recommended Model | Cost per run |
-|---|---|---|
-| Define quality signal | Sonnet | $0.05-$0.10 |
-| Score skills (10 skills) | Sonnet | $0.10-$0.30 |
-| Generate improvements | Sonnet | $0.10-$0.25 |
-| Regression check (full suite) | Sonnet | $0.20-$0.50 |
+| Task                          | Recommended Model | Cost per run |
+| ----------------------------- | ----------------- | ------------ |
+| Define quality signal         | Sonnet            | $0.05-$0.10  |
+| Score skills (10 skills)      | Sonnet            | $0.10-$0.30  |
+| Generate improvements         | Sonnet            | $0.10-$0.25  |
+| Regression check (full suite) | Sonnet            | $0.20-$0.50  |
 
 ### Token Budget
 
@@ -159,22 +161,26 @@ Phase 6: Iterate or Terminate
 ## References
 
 ### Internal Dependencies
+
 - `continuous-learning-v2` — Captures patterns discovered during autoresearch as instincts
 - `skill-stocktake` — Identifies skills needing improvement before autoresearch
 - `skill-generator` — Creates new skills from evolved patterns
 
 ### External Standards
+
 - [Karpathy's Autoresearch Methodology](https://karpathy.github.io/2023/03/11/evals/) — Inspiration for eval-driven improvement loop
 
 ### Related Skills
+
 - `continuous-learning-v2` — Follows autoresearch-loop to capture improvements
 - `skill-stocktake` — Precedes autoresearch-loop to identify skill quality issues
 - `skill-generator` — Creates new skills from evolved patterns
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "Karpathy autoresearch" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                         |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "Karpathy autoresearch" to frontmatter triggers so skill-level selection matches the matrix.                                                            |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+
 ---

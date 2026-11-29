@@ -83,6 +83,7 @@ Before writing any test code:
 **Tools to use:** Source code reading, grep for callers
 
 Map out test cases:
+
 ```
 [Function] calculateTotal(items, options)
   ✓ Happy path: valid items and tax rate
@@ -154,6 +155,7 @@ grep -rE "\.skip|xit|xdescribe" --include="*.test.*" --include="*.spec.*"
 ### Step 5: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Test Results
 - Files changed: [file list]
@@ -166,12 +168,12 @@ grep -rE "\.skip|xit|xdescribe" --include="*.test.*" --include="*.spec.*"
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Writing a test with no assertion (empty `it` block or body-less `test()`) | Test always passes — silently hides that the feature is broken. CI reports green for untested code. | Remove the empty test or add a meaningful assertion. Run `jest --coverage` to confirm the new assertion actually executes. |
-| Using `.skip`, `xit`, or `xdescribe` without a linked issue ticket | Skipped tests accumulate and are never re-enabled. Regression coverage silently erodes with every skip. | Require every `.skip` to have a comment referencing an issue: `it.skip("...") // TODO: #123 — fix flaky DB timeout`. Flag any skip without a ticket reference. |
-| Mocking the system under test (SUT) directly | The test exercises the mock, not the implementation. The test passes even when the real code is completely broken. | Remove the mock of the SUT. Inject real dependencies or use a test double for *external* collaborators only. |
-| Sharing mutable state between tests (module-level variables, global arrays mutated in-place) | One test's side effects corrupt another test's results. Flaky failures appear based on test ordering. | Replace mutable shared state with `beforeEach` initialization. Each test must create its own data. Use `jest.resetAllMocks()` in `afterEach`. |
+| Violation                                                                                    | Consequence                                                                                                        | Recovery                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Writing a test with no assertion (empty `it` block or body-less `test()`)                    | Test always passes — silently hides that the feature is broken. CI reports green for untested code.                | Remove the empty test or add a meaningful assertion. Run `jest --coverage` to confirm the new assertion actually executes.                                     |
+| Using `.skip`, `xit`, or `xdescribe` without a linked issue ticket                           | Skipped tests accumulate and are never re-enabled. Regression coverage silently erodes with every skip.            | Require every `.skip` to have a comment referencing an issue: `it.skip("...") // TODO: #123 — fix flaky DB timeout`. Flag any skip without a ticket reference. |
+| Mocking the system under test (SUT) directly                                                 | The test exercises the mock, not the implementation. The test passes even when the real code is completely broken. | Remove the mock of the SUT. Inject real dependencies or use a test double for _external_ collaborators only.                                                   |
+| Sharing mutable state between tests (module-level variables, global arrays mutated in-place) | One test's side effects corrupt another test's results. Flaky failures appear based on test ordering.              | Replace mutable shared state with `beforeEach` initialization. Each test must create its own data. Use `jest.resetAllMocks()` in `afterEach`.                  |
 
 ## Verification
 
@@ -205,22 +207,22 @@ grep -rn "async\s*(it|test|function)" --include="*.test.*" --include="*.spec.*"
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Coverage threshold | Line ≥80%, Branch ≥75%, Function ≥90% | Identify uncovered lines in coverage report; add missing test cases for uncovered branches |
-| Zero skipped tests | `grep -rE "\.skip"` returns 0 matches | Add issue reference to each `.skip` or remove it and fix the underlying issue |
-| Regression guard | All previously passing tests still pass | Run `git stash && jest --coverage && git stash pop` to isolate regressions from new code |
-| No flaky tests | Full suite passes 3 consecutive runs with identical code | Use `jest --detectOpenHandles` and `--forceExit` to identify async leaks causing flakiness |
+| Gate               | Criteria                                                 | Fail Action                                                                                |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Coverage threshold | Line ≥80%, Branch ≥75%, Function ≥90%                    | Identify uncovered lines in coverage report; add missing test cases for uncovered branches |
+| Zero skipped tests | `grep -rE "\.skip"` returns 0 matches                    | Add issue reference to each `.skip` or remove it and fix the underlying issue              |
+| Regression guard   | All previously passing tests still pass                  | Run `git stash && jest --coverage && git stash pop` to isolate regressions from new code   |
+| No flaky tests     | Full suite passes 3 consecutive runs with identical code | Use `jest --detectOpenHandles` and `--forceExit` to identify async leaks causing flakiness |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Writing unit tests for 1-3 pure functions | Claude Haiku / GPT-4o Mini | 2,000-5,000 |
-| Adding coverage to a module (10-20 test cases) | Claude Sonnet / GPT-4o | 5,000-15,000 |
-| Full module test suite with mocks, edge cases, and integration | Claude Opus / GPT-4o | 15,000-40,000 |
+| Task Complexity                                                | Recommended Model          | Estimated Tokens |
+| -------------------------------------------------------------- | -------------------------- | ---------------- |
+| Writing unit tests for 1-3 pure functions                      | Claude Haiku / GPT-4o Mini | 2,000-5,000      |
+| Adding coverage to a module (10-20 test cases)                 | Claude Sonnet / GPT-4o     | 5,000-15,000     |
+| Full module test suite with mocks, edge cases, and integration | Claude Opus / GPT-4o       | 15,000-40,000    |
 
 ### Parallelization
 
@@ -238,11 +240,13 @@ grep -rn "async\s*(it|test|function)" --include="*.test.*" --include="*.spec.*"
 ### Example 1: Adding Tests to an Existing Function
 
 **User request:**
+
 ```
 Add tests for the `formatCurrency` function in utils/format.ts
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Identify function is pure, framework is Vitest, existing pattern uses describe/it
 2. Scenarios mapped:
@@ -257,6 +261,7 @@ Add tests for the `formatCurrency` function in utils/format.ts
 ```
 
 **Result:**
+
 ```javascript
 describe("formatCurrency", () => {
   it("should format integer as USD", () => {
@@ -272,11 +277,13 @@ describe("formatCurrency", () => {
 ### Example 2: Adding Regression Test for a Bug Fix
 
 **User request:**
+
 ```
 Fix the bug where `createUser` doesn't validate email format, and add a regression test
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: createUser is an async service with a database dependency
 2. First write the regression test that reproduces the bug (RED)
@@ -289,6 +296,7 @@ Fix the bug where `createUser` doesn't validate email format, and add a regressi
 ```
 
 **Result:**
+
 ```
 Tests added: 2 (1 regression, 1 happy path)
 Coverage: 95% lines (was 82%)
@@ -297,12 +305,12 @@ Status: PASS
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Writing a test that doesn't assert anything (`it("should work", () => {})`) | A test with no assertion always passes regardless of whether the feature works, creating false confidence in the test suite | Every test must have at least one `expect()`, `assert`, or equivalent — enforce with `jest/no-standalone-expect` ESLint rule |
-| Testing implementation details (private methods, internal state, call counts) | Tests break on safe refactors and force developers to update tests when internals change, not when behavior changes | Assert only on public API output and observable side-effects. Use `spyOn` sparingly and never on the SUT |
-| Writing tests after implementation as a formality | Tests written after the fact are biased toward confirming what the code does, not specifying what it should do; they miss the failure cases the implementation never considered | Write tests before or alongside implementation. When adding to existing code, reason separately about "what should happen" before reading the implementation |
-| Snapshot test updated blindly without reviewing diff | Developer runs `--updateSnapshot` to clear failing snapshots without reading the diff, approving regressions silently | Require snapshot diffs to be reviewed before committing. Treat snapshot updates as code changes, not CI noise |
+| Anti-Pattern                                                                  | Why It's Wrong                                                                                                                                                                  | Correct Approach                                                                                                                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Writing a test that doesn't assert anything (`it("should work", () => {})`)   | A test with no assertion always passes regardless of whether the feature works, creating false confidence in the test suite                                                     | Every test must have at least one `expect()`, `assert`, or equivalent — enforce with `jest/no-standalone-expect` ESLint rule                                 |
+| Testing implementation details (private methods, internal state, call counts) | Tests break on safe refactors and force developers to update tests when internals change, not when behavior changes                                                             | Assert only on public API output and observable side-effects. Use `spyOn` sparingly and never on the SUT                                                     |
+| Writing tests after implementation as a formality                             | Tests written after the fact are biased toward confirming what the code does, not specifying what it should do; they miss the failure cases the implementation never considered | Write tests before or alongside implementation. When adding to existing code, reason separately about "what should happen" before reading the implementation |
+| Snapshot test updated blindly without reviewing diff                          | Developer runs `--updateSnapshot` to clear failing snapshots without reading the diff, approving regressions silently                                                           | Require snapshot diffs to be reviewed before committing. Treat snapshot updates as code changes, not CI noise                                                |
 
 ## References
 
@@ -329,8 +337,8 @@ Status: PASS
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "write tests" trigger (owned by test-driven-development per routing matrix); kept "unit tests", "test coverage", and framework-name triggers. |
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow (Step 0-5), Blocking Violations, Verification with real commands, Performance & Cost, Examples, References, Changelog. Preserved all templates, anti-patterns, and failure modes. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                       |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "write tests" trigger (owned by test-driven-development per routing matrix); kept "unit tests", "test coverage", and framework-name triggers.                                                                        |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Core Principles, Workflow (Step 0-5), Blocking Violations, Verification with real commands, Performance & Cost, Examples, References, Changelog. Preserved all templates, anti-patterns, and failure modes. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                               |

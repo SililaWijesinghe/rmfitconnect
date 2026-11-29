@@ -93,6 +93,7 @@ You are a **container architecture specialist** who treats every Dockerfile as p
 **Tools to use:** Dockerfile syntax
 
 **Node.js / TypeScript pattern:**
+
 ```dockerfile
 FROM node:20-alpine AS deps
 WORKDIR /app
@@ -144,6 +145,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 **Tools to use:** Docker Compose
 
 **Development** — hot reload, exposed ports, debugger:
+
 ```yaml
 # compose.dev.yml
 services:
@@ -154,6 +156,7 @@ services:
 ```
 
 **Production** — hardened, resource-limited:
+
 ```yaml
 # compose.prod.yml
 services:
@@ -192,6 +195,7 @@ docker scout quickview <image>
 ### Step 5: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Docker Configuration
 - Image: [name:tag]
@@ -207,13 +211,13 @@ docker scout quickview <image>
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Using `latest` as a base image tag in production Dockerfiles | `latest` is a mutable pointer that changes on any upstream push, making builds non-reproducible and rollbacks ambiguous | Pin all base images to digest or strict semver tags. Use `docker pull <image>@sha256:...` syntax. |
-| Running application processes as root inside a container | A container escape exploited by a root process grants the attacker host-level privileges | Add non-root user creation before `USER` directive. Verify with `docker run --rm <image> id`. |
-| Storing secrets in a Dockerfile `ENV` or `ARG` | `docker history` exposes `ENV`/`ARG` values in plaintext to anyone with pull access to the image | Remove all secrets from Dockerfile. Use runtime env vars, Docker secrets, or a secrets manager. Rebuild with `--no-cache`. Rotate the exposed secret. |
-| Using `ADD` with a remote URL instead of `RUN curl` with checksum | `ADD` does not validate the downloaded content, allowing a compromised URL to silently inject malicious code | Replace `ADD` with `RUN curl -fsSL <url> -o <file> && echo "<checksum> <file>" | sha256sum -c`. |
-| Installing build tools in the final production image | Unused build dependencies increase image size, expand attack surface, and slow cold-start times | Use multi-stage builds. Build tools belong only in builder stages. Copy only compiled artifacts to the runner stage. |
+| Violation                                                         | Consequence                                                                                                             | Recovery                                                                                                                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Using `latest` as a base image tag in production Dockerfiles      | `latest` is a mutable pointer that changes on any upstream push, making builds non-reproducible and rollbacks ambiguous | Pin all base images to digest or strict semver tags. Use `docker pull <image>@sha256:...` syntax.                                                     |
+| Running application processes as root inside a container          | A container escape exploited by a root process grants the attacker host-level privileges                                | Add non-root user creation before `USER` directive. Verify with `docker run --rm <image> id`.                                                         |
+| Storing secrets in a Dockerfile `ENV` or `ARG`                    | `docker history` exposes `ENV`/`ARG` values in plaintext to anyone with pull access to the image                        | Remove all secrets from Dockerfile. Use runtime env vars, Docker secrets, or a secrets manager. Rebuild with `--no-cache`. Rotate the exposed secret. |
+| Using `ADD` with a remote URL instead of `RUN curl` with checksum | `ADD` does not validate the downloaded content, allowing a compromised URL to silently inject malicious code            | Replace `ADD` with `RUN curl -fsSL <url> -o <file> && echo "<checksum> <file>"                                                                        | sha256sum -c`. |
+| Installing build tools in the final production image              | Unused build dependencies increase image size, expand attack surface, and slow cold-start times                         | Use multi-stage builds. Build tools belong only in builder stages. Copy only compiled artifacts to the runner stage.                                  |
 
 ## Verification
 
@@ -252,22 +256,22 @@ docker compose -f compose.prod.yml config
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Non-root user | `docker run --rm <image> id` shows uid != 0 | Add `USER` directive with created non-root user. Rebuild. |
-| No secrets in layers | `docker history` has no secret/key/password matches | Rebuild with `--no-cache` after removing secrets from Dockerfile. Rotate any leaked secrets. |
-| Image size | Within language-specific bounds (<200MB Node.js, <50MB Go, <300MB Python) | Audit multi-stage build. Remove unnecessary packages from runner stage. Switch to smaller base image. |
-| Health check | Container transitions to `healthy` within `start_period` | Verify health endpoint returns HTTP 200. Increase `start_period` if boot is slow. |
+| Gate                 | Criteria                                                                  | Fail Action                                                                                           |
+| -------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Non-root user        | `docker run --rm <image> id` shows uid != 0                               | Add `USER` directive with created non-root user. Rebuild.                                             |
+| No secrets in layers | `docker history` has no secret/key/password matches                       | Rebuild with `--no-cache` after removing secrets from Dockerfile. Rotate any leaked secrets.          |
+| Image size           | Within language-specific bounds (<200MB Node.js, <50MB Go, <300MB Python) | Audit multi-stage build. Remove unnecessary packages from runner stage. Switch to smaller base image. |
+| Health check         | Container transitions to `healthy` within `start_period`                  | Verify health endpoint returns HTTP 200. Increase `start_period` if boot is slow.                     |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple Dockerfile for single-service app | Claude Haiku / GPT-4o Mini | 3,000-6,000 |
-| Multi-stage Dockerfile + Compose dev+prod | Claude Sonnet / GPT-4o | 8,000-20,000 |
-| Full container architecture with debugging + CI integration | Claude Opus / GPT-4o | 20,000-50,000 |
+| Task Complexity                                             | Recommended Model          | Estimated Tokens |
+| ----------------------------------------------------------- | -------------------------- | ---------------- |
+| Simple Dockerfile for single-service app                    | Claude Haiku / GPT-4o Mini | 3,000-6,000      |
+| Multi-stage Dockerfile + Compose dev+prod                   | Claude Sonnet / GPT-4o     | 8,000-20,000     |
+| Full container architecture with debugging + CI integration | Claude Opus / GPT-4o       | 20,000-50,000    |
 
 ### Parallelization
 
@@ -286,11 +290,13 @@ docker compose -f compose.prod.yml config
 ### Example 1: Containerizing a Python FastAPI App
 
 **User request:**
+
 ```
 Create a production Dockerfile for our FastAPI app using uv for dependency management
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Python 3.12, FastAPI, uv for deps, uvicorn as server
 2. Created multi-stage Dockerfile: deps (uv sync) → runner (python:3.12-slim)
@@ -303,11 +309,13 @@ Create a production Dockerfile for our FastAPI app using uv for dependency manag
 ### Example 2: Debugging OOM-Killed Container
 
 **User request:**
+
 ```
 Our container keeps getting OOM killed in production — debug and fix
 ```
 
 **Skill execution:**
+
 ```
 1. Ran docker inspect → State.OOMKilled = true
 2. docker stats showed memory spiking to 800MB on a 512MB limit
@@ -319,11 +327,11 @@ Our container keeps getting OOM killed in production — debug and fix
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
+| Anti-Pattern                                                         | Why It's Wrong                                                                                                       | Correct Approach                                                                  |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Combining multiple services in a single container (app + DB + nginx) | Co-located services cannot be scaled, restarted, or updated independently, negating container orchestration benefits | Use Docker Compose with separate services. Each container has one responsibility. |
-| Ignoring `.dockerignore` configuration | `COPY . .` sends the entire build context — including `.git`, `node_modules`, and `.env` — to the Docker daemon | Always create `.dockerignore`. Verify context size with `docker build -q .`. |
-| Using `CMD` instead of `HEALTHCHECK` for readiness | Orchestrators use health check exit codes, not process existence, to determine container readiness | Add `HEALTHCHECK` instruction with real application readiness endpoint. |
+| Ignoring `.dockerignore` configuration                               | `COPY . .` sends the entire build context — including `.git`, `node_modules`, and `.env` — to the Docker daemon      | Always create `.dockerignore`. Verify context size with `docker build -q .`.      |
+| Using `CMD` instead of `HEALTHCHECK` for readiness                   | Orchestrators use health check exit codes, not process existence, to determine container readiness                   | Add `HEALTHCHECK` instruction with real application readiness endpoint.           |
 
 ## References
 
@@ -349,7 +357,7 @@ Our container keeps getting OOM killed in production — debug and fix
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Workflow with Step 0-5, Blocking Violations table, Verification with quality gates, Performance & Cost, Examples, References, Changelog. Preserved all multi-stage build patterns, Compose stacks, security hardening, debugging patterns, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                    |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Workflow with Step 0-5, Blocking Violations table, Verification with quality gates, Performance & Cost, Examples, References, Changelog. Preserved all multi-stage build patterns, Compose stacks, security hardening, debugging patterns, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                                                                            |

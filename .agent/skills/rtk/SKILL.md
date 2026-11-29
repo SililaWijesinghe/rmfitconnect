@@ -60,6 +60,7 @@ You are a token optimization specialist. RTK is a high-performance CLI proxy tha
 ## Command Reference
 
 ### Git Operations (70-85% savings)
+
 ```bash
 rtk git status
 rtk git log -10
@@ -67,6 +68,7 @@ rtk git diff
 ```
 
 ### Rust/Cargo (80-90% savings)
+
 ```bash
 rtk cargo test
 rtk cargo build
@@ -74,6 +76,7 @@ rtk cargo clippy
 ```
 
 ### Node.js/TypeScript (80-99% savings)
+
 ```bash
 rtk npm test
 rtk tsc
@@ -81,6 +84,7 @@ rtk lint
 ```
 
 ### Python (80-90% savings)
+
 ```bash
 rtk pytest
 rtk ruff check
@@ -88,6 +92,7 @@ rtk mypy src/
 ```
 
 ### Go (75-90% savings)
+
 ```bash
 rtk go test ./...
 rtk go build ./...
@@ -95,6 +100,7 @@ rtk golangci-lint run
 ```
 
 ### Utilities (50-70% savings)
+
 ```bash
 rtk ls -la
 rtk read <file>
@@ -103,12 +109,12 @@ rtk grep <pattern> <path>
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Calling raw command when RTK-wrapped equivalent exists | Missed token savings of 60-90%; unnecessary context pressure | Check RTK availability first, then use RTK wrapper |
-| Failing or stalling when RTK not installed | Blocks workflow for missing optional tool | Check `rtk --version` first; fall back to raw command |
-| Using RTK on command with <200 token output | Compression overhead exceeds benefit | Skip RTK for tiny outputs; use raw command |
-| Not checking `rtk gain` to verify savings | Cannot measure impact; RTK may not be filtering effectively | Periodically run `rtk gain` to verify savings |
+| Violation                                              | Consequence                                                  | Recovery                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------- |
+| Calling raw command when RTK-wrapped equivalent exists | Missed token savings of 60-90%; unnecessary context pressure | Check RTK availability first, then use RTK wrapper    |
+| Failing or stalling when RTK not installed             | Blocks workflow for missing optional tool                    | Check `rtk --version` first; fall back to raw command |
+| Using RTK on command with <200 token output            | Compression overhead exceeds benefit                         | Skip RTK for tiny outputs; use raw command            |
+| Not checking `rtk gain` to verify savings              | Cannot measure impact; RTK may not be filtering effectively  | Periodically run `rtk gain` to verify savings         |
 
 ## Verification
 
@@ -138,12 +144,12 @@ rtk git log --oneline -5
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Installation | `rtk --version` exits 0 | Fall back to raw commands |
-| Savings | `rtk gain` shows tokens saved > 0 | Verify RTK is being invoked correctly |
-| Fallback | Raw commands work when RTK unavailable | Ensure no hard dependency on RTK |
-| Output Quality | Compressed output contains needed fields | Use raw command for missing details |
+| Gate           | Criteria                                 | Fail Action                           |
+| -------------- | ---------------------------------------- | ------------------------------------- |
+| Installation   | `rtk --version` exits 0                  | Fall back to raw commands             |
+| Savings        | `rtk gain` shows tokens saved > 0        | Verify RTK is being invoked correctly |
+| Fallback       | Raw commands work when RTK unavailable   | Ensure no hard dependency on RTK      |
+| Output Quality | Compressed output contains needed fields | Use raw command for missing details   |
 
 ## Examples
 
@@ -152,6 +158,7 @@ rtk git log --oneline -5
 **User request:** "Show me the last 50 commits."
 
 **Skill execution:**
+
 1. Without RTK: `git log -50` produces ~3,500 tokens of full commit messages
 2. With RTK: `rtk git log -50` produces ~500 tokens (summary format)
 3. Key fields preserved: commit hash, author, date, subject
@@ -164,6 +171,7 @@ rtk git log --oneline -5
 **User request:** "Run tests and show results."
 
 **Skill execution:**
+
 1. Check `rtk --version`: exits non-zero (not installed)
 2. Fall back to `npm test` directly
 3. Output is full-verbosity (no compression)
@@ -182,14 +190,14 @@ rtk git log --oneline -5
 
 ### Savings by Command Type
 
-| Command | Raw Tokens | RTK Tokens | Savings |
-|---|---|---|---|
-| `git log -50` | ~3,500 | ~500 | 85% |
-| `cargo test` | ~8,000 | ~800 | 90% |
-| `npm test` | ~5,000 | ~500 | 90% |
-| `pytest` | ~6,000 | ~600 | 90% |
-| `go test ./...` | ~4,000 | ~600 | 85% |
-| `ls -la` (large dir) | ~500 | ~150 | 70% |
+| Command              | Raw Tokens | RTK Tokens | Savings |
+| -------------------- | ---------- | ---------- | ------- |
+| `git log -50`        | ~3,500     | ~500       | 85%     |
+| `cargo test`         | ~8,000     | ~800       | 90%     |
+| `npm test`           | ~5,000     | ~500       | 90%     |
+| `pytest`             | ~6,000     | ~600       | 90%     |
+| `go test ./...`      | ~4,000     | ~600       | 85%     |
+| `ls -la` (large dir) | ~500       | ~150       | 70%     |
 
 ### Installation Cost
 
@@ -201,20 +209,24 @@ rtk git log --oneline -5
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Uses RTK for all verification commands
 - `executing-plans` — Uses RTK when running plan steps
 - `context-optimizer` — Pair with RTK for full token optimization strategy
 
 ### External Standards
+
 - [RTK Repository](https://github.com/rtk-ai/rtk) — Official RTK project
 
 ### Related Skills
+
 - `context-optimizer` — RTK handles deterministic CLI compression; context-mode handles non-deterministic large data
 - `verification-loop` — RTK used throughout verification phases
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                  |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, References, Changelog. |
+
 ---

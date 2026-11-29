@@ -71,13 +71,13 @@ Phase 5: Completion Report
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Pasting prototype directly into codebase without refactoring | Permanent technical debt from non-idiomatic patterns, missing error handling | Read, understand, and refactor every prototype before committing |
-| Skipping De-Sloppify pass | Debug statements, magic numbers, vague variable names accumulate across cycles | Run De-Sloppify after every implementation pass |
-| Batching verification | Root cause of first failure obscured by 4 subsequent changes | Verify immediately after each step |
-| Signaling completion with CRITICAL audit findings open | Known defect shipped; security/data corruption/regression | Fix all CRITICAL findings before signaling completion |
-| Expanding scope mid-execution | Unplanned interactions with approved architecture; invalidated risk matrix | File follow-up issues; do not expand current execution |
+| Violation                                                    | Consequence                                                                    | Recovery                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Pasting prototype directly into codebase without refactoring | Permanent technical debt from non-idiomatic patterns, missing error handling   | Read, understand, and refactor every prototype before committing |
+| Skipping De-Sloppify pass                                    | Debug statements, magic numbers, vague variable names accumulate across cycles | Run De-Sloppify after every implementation pass                  |
+| Batching verification                                        | Root cause of first failure obscured by 4 subsequent changes                   | Verify immediately after each step                               |
+| Signaling completion with CRITICAL audit findings open       | Known defect shipped; security/data corruption/regression                      | Fix all CRITICAL findings before signaling completion            |
+| Expanding scope mid-execution                                | Unplanned interactions with approved architecture; invalidated risk matrix     | File follow-up issues; do not expand current execution           |
 
 ## Verification
 
@@ -94,12 +94,12 @@ Phase 5: Completion Report
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Verification | All step verification commands pass | Fix failure before proceeding to next step |
-| Audit | 0 CRITICAL findings in both audits | Block completion until resolved |
-| Regression | Full test suite passes, no regressions | Fix regressions before signaling completion |
-| Report | Completion report reflects actual changes | Write report before marking task done |
+| Gate         | Criteria                                  | Fail Action                                 |
+| ------------ | ----------------------------------------- | ------------------------------------------- |
+| Verification | All step verification commands pass       | Fix failure before proceeding to next step  |
+| Audit        | 0 CRITICAL findings in both audits        | Block completion until resolved             |
+| Regression   | Full test suite passes, no regressions    | Fix regressions before signaling completion |
+| Report       | Completion report reflects actual changes | Write report before marking task done       |
 
 ## Examples
 
@@ -108,6 +108,7 @@ Phase 5: Completion Report
 **User request:** "Implement the password reset flow from the approved multi-plan."
 
 **Skill execution:**
+
 1. Phase 1: Parallel prototype — Technical generates backend endpoint (Rust/Actix), UX generates frontend form
 2. Phase 2: Refactor prototypes — apply project patterns, add error handling, add logging
 3. Phase 3: Verify — `cargo test` passes, form renders correctly
@@ -122,6 +123,7 @@ Phase 5: Completion Report
 **User request:** "The audit flagged a CRITICAL security issue in the prototype."
 
 **Skill execution:**
+
 1. Technical audit reports: token validation missing signature check
 2. Block completion: CRITICAL finding = stop
 3. Fix: add JWT signature verification to the refactored code
@@ -141,14 +143,14 @@ Phase 5: Completion Report
 
 ### Model Selection
 
-| Phase | Recommended Model | Cost per run |
-|---|---|---|
-| Prototype generation (Technical) | Sonnet | $0.10-$0.30 |
-| Prototype generation (UX) | Sonnet | $0.10-$0.30 |
-| Primary refactoring | Opus | $0.30-$1.00 |
-| Per-step verification | Haiku | $0.01-$0.05 |
-| Parallel audit (Technical) | Sonnet | $0.10-$0.25 |
-| Parallel audit (UX) | Haiku | $0.01-$0.05 |
+| Phase                            | Recommended Model | Cost per run |
+| -------------------------------- | ----------------- | ------------ |
+| Prototype generation (Technical) | Sonnet            | $0.10-$0.30  |
+| Prototype generation (UX)        | Sonnet            | $0.10-$0.30  |
+| Primary refactoring              | Opus              | $0.30-$1.00  |
+| Per-step verification            | Haiku             | $0.01-$0.05  |
+| Parallel audit (Technical)       | Sonnet            | $0.10-$0.25  |
+| Parallel audit (UX)              | Haiku             | $0.01-$0.05  |
 
 ### Token Budget
 
@@ -159,15 +161,18 @@ Phase 5: Completion Report
 ## References
 
 ### Internal Dependencies
+
 - `multi-plan` — Source of the approved plan artifact
 - `verification-loop` — Follows multi-execute for final automated verification
 - `security-reviewer` — Deepens audit for security-sensitive changes
 - `finishing-a-development-branch` — Follows multi-execute in High-Complexity Chain
 
 ### External Standards
+
 - [Mega-Mind High-Complexity Chain](.agent/workflows/high-complexity-dev.md) — Full workflow definition
 
 ### Related Skills
+
 - `multi-plan` — Precedes multi-execute; produces the plan artifact
 - `verification-loop` — Follows multi-execute for final verification
 - `security-reviewer` — Follows verification-loop for security-specific audit
@@ -175,9 +180,10 @@ Phase 5: Completion Report
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "multi-agent execution" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "implement the plan" trigger (owned by executing-plans per routing matrix) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                         |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "multi-agent execution" to frontmatter triggers so skill-level selection matches the matrix.                                                            |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "implement the plan" trigger (owned by executing-plans per routing matrix) — resolves cross-skill trigger collision.                                                                   |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with quality gates, References, Changelog. |
+
 ---

@@ -66,11 +66,13 @@ You are a workflow orchestration specialist focused on automating complex task s
 ## Workflow Patterns
 
 ### Sequential Workflow
+
 ```
 Task A -> Task B -> Task C -> Task D
 ```
 
 ### Parallel Workflow
+
 ```
        +-- Task B --+
 Task A +-- Task C --+-- Task E
@@ -78,6 +80,7 @@ Task A +-- Task C --+-- Task E
 ```
 
 ### Conditional Workflow
+
 ```
 Task A -> Decision -> Task B (if condition)
                   -> Task C (else)
@@ -126,7 +129,11 @@ async function processOrderWithCompensation(orderId: string) {
     compensations.push(async () => refundPayment(payment.id));
   } catch (error) {
     for (const compensate of compensations.reverse()) {
-      try { await compensate(); } catch (e) { console.error("Compensation failed:", e); }
+      try {
+        await compensate();
+      } catch (e) {
+        console.error("Compensation failed:", e);
+      }
     }
     throw error;
   }
@@ -135,13 +142,13 @@ async function processOrderWithCompensation(orderId: string) {
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Starting parallel workflow without join condition | Branches run independently; no signal for aggregate completion | Add explicit join point before downstream steps |
-| Orchestrating steps sharing mutable state without locking | Race conditions; non-deterministic failures | Add optimistic locking or distributed lock on state updates |
-| Retrying non-idempotent step automatically | Duplicate side effects (double charge, double email) | Use idempotency key derived from workflow ID + step name |
-| Defining workflow without explicit terminal state | Workflow loops/stalls indefinitely, exhausting resources | Define end condition for every workflow |
-| Single orchestrator replica without health check | Orchestrator is single point of failure; workers idle | Run >= 2 replicas behind load balancer with liveness probe |
+| Violation                                                 | Consequence                                                    | Recovery                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
+| Starting parallel workflow without join condition         | Branches run independently; no signal for aggregate completion | Add explicit join point before downstream steps             |
+| Orchestrating steps sharing mutable state without locking | Race conditions; non-deterministic failures                    | Add optimistic locking or distributed lock on state updates |
+| Retrying non-idempotent step automatically                | Duplicate side effects (double charge, double email)           | Use idempotency key derived from workflow ID + step name    |
+| Defining workflow without explicit terminal state         | Workflow loops/stalls indefinitely, exhausting resources       | Define end condition for every workflow                     |
+| Single orchestrator replica without health check          | Orchestrator is single point of failure; workers idle          | Run >= 2 replicas behind load balancer with liveness probe  |
 
 ## Verification
 
@@ -176,23 +183,23 @@ kubectl get deployment <name> -o jsonpath='{.spec.replicas}'
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Compensation | Every mutating step has rollback | Add compensation before deploying |
-| Idempotency | Every external API call has idempotency key | Add key before enabling retry |
-| Retry Bounds | max retries defined, backoff configured | Add bounds to prevent retry storms |
-| State Persistence | Checkpoint between each step | Add state persistence before production |
-| High Availability | Replica count >= 2 | Add replicas and liveness probe |
+| Gate              | Criteria                                    | Fail Action                             |
+| ----------------- | ------------------------------------------- | --------------------------------------- |
+| Compensation      | Every mutating step has rollback            | Add compensation before deploying       |
+| Idempotency       | Every external API call has idempotency key | Add key before enabling retry           |
+| Retry Bounds      | max retries defined, backoff configured     | Add bounds to prevent retry storms      |
+| State Persistence | Checkpoint between each step                | Add state persistence before production |
+| High Availability | Replica count >= 2                          | Add replicas and liveness probe         |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Approach | Cost |
-|---|---|---|
-| Simple sequential | Direct function calls | Minimal |
-| Temporal workflow | Temporal server + workers | Server cost + worker compute |
-| Saga coordination | Compensation stack in code | Free |
+| Task              | Approach                   | Cost                         |
+| ----------------- | -------------------------- | ---------------------------- |
+| Simple sequential | Direct function calls      | Minimal                      |
+| Temporal workflow | Temporal server + workers  | Server cost + worker compute |
+| Saga coordination | Compensation stack in code | Free                         |
 
 ### Parallelization
 
@@ -212,6 +219,7 @@ kubectl get deployment <name> -o jsonpath='{.spec.replicas}'
 **User request:** "Build a reliable order processing workflow."
 
 **Skill execution:**
+
 1. Design sequential flow: Validate -> Reserve Inventory -> Process Payment -> Ship -> Notify
 2. Add compensation for each step: release inventory if payment fails, refund if shipping fails
 3. Add idempotency keys on payment and shipping API calls
@@ -226,6 +234,7 @@ kubectl get deployment <name> -o jsonpath='{.spec.replicas}'
 **User request:** "Payment succeeded but shipping failed. The customer was charged but not shipped."
 
 **Skill execution:**
+
 1. Compensation for shipping failure: do NOT retry payment (already succeeded)
 2. Run compensation: refund payment via refundPayment()
 3. Log the failure with full context
@@ -244,33 +253,37 @@ kubectl get deployment <name> -o jsonpath='{.spec.replicas}'
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Saga compensation step fails, leaving distributed system in inconsistent state | Compensation function throws uncaught error; partial rollback | Wrap every compensation in retry with exponential backoff; log compensation failures to DLQ |
-| Workflow state corrupted by concurrent update from two orchestrator instances | Two pods process same workflow event simultaneously; no optimistic locking | Use optimistic locking (version field) or distributed lock on workflow state updates |
-| Dead-letter queue overflows because poison-pill message never acknowledged | One malformed message loops through retry indefinitely | Set max-retry limit per message type; add DLQ size alert at 80% capacity |
-| Orchestrator is single point of failure; worker nodes healthy but idle | Single replica with no health check | Run >= 2 replicas; add liveness probe; task queue depth alert |
-| Step retry without idempotency key causes duplicate side effects | Step issues external API call without idempotency key; retry sends call twice | Every mutating step must include idempotency key from workflow ID + step name |
+| Failure                                                                        | Cause                                                                         | Recovery                                                                                    |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Saga compensation step fails, leaving distributed system in inconsistent state | Compensation function throws uncaught error; partial rollback                 | Wrap every compensation in retry with exponential backoff; log compensation failures to DLQ |
+| Workflow state corrupted by concurrent update from two orchestrator instances  | Two pods process same workflow event simultaneously; no optimistic locking    | Use optimistic locking (version field) or distributed lock on workflow state updates        |
+| Dead-letter queue overflows because poison-pill message never acknowledged     | One malformed message loops through retry indefinitely                        | Set max-retry limit per message type; add DLQ size alert at 80% capacity                    |
+| Orchestrator is single point of failure; worker nodes healthy but idle         | Single replica with no health check                                           | Run >= 2 replicas; add liveness probe; task queue depth alert                               |
+| Step retry without idempotency key causes duplicate side effects               | Step issues external API call without idempotency key; retry sends call twice | Every mutating step must include idempotency key from workflow ID + step name               |
 
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Verifies all workflow phases pass
 - `observability-specialist` — Monitors workflow execution health
 - `content-hash-cache-pattern` — Caches workflow state snapshots
 
 ### External Standards
+
 - [Temporal Documentation](https://docs.temporal.io/) — Workflow orchestration engine
 - [Saga Pattern](https://microservices.io/patterns/data/saga.html) — Distributed transaction pattern
 
 ### Related Skills
+
 - `verification-loop` — Follows workflow-orchestrator for verification
 - `observability-specialist` — Partner skill for workflow monitoring
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "orchestrate workflow" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                        |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "orchestrate workflow" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                            |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+
 ---

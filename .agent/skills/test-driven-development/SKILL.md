@@ -144,9 +144,7 @@ export function calculateTotal(items: LineItem[]): number {
 ```typescript
 // Refactored version (tests still pass)
 export function calculateTotal(items: LineItem[]): number {
-  return items
-    .map((item) => item.price * item.quantity)
-    .reduce((sum, total) => sum + total, 0);
+  return items.map((item) => item.price * item.quantity).reduce((sum, total) => sum + total, 0);
 }
 ```
 
@@ -163,12 +161,12 @@ export function calculateTotal(items: LineItem[]): number {
 ```markdown
 ## TDD Progress
 
-| Test | RED | GREEN | REFACTOR | Status |
-|------|-----|-------|----------|--------|
-| Test 1: Happy path | ✓ | ✓ | ✓ | Done |
-| Test 2: Edge case | ✓ | ✓ | ✓ | Done |
-| Test 3: Error handling | ✓ | ✓ | ✓ | Done |
-| Test 4: Integration point | ✓ | ✓ | ⟳ | In progress |
+| Test                      | RED | GREEN | REFACTOR | Status      |
+| ------------------------- | --- | ----- | -------- | ----------- |
+| Test 1: Happy path        | ✓   | ✓     | ✓        | Done        |
+| Test 2: Edge case         | ✓   | ✓     | ✓        | Done        |
+| Test 3: Error handling    | ✓   | ✓     | ✓        | Done        |
+| Test 4: Integration point | ✓   | ✓     | ⟳        | In progress |
 ```
 
 **Verification gate:** Every test has gone through all three phases. No test is marked "GREEN" without a corresponding "REFACTOR" pass.
@@ -200,13 +198,13 @@ all_cycles_completed: true
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Writing implementation before the test | Tests become confirmation of existing code, not specification of desired behaviour; RED phase is never genuinely red | Delete the implementation, write the test first, confirm RED, then re-implement |
-| Writing a test that cannot fail (always passes) | Test provides zero specification value; it counts toward coverage metrics while protecting no actual behaviour | Rewrite the test with a meaningful assertion that can genuinely fail |
-| Skipping the REFACTOR step | Codebase accumulates structural debt in every TDD cycle until the test suite itself becomes too tangled to maintain | Return to the last GREEN state, run the REFACTOR pass, confirm tests still green |
-| Writing multiple failing tests before making them pass | Cannot isolate which implementation change fixed which test; multiple simultaneous RED states invalidate the cycle | Mark all but the first test as pending; complete the cycle for one test at a time |
-| Testing implementation details instead of behaviour | Test breaks on safe refactors (renames, restructuring), creating maintenance burden with no safety value | Rewrite the test to assert only on inputs and public observable outputs |
+| Violation                                              | Consequence                                                                                                          | Recovery                                                                          |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Writing implementation before the test                 | Tests become confirmation of existing code, not specification of desired behaviour; RED phase is never genuinely red | Delete the implementation, write the test first, confirm RED, then re-implement   |
+| Writing a test that cannot fail (always passes)        | Test provides zero specification value; it counts toward coverage metrics while protecting no actual behaviour       | Rewrite the test with a meaningful assertion that can genuinely fail              |
+| Skipping the REFACTOR step                             | Codebase accumulates structural debt in every TDD cycle until the test suite itself becomes too tangled to maintain  | Return to the last GREEN state, run the REFACTOR pass, confirm tests still green  |
+| Writing multiple failing tests before making them pass | Cannot isolate which implementation change fixed which test; multiple simultaneous RED states invalidate the cycle   | Mark all but the first test as pending; complete the cycle for one test at a time |
+| Testing implementation details instead of behaviour    | Test breaks on safe refactors (renames, restructuring), creating maintenance burden with no safety value             | Rewrite the test to assert only on inputs and public observable outputs           |
 
 ## Verification
 
@@ -243,28 +241,30 @@ grep -rn "\.only(" test/ 2>/dev/null || echo "no .only tests (clean)"
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| RED Verification | Each test fails before implementation exists | Delete implementation, write test first, confirm RED |
-| GREEN Minimalism | Implementation only contains code needed to pass the current test | Remove extraneous code, ensure each implementation step is minimal |
-| REFACTOR Completion | Every cycle includes a REFACTOR pass | Return to last GREEN state for each incomplete cycle and refactor |
-| Test Isolation | No test depends on another test's state or side effects | Rewrite dependent tests to be self-contained |
+| Gate                | Criteria                                                          | Fail Action                                                        |
+| ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| RED Verification    | Each test fails before implementation exists                      | Delete implementation, write test first, confirm RED               |
+| GREEN Minimalism    | Implementation only contains code needed to pass the current test | Remove extraneous code, ensure each implementation step is minimal |
+| REFACTOR Completion | Every cycle includes a REFACTOR pass                              | Return to last GREEN state for each incomplete cycle and refactor  |
+| Test Isolation      | No test depends on another test's state or side effects           | Rewrite dependent tests to be self-contained                       |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple unit test + implementation | Haiku | 2K-4K |
-| Standard TDD cycle (test + impl + refactor) | Sonnet | 4K-8K |
-| Complex refactoring or integration TDD | Sonnet/Opus | 8K-12K |
+| Task Complexity                             | Recommended Model | Estimated Tokens |
+| ------------------------------------------- | ----------------- | ---------------- |
+| Simple unit test + implementation           | Haiku             | 2K-4K            |
+| Standard TDD cycle (test + impl + refactor) | Sonnet            | 4K-8K            |
+| Complex refactoring or integration TDD      | Sonnet/Opus       | 8K-12K           |
 
 ### Parallelization
+
 - **TDD cycles:** Must run sequentially — each cycle depends on the prior one
 - **Test execution:** Can run tests in parallel with `--maxWorkers` or equivalent
 
 ### Context Budget
+
 - **Expected context usage:** 3K-10K per TDD cycle
 - **RTK optimization:** Always use `rtk` prefix for test commands (90% token savings)
 - **After 6+ cycles:** Consider saving context to file and starting fresh to avoid context window pressure
@@ -319,9 +319,10 @@ test('rejects duplicate email', async () => {
 **Input:** "Users are reporting that the discount calculation produces negative totals"
 
 **Correct approach:**
+
 1. **RED:** Write a test that reproduces the specific bug scenario:
    ```typescript
-   test('discount should not produce negative total', () => {
+   test("discount should not produce negative total", () => {
      expect(calculateTotal([{ price: 10, quantity: 1 }], 200)).toBe(0);
    });
    ```
@@ -337,9 +338,10 @@ test('rejects duplicate email', async () => {
 **Input:** "We need to refactor the `OrderProcessor` class but it has no tests"
 
 **Correct approach:**
+
 1. **Characterization Tests (RED phase for legacy code):** Write tests that capture current behaviour without knowing if it's "correct"
    ```typescript
-   test('OrderProcessor handles empty order', () => {
+   test("OrderProcessor handles empty order", () => {
      const processor = new OrderProcessor();
      const result = processor.process([]);
      expect(result).toEqual({ total: 0, items: [] });
@@ -351,36 +353,39 @@ test('rejects duplicate email', async () => {
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Writing implementation first, then tests | Tests become confirmation of existing code, not specification; the RED phase is never genuinely red | Always write the test first; confirm it fails before implementing |
-| Writing a test that tests the framework instead of your code | A test that verifies Jest's mock system or Express routing tests the library vendor's code, not yours | Test only your business logic; mock external dependencies |
-| Accepting a green test suite as proof of correctness | A green test suite proves only that the code behaves according to the written tests; untested behavior may still be wrong | Use code coverage tools to identify untested paths; add integration tests for critical flows |
-| Keeping slow tests in the TDD loop | A suite that takes >30s breaks the fast feedback loop that makes TDD effective | Separate fast unit tests (run locally) from slow integration tests (run in CI) |
-| Skipping the REFACTOR step under time pressure | Accumulates structural debt in every cycle until the test suite is too tangled to maintain | Enforce REFACTOR as mandatory; a cycle without REFACTOR is not complete |
+| Anti-Pattern                                                 | Why It's Wrong                                                                                                            | Correct Approach                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Writing implementation first, then tests                     | Tests become confirmation of existing code, not specification; the RED phase is never genuinely red                       | Always write the test first; confirm it fails before implementing                            |
+| Writing a test that tests the framework instead of your code | A test that verifies Jest's mock system or Express routing tests the library vendor's code, not yours                     | Test only your business logic; mock external dependencies                                    |
+| Accepting a green test suite as proof of correctness         | A green test suite proves only that the code behaves according to the written tests; untested behavior may still be wrong | Use code coverage tools to identify untested paths; add integration tests for critical flows |
+| Keeping slow tests in the TDD loop                           | A suite that takes >30s breaks the fast feedback loop that makes TDD effective                                            | Separate fast unit tests (run locally) from slow integration tests (run in CI)               |
+| Skipping the REFACTOR step under time pressure               | Accumulates structural debt in every cycle until the test suite is too tangled to maintain                                | Enforce REFACTOR as mandatory; a cycle without REFACTOR is not complete                      |
 
 ## References
 
 ### Internal Dependencies
+
 - `executing-plans` — Recommended; TDD cycles can be embedded in plan execution
 - `verification-loop` — Downstream; provides final verification after TDD is complete
 - `cost-aware-llm-pipeline` — Optional; for model routing per TDD cycle complexity
 - `rtk` — Recommended; for token-optimized test execution (90% savings)
 
 ### External Standards
+
 - [Kent Beck's TDD Book](https://www.amazon.com/Test-Driven-Development-Kent-Beck/dp/0321146530) — Original TDD methodology (RED-GREEN-REFACTOR)
 - [Martin Fowler's Refactoring](https://martinfowler.com/books/refactoring.html) — Refactoring patterns for the REFACTOR phase
 - [FIRST Principles of Testing](https://pragprog.com/titles/atc2/test-driven-development-for-embedded-c/) — Fast, Isolated, Repeatable, Self-validating, Timely
 
 ### Related Skills
+
 - `test-genius` — Domain expert skill for advanced test design (complementary)
 - `eval-harness` — For creating eval definitions alongside TDD tests
 - `debugging` — Used when a test reveals a bug that needs root cause analysis
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "write tests" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands, Performance & Cost, Examples with bug-fix TDD and legacy refactoring edge cases, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added characterization testing guidance |
-| 1.0.0 | 2024-01-15 | Initial version — RED-GREEN-REFACTOR cycle with examples and best practices |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "write tests" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                                                                                          |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands, Performance & Cost, Examples with bug-fix TDD and legacy refactoring edge cases, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added characterization testing guidance |
+| 1.0.0   | 2024-01-15 | Initial version — RED-GREEN-REFACTOR cycle with examples and best practices                                                                                                                                                                                                                                                                                                                         |

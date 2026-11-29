@@ -70,18 +70,18 @@ You are a security specialist focused on identifying vulnerabilities and ensurin
 
 ## OWASP Top 10 (2025) with CWE Mappings
 
-| # | Category | CWE | Typical Check |
-|---|---|---|---|
-| 1 | Broken Access Control | CWE-284 | Verify authorization checks on every endpoint |
-| 2 | Cryptographic Failures | CWE-327 | Check encryption strength, key management, TLS config |
-| 3 | Injection (SQL, NoSQL, OS, LDAP) | CWE-79, CWE-89 | Parameterized queries, input sanitization, output encoding |
-| 4 | Insecure Design | CWE-1004 | Threat modeling, rate limiting, secure defaults |
-| 5 | Security Misconfiguration | CWE-16 | Default credentials, unnecessary features, verbose errors |
-| 6 | Vulnerable Components | CWE-1104 | Dependency audit, software bill of materials (SBOM) |
-| 7 | Identification & Auth Failures | CWE-287 | Session management, MFA, credential policies |
-| 8 | Software & Data Integrity Failures | CWE-829 | CI/CD pipeline security, signed artifacts, integrity checks |
-| 9 | Security Logging & Monitoring Failures | CWE-778 | Audit trails, log completeness, alerting coverage |
-| 10 | Server-Side Request Forgery (SSRF) | CWE-918 | URL validation, network segmentation, deny-list approaches |
+| #   | Category                               | CWE            | Typical Check                                               |
+| --- | -------------------------------------- | -------------- | ----------------------------------------------------------- |
+| 1   | Broken Access Control                  | CWE-284        | Verify authorization checks on every endpoint               |
+| 2   | Cryptographic Failures                 | CWE-327        | Check encryption strength, key management, TLS config       |
+| 3   | Injection (SQL, NoSQL, OS, LDAP)       | CWE-79, CWE-89 | Parameterized queries, input sanitization, output encoding  |
+| 4   | Insecure Design                        | CWE-1004       | Threat modeling, rate limiting, secure defaults             |
+| 5   | Security Misconfiguration              | CWE-16         | Default credentials, unnecessary features, verbose errors   |
+| 6   | Vulnerable Components                  | CWE-1104       | Dependency audit, software bill of materials (SBOM)         |
+| 7   | Identification & Auth Failures         | CWE-287        | Session management, MFA, credential policies                |
+| 8   | Software & Data Integrity Failures     | CWE-829        | CI/CD pipeline security, signed artifacts, integrity checks |
+| 9   | Security Logging & Monitoring Failures | CWE-778        | Audit trails, log completeness, alerting coverage           |
+| 10  | Server-Side Request Forgery (SSRF)     | CWE-918        | URL validation, network segmentation, deny-list approaches  |
 
 ---
 
@@ -137,14 +137,14 @@ You are a security specialist focused on identifying vulnerabilities and ensurin
 
 Apply STRIDE to each component in scope:
 
-| Category | Threat | Example | Check |
-|---|---|---|---|
-| Spoofing | Impersonating a user or system | JWT forgery, session hijacking | Strong auth, certificate pinning |
-| Tampering | Modifying data in transit or at rest | SQL injection, log alteration | Input validation, integrity checksums |
-| Repudiation | Denying an action occurred | "I didn't make that transaction" | Audit logging, digital signatures |
-| Information Disclosure | Exposing data to unauthorized parties | Stack trace in error response | Access control, encryption |
-| Denial of Service | Making system unavailable | Rate limit exhaustion | Resource limits, auto-scaling |
-| Elevation of Privilege | Gaining higher permissions than authorized | IDOR, path traversal | Authorization checks at every boundary |
+| Category               | Threat                                     | Example                          | Check                                  |
+| ---------------------- | ------------------------------------------ | -------------------------------- | -------------------------------------- |
+| Spoofing               | Impersonating a user or system             | JWT forgery, session hijacking   | Strong auth, certificate pinning       |
+| Tampering              | Modifying data in transit or at rest       | SQL injection, log alteration    | Input validation, integrity checksums  |
+| Repudiation            | Denying an action occurred                 | "I didn't make that transaction" | Audit logging, digital signatures      |
+| Information Disclosure | Exposing data to unauthorized parties      | Stack trace in error response    | Access control, encryption             |
+| Denial of Service      | Making system unavailable                  | Rate limit exhaustion            | Resource limits, auto-scaling          |
+| Elevation of Privilege | Gaining higher permissions than authorized | IDOR, path traversal             | Authorization checks at every boundary |
 
 ---
 
@@ -269,27 +269,27 @@ const filePath = path.join("./uploads", filename);
 
 ### Critical
 
-| ID  | Issue         | Location   | CWE   | Recommendation            |
-| --- | ------------- | ---------- | ----- | ------------------------- |
-| C1  | SQL injection | user.js:45 | CWE-89| Use parameterized queries |
+| ID  | Issue         | Location   | CWE    | Recommendation            |
+| --- | ------------- | ---------- | ------ | ------------------------- |
+| C1  | SQL injection | user.js:45 | CWE-89 | Use parameterized queries |
 
 ### High
 
-| ID  | Issue             | Location       | CWE   | Recommendation  |
-| --- | ----------------- | -------------- | ----- | --------------- |
-| H1  | XSS vulnerability | comments.js:23 | CWE-79| Sanitize output |
+| ID  | Issue             | Location       | CWE    | Recommendation  |
+| --- | ----------------- | -------------- | ------ | --------------- |
+| H1  | XSS vulnerability | comments.js:23 | CWE-79 | Sanitize output |
 
 ### Medium
 
-| ID  | Issue                 | Location   | CWE      | Recommendation   |
-| --- | --------------------- | ---------- | -------- | ---------------- |
-| M1  | Missing rate limiting | auth.js:12 | CWE-307  | Add rate limiter |
+| ID  | Issue                 | Location   | CWE     | Recommendation   |
+| --- | --------------------- | ---------- | ------- | ---------------- |
+| M1  | Missing rate limiting | auth.js:12 | CWE-307 | Add rate limiter |
 
 ### Low
 
-| ID  | Issue                  | Location  | CWE      | Recommendation  |
-| --- | ---------------------- | --------- | -------- | --------------- |
-| L1  | Verbose error messages | api.js:34 | CWE-209  | Sanitize errors |
+| ID  | Issue                  | Location  | CWE     | Recommendation  |
+| --- | ---------------------- | --------- | ------- | --------------- |
+| L1  | Verbose error messages | api.js:34 | CWE-209 | Sanitize errors |
 
 ## Recommendations
 
@@ -308,14 +308,14 @@ const filePath = path.join("./uploads", filename);
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Hardcoded secrets in source code | Credentials exposed in VCS history, leak in crash dumps | Use secrets manager; rotate compromised keys immediately |
-| SQL query built with string concatenation | SQL injection vulnerability | Use parameterized queries or ORM query builders |
-| Auth endpoint without rate limiting | Brute-force enumeration of valid usernames | Add rate limiting (max 5 attempts/min per IP) |
-| Missing authorization check on authenticated endpoint | IDOR vulnerability — users access other users' data | Add authorization check on every endpoint that accepts user-controlled IDs |
-| Dependency with known CVE approved | Exploitable through transitive dependency | Block HIGH/CRITICAL CVEs; use dependency audit in CI |
-| Session token without expiry | Token becomes permanent credential after account compromise | Enforce server-side token expiry with refresh mechanism |
+| Violation                                             | Consequence                                                 | Recovery                                                                   |
+| ----------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Hardcoded secrets in source code                      | Credentials exposed in VCS history, leak in crash dumps     | Use secrets manager; rotate compromised keys immediately                   |
+| SQL query built with string concatenation             | SQL injection vulnerability                                 | Use parameterized queries or ORM query builders                            |
+| Auth endpoint without rate limiting                   | Brute-force enumeration of valid usernames                  | Add rate limiting (max 5 attempts/min per IP)                              |
+| Missing authorization check on authenticated endpoint | IDOR vulnerability — users access other users' data         | Add authorization check on every endpoint that accepts user-controlled IDs |
+| Dependency with known CVE approved                    | Exploitable through transitive dependency                   | Block HIGH/CRITICAL CVEs; use dependency audit in CI                       |
+| Session token without expiry                          | Token becomes permanent credential after account compromise | Enforce server-side token expiry with refresh mechanism                    |
 
 ## Verification
 
@@ -350,22 +350,22 @@ python -m pytest tests/security/
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Dependency Audit | 0 HIGH/CRITICAL CVEs | Block deployment until fixed |
-| Secret Scanning | 0 secrets detected | Remove secrets, rotate keys, rewrite git history |
-| OWASP Coverage | All applicable OWASP Top 10 items checked | Missing items = incomplete review |
+| Gate               | Criteria                                                     | Fail Action                                      |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| Dependency Audit   | 0 HIGH/CRITICAL CVEs                                         | Block deployment until fixed                     |
+| Secret Scanning    | 0 secrets detected                                           | Remove secrets, rotate keys, rewrite git history |
+| OWASP Coverage     | All applicable OWASP Top 10 items checked                    | Missing items = incomplete review                |
 | Finding Resolution | All CRITICAL/HIGH findings fixed or accepted-risk documented | Do not close review while critical findings open |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task | Model | Cost |
-|---|---|---|
-| Quick dependency audit | Haiku | Minimal |
-| Standard code review | Sonnet | Moderate |
-| Full exploit chain analysis | Opus | High |
+| Task                        | Model  | Cost     |
+| --------------------------- | ------ | -------- |
+| Quick dependency audit      | Haiku  | Minimal  |
+| Standard code review        | Sonnet | Moderate |
+| Full exploit chain analysis | Opus   | High     |
 
 ### Parallelization
 
@@ -385,6 +385,7 @@ python -m pytest tests/security/
 **User request:** "Review our JWT authentication implementation."
 
 **Skill execution:**
+
 1. Check token generation: uses RS256 with proper key length
 2. Check token verification: signature verified, expiry checked server-side
 3. Check token storage: httpOnly cookie, not localStorage
@@ -399,6 +400,7 @@ python -m pytest tests/security/
 **User request:** "Our npm audit shows 12 vulnerabilities."
 
 **Skill execution:**
+
 1. Run `npm audit --audit-level=high`: 2 CRITICAL, 3 HIGH
 2. Identify: `lodash` prototype pollution (CVE-2024-1234), `express` DoS (CVE-2024-5678)
 3. Fix: Update `lodash` to 4.17.21, update `express` to 4.19.0
@@ -418,34 +420,38 @@ python -m pytest tests/security/
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| SQL injection vulnerability missed during review | Reviewer checked for string concatenation but missed ORM raw-query escape hatches and stored procedure inputs | Expand review scope to include all query construction paths: ORM raw(), stored procs, and dynamic table/column names |
-| Auth bypass introduced by middleware ordering error | New route registered before the auth middleware in the chain | Always verify middleware registration order in the entry-point file, not just the handler logic |
-| Hardcoded secret merged to main | Secret present in test fixture or config file; reviewer did not run secret-scanning tool | Run gitleaks as a mandatory pre-review step |
-| IDOR missed | Reviewer checked authentication but not authorisation | For every endpoint that accepts a user-controlled ID, verify query explicitly filters by authenticated user's ID |
-| Dependency with known CVE approved | Reviewer audited first-party code only; transitive dependency vulnerability not visible in diff | Run `npm audit`/`pip-audit`/`cargo audit` as part of every security review; block on HIGH or CRITICAL findings |
-| Rate limiting gap on newly added endpoint | Rate limiting applied globally but new endpoint registered on different router that bypasses global middleware | Verify every new endpoint is covered by rate limiting; add integration test that sends 100 requests and expects 429 |
+| Failure                                             | Cause                                                                                                          | Recovery                                                                                                             |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| SQL injection vulnerability missed during review    | Reviewer checked for string concatenation but missed ORM raw-query escape hatches and stored procedure inputs  | Expand review scope to include all query construction paths: ORM raw(), stored procs, and dynamic table/column names |
+| Auth bypass introduced by middleware ordering error | New route registered before the auth middleware in the chain                                                   | Always verify middleware registration order in the entry-point file, not just the handler logic                      |
+| Hardcoded secret merged to main                     | Secret present in test fixture or config file; reviewer did not run secret-scanning tool                       | Run gitleaks as a mandatory pre-review step                                                                          |
+| IDOR missed                                         | Reviewer checked authentication but not authorisation                                                          | For every endpoint that accepts a user-controlled ID, verify query explicitly filters by authenticated user's ID     |
+| Dependency with known CVE approved                  | Reviewer audited first-party code only; transitive dependency vulnerability not visible in diff                | Run `npm audit`/`pip-audit`/`cargo audit` as part of every security review; block on HIGH or CRITICAL findings       |
+| Rate limiting gap on newly added endpoint           | Rate limiting applied globally but new endpoint registered on different router that bypasses global middleware | Verify every new endpoint is covered by rate limiting; add integration test that sends 100 requests and expects 429  |
 
 ## References
 
 ### Internal Dependencies
+
 - `verification-loop` — Runs security scan (Phase 5) as part of verification pipeline
 - `cost-aware-llm-pipeline` — Routes security analysis to appropriate model tier
 
 ### External Standards
+
 - [OWASP Top 10 (2025)](https://owasp.org/Top10/) — Current web application security risks
 - [CWE Top 25](https://cwe.mitre.org/top25/) — Most dangerous software weaknesses
 - [STRIDE Threat Model](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats) — Microsoft threat modeling methodology
 - [NIST SP 800-53](https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final) — Security and privacy controls
 
 ### Related Skills
+
 - `verification-loop` — Includes security scan (Phase 5) in its pipeline
 - `performance-profiler` — Companion skill for non-security performance concerns
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: enhanced with OWASP Top 10 (2025) + CWE mappings, STRIDE threat modeling, supply chain security checklist, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                      |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: enhanced with OWASP Top 10 (2025) + CWE mappings, STRIDE threat modeling, supply chain security checklist, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. |
+
 ---

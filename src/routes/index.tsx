@@ -34,7 +34,12 @@ import { z } from "zod";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { SpotlightTour, type GuideStep } from "@/components/SpotlightTour";
 import { Reveal, useInView } from "@/components/Reveal";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useBookSlot } from "@/lib/bookings.functions";
@@ -78,7 +83,12 @@ function Home() {
       setUser({ id: u.id, email: u.email ?? null });
       const [{ data: p }, { data: r }] = await Promise.all([
         supabase.from("profiles").select("status,full_name").eq("id", u.id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", u.id).eq("role", "admin").maybeSingle(),
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", u.id)
+          .eq("role", "admin")
+          .maybeSingle(),
       ]);
       if (!mounted) return;
       setStatus((p?.status as Status) ?? "pending");
@@ -283,8 +293,8 @@ function Hero({ onStartTour }: { onStartTour: () => void }) {
           style={{ animationDelay: "160ms" }}
         >
           Private one-hour coaching with RM. Two morning spots, four in the evening — reserved,
-          never oversold. Create an account, confirm your email, and you'll be booked in before
-          your first session.
+          never oversold. Create an account, confirm your email, and you'll be booked in before your
+          first session.
         </p>
 
         <div
@@ -350,7 +360,9 @@ function Hero({ onStartTour }: { onStartTour: () => void }) {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
           <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-xl bg-black/45 px-4 py-3 backdrop-blur-md">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-white/60">Next open slot</p>
+              <p className="text-[10px] uppercase tracking-[0.25em] text-white/60">
+                Next open slot
+              </p>
               <p className="rm-tabular font-display text-lg tracking-wide">
                 Tomorrow · 06:30 <span className="text-white/50">/ 2</span>
               </p>
@@ -368,7 +380,10 @@ function Hero({ onStartTour }: { onStartTour: () => void }) {
         <div className="rm-float glass-strong absolute -left-4 -top-5 hidden items-center gap-3 rounded-xl p-3 sm:flex">
           <div className="relative flex size-9 items-center justify-center rounded-lg bg-white text-black">
             <CalendarClock className="size-4" aria-hidden="true" />
-            <span className="rm-ring absolute inset-0 rounded-lg border border-white/60" aria-hidden="true" />
+            <span
+              className="rm-ring absolute inset-0 rounded-lg border border-white/60"
+              aria-hidden="true"
+            />
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -521,8 +536,8 @@ function Journey() {
               Five steps from stranger to first session
             </h2>
             <p className="mt-3 max-w-xl text-pretty text-muted-foreground">
-              Nothing hidden, nothing to guess. This is the exact path every new client walks —
-              tap a step to see what happens and what to have ready.
+              Nothing hidden, nothing to guess. This is the exact path every new client walks — tap
+              a step to see what happens and what to have ready.
             </p>
           </div>
           <div className="glass px-4 py-3">
@@ -719,9 +734,7 @@ function BookingPreview() {
                         type="button"
                         disabled={full && !mine}
                         aria-label={`${period} ${slot.start}, ${slot.count} of ${slot.cap} booked${full ? ", full" : ""}`}
-                        onClick={() =>
-                          setBooked(mine ? null : { ...slot, period })
-                        }
+                        onClick={() => setBooked(mine ? null : { ...slot, period })}
                         className={cn(
                           "glass flex flex-col items-start gap-1 p-4 text-left transition-[transform,background-color] duration-200",
                           !full && !mine && "hover:-translate-y-0.5 hover:bg-white/[0.08]",
@@ -805,7 +818,11 @@ const DASHBOARD_CARDS = [
   { icon: ListChecks, label: "Home", text: "Status badge, body metrics and BMI in one glance." },
   { icon: CalendarPlus, label: "Book", text: "14-day strip — pick a slot, tap again to cancel." },
   { icon: Clock, label: "Sessions", text: "Everything upcoming and everything you've trained." },
-  { icon: HeartPulse, label: "Health", text: "Injuries, allergies, notes — kept current for safety." },
+  {
+    icon: HeartPulse,
+    label: "Health",
+    text: "Injuries, allergies, notes — kept current for safety.",
+  },
 ];
 
 function DashboardPreview({ onStartTour }: { onStartTour: () => void }) {
@@ -898,7 +915,11 @@ function Faq() {
       </Reveal>
 
       <Reveal delay={80} className="mt-6">
-        <Accordion type="single" collapsible className="glass-strong divide-y divide-border/50 px-5">
+        <Accordion
+          type="single"
+          collapsible
+          className="glass-strong divide-y divide-border/50 px-5"
+        >
           {FAQ.map((item, i) => (
             <AccordionItem key={item.q} value={`faq-${i}`} className="border-b-0">
               <AccordionTrigger className="py-4 text-left text-sm font-medium hover:no-underline">
@@ -972,9 +993,7 @@ function MemberHome({
   return (
     <div className="space-y-8 pt-6">
       <div className="glass-strong overflow-hidden p-6 sm:p-8">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-          Welcome back
-        </p>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Welcome back</p>
         <h1 className="mt-2 font-display text-4xl tracking-wide text-balance sm:text-5xl">
           {name?.split(" ")[0] || email?.split("@")[0] || "Athlete"}
         </h1>
@@ -1083,9 +1102,9 @@ function fmtDateKey(d: Date) {
 function BookingWidget({ userId }: { userId: string }) {
   const dates = useMemo(() => nextDates(14), []);
   const [selected, setSelected] = useState<Date>(dates[0]);
-  const [rows, setRows] = useState<Array<{ user_id: string; slot_start: string; slot_date: string }>>(
-    [],
-  );
+  const [rows, setRows] = useState<
+    Array<{ user_id: string; slot_start: string; slot_date: string }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<string | null>(null);
 
@@ -1152,9 +1171,7 @@ function BookingWidget({ userId }: { userId: string }) {
     <section className="glass-strong p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            Sessions
-          </p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Sessions</p>
           <h2 className="mt-1 font-display text-3xl tracking-wide">Book a slot</h2>
         </div>
         <CalendarClock className="size-6 opacity-60" aria-hidden="true" />
@@ -1367,7 +1384,11 @@ function HealthForm({ userId }: { userId: string }) {
             disabled={saving}
             className="btn-neon hover:btn-neon-hover flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm"
           >
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" aria-hidden="true" />}
+            {saving ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Save className="size-4" aria-hidden="true" />
+            )}
             Save profile
           </button>
         </div>

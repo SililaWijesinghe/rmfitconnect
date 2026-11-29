@@ -30,7 +30,9 @@ export const Route = createFileRoute("/_authenticated")({
     const isAdmin = !!roleRow;
     if (
       isAdmin &&
-      CLIENT_ONLY_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(p + "/"))
+      CLIENT_ONLY_PREFIXES.some(
+        (p) => location.pathname === p || location.pathname.startsWith(p + "/"),
+      )
     ) {
       throw redirect({ to: "/admin" });
     }

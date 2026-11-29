@@ -98,14 +98,14 @@ def process_with_cache(file_path: Path, *, cache_enabled: bool = True, cache_dir
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Using mtime as sole cache key | File renames/permission changes/network copies update mtime without content change; unnecessary reprocessing | Always hash file content (SHA-256); never rely on mtime alone |
-| Using file paths as cache keys | Renaming/moving file causes cache miss; identical content re-processed | Use content hash, not path, as cache key |
-| Storing cache directory in Git | Large binary/derived blobs bloat repo history; slows clones | Add `.cache/` to `.gitignore` |
-| Writing cache entries directly without atomic rename | Process kill mid-write leaves partial file; loaded as valid on next run | Write to .tmp file, then fs.rename atomically |
-| Using MD5/SHA-1 for hash | Known collision vulnerabilities; two different inputs can produce same key, serving wrong cached result | Use SHA-256 minimum |
-| Skipping `--force` bypass flag | Cannot recover from poisoned cache without manually deleting files | Add `--force` flag to bypass cache and re-process |
+| Violation                                            | Consequence                                                                                                  | Recovery                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Using mtime as sole cache key                        | File renames/permission changes/network copies update mtime without content change; unnecessary reprocessing | Always hash file content (SHA-256); never rely on mtime alone |
+| Using file paths as cache keys                       | Renaming/moving file causes cache miss; identical content re-processed                                       | Use content hash, not path, as cache key                      |
+| Storing cache directory in Git                       | Large binary/derived blobs bloat repo history; slows clones                                                  | Add `.cache/` to `.gitignore`                                 |
+| Writing cache entries directly without atomic rename | Process kill mid-write leaves partial file; loaded as valid on next run                                      | Write to .tmp file, then fs.rename atomically                 |
+| Using MD5/SHA-1 for hash                             | Known collision vulnerabilities; two different inputs can produce same key, serving wrong cached result      | Use SHA-256 minimum                                           |
+| Skipping `--force` bypass flag                       | Cannot recover from poisoned cache without manually deleting files                                           | Add `--force` flag to bypass cache and re-process             |
 
 ## Verification
 
@@ -136,12 +136,12 @@ grep -rn "sha256" src/cache.py
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Hash Algorithm | SHA-256 minimum used | Replace MD5/SHA-1 with SHA-256 |
-| Atomic Writes | Write to temp, then rename | Add atomic write pattern |
-| Cache Bypass | `--force` flag implemented | Add flag for recovery |
-| Git Safety | `.cache/` in `.gitignore` | Add gitignore entry |
+| Gate           | Criteria                   | Fail Action                    |
+| -------------- | -------------------------- | ------------------------------ |
+| Hash Algorithm | SHA-256 minimum used       | Replace MD5/SHA-1 with SHA-256 |
+| Atomic Writes  | Write to temp, then rename | Add atomic write pattern       |
+| Cache Bypass   | `--force` flag implemented | Add flag for recovery          |
+| Git Safety     | `.cache/` in `.gitignore`  | Add gitignore entry            |
 
 ## Examples
 
@@ -150,6 +150,7 @@ grep -rn "sha256" src/cache.py
 **User request:** "We extract text from 10,000 PDF invoices every day. Most haven't changed since yesterday."
 
 **Skill execution:**
+
 1. Compute SHA-256 hash for each PDF
 2. Check cache: 9,200 of 10,000 files unchanged from yesterday
 3. Only process the 800 new/modified files
@@ -163,6 +164,7 @@ grep -rn "sha256" src/cache.py
 **User request:** "Our cache returned bad results for 50 files. We need to bust it."
 
 **Skill execution:**
+
 1. Identify the poisoned hash values
 2. Run `process_with_cache(file_path, --force)` for those 50 files
 3. New results written to cache with atomic rename
@@ -194,17 +196,21 @@ grep -rn "sha256" src/cache.py
 ## References
 
 ### Internal Dependencies
+
 - `context-optimizer` — Manages context for large cache operations
 
 ### External Standards
+
 - [NIST SHA-256](https://csrc.nist.gov/publications/detail/fips/180/4/final) — Secure Hash Standard
 
 ### Related Skills
+
 - `context-optimizer` — Companion skill for managing cached data in context
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples (see below), References, Changelog. |
+| Version | Date       | Changes                                                                                                                                                                                                                                        |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Verification with commands/quality gates, Examples (see below), References, Changelog. |
+
 ---

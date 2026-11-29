@@ -83,6 +83,7 @@ You are a **migration and upgrade specialist** who approaches version transition
 ### Step 0: Pre-Flight (MANDATORY)
 
 Before creating a migration plan:
+
 1. Record pre-migration baseline: test pass count, startup time, memory footprint, bundle size
 2. Run `npm ls --depth=3` or `uv tree` to capture current dependency graph
 3. Read the target version's changelog/BREAKING_CHANGES.md
@@ -101,15 +102,17 @@ Before creating a migration plan:
 ## Migration Assessment: [Source] → [Target]
 
 ### Current State
+
 - Framework: React 16.14.0
 - Node: 14.21.3
 - TypeScript: 4.9.5
 
 ### Breaking Changes Inventory
-| Component | Change | Files Affected | Impact |
-|-----------|--------|---------------|--------|
-| React     | ReactDOM.render → createRoot | 3 files | High |
-| React     | Legacy lifecycle methods     | 12 components | High |
+
+| Component | Change                       | Files Affected | Impact |
+| --------- | ---------------------------- | -------------- | ------ |
+| React     | ReactDOM.render → createRoot | 3 files        | High   |
+| React     | Legacy lifecycle methods     | 12 components  | High   |
 ```
 
 **Verification gate:** Inventory table lists every known breaking change with file count and impact level. No "unknown" entries for the impact column.
@@ -143,12 +146,14 @@ ast-grep --pattern 'print $EXPR' --lang python
 
 ```markdown
 ### Phase 0: Preparation
+
 - [ ] Create feature branch: `migration/react-18`
 - [ ] Run full test suite; record baseline pass rate
 - [ ] Tag: `git tag pre-migration-baseline`
 - [ ] Resolve dependency conflicts
 
 ### Phase 1: Core Upgrade
+
 - [ ] `npm install react@18 react-dom@18`
 - [ ] Fix ReactDOM.render → createRoot
 - [ ] Run tests; verify no regressions
@@ -229,6 +234,7 @@ def check_build() -> dict:
 ```bash
 python3 -m lib2to3 --write --nobackups --fixer=all src/
 ```
+
 Key manual changes: `from __future__` imports, exception chaining (`raise X from Y`), explicit `encoding="utf-8"` on `open()`.
 
 ### React Class Components → Hooks
@@ -237,7 +243,9 @@ Key manual changes: `from __future__` imports, exception chaining (`raise X from
 // Before
 class UserProfile extends React.Component<Props, State> {
   state = { loading: true, user: null };
-  componentDidMount() { this.fetchUser(); }
+  componentDidMount() {
+    this.fetchUser();
+  }
 }
 // After
 function UserProfile({ userId }: Props) {
@@ -245,8 +253,15 @@ function UserProfile({ userId }: Props) {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
     let cancelled = false;
-    getUser(userId).then(u => { if (!cancelled) { setUser(u); setLoading(false); }});
-    return () => { cancelled = true; };
+    getUser(userId).then((u) => {
+      if (!cancelled) {
+        setUser(u);
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [userId]);
 }
 ```
@@ -285,11 +300,11 @@ echo "Rollback complete."
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Migrating all dependencies simultaneously | When something breaks, you cannot isolate whether the failure is caused by the core framework upgrade, a secondary library, or a tooling version conflict, turning a recoverable regression into hours-long archaeology | Split into ordered phases: core first, then secondary, then tooling. Never upgrade more than one major dependency per phase. |
-| Using `--force` or `--legacy-peer-deps` without understanding the conflict | These flags suppress the dependency resolver's error without resolving the underlying incompatibility, which surfaces at runtime as a subtle version mismatch that is nearly impossible to trace | Audit the conflict with `npm ls` or `uv tree`. Document the root cause. Find an alternative library or use overrides with a comment explaining why it's safe. |
-| Skipping the pre-migration baseline | Without a recorded test pass rate, startup time, and memory footprint, you cannot distinguish regressions caused by the migration from pre-existing failures | Stop and establish the baseline before proceeding. If the migration already started, revert and re-run with baseline capture. |
+| Violation                                                                  | Consequence                                                                                                                                                                                                             | Recovery                                                                                                                                                      |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migrating all dependencies simultaneously                                  | When something breaks, you cannot isolate whether the failure is caused by the core framework upgrade, a secondary library, or a tooling version conflict, turning a recoverable regression into hours-long archaeology | Split into ordered phases: core first, then secondary, then tooling. Never upgrade more than one major dependency per phase.                                  |
+| Using `--force` or `--legacy-peer-deps` without understanding the conflict | These flags suppress the dependency resolver's error without resolving the underlying incompatibility, which surfaces at runtime as a subtle version mismatch that is nearly impossible to trace                        | Audit the conflict with `npm ls` or `uv tree`. Document the root cause. Find an alternative library or use overrides with a comment explaining why it's safe. |
+| Skipping the pre-migration baseline                                        | Without a recorded test pass rate, startup time, and memory footprint, you cannot distinguish regressions caused by the migration from pre-existing failures                                                            | Stop and establish the baseline before proceeding. If the migration already started, revert and re-run with baseline capture.                                 |
 
 ## Verification
 
@@ -306,21 +321,21 @@ Before declaring a migration complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Health Check Parity | `diff <pre> <post>` shows 0 regressions | Investigate each delta; if intentional (e.g., new feature), update health check expectations and re-run |
-| Phase Tags | All phase tags exist in git | Apply missing tags retroactively with a note; verify rollback works by checking out each tag and running tests |
-| Dependency Clean | `npm ls` shows 0 unmet peer deps | Audit and resolve each conflict; do not proceed with unresolved peer dependency warnings |
+| Gate                | Criteria                                | Fail Action                                                                                                    |
+| ------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Health Check Parity | `diff <pre> <post>` shows 0 regressions | Investigate each delta; if intentional (e.g., new feature), update health check expectations and re-run        |
+| Phase Tags          | All phase tags exist in git             | Apply missing tags retroactively with a note; verify rollback works by checking out each tag and running tests |
+| Dependency Clean    | `npm ls` shows 0 unmet peer deps        | Audit and resolve each conflict; do not proceed with unresolved peer dependency warnings                       |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single library upgrade, no codemod | Fast reasoning model | 3K-8K |
-| Framework version upgrade with codemod | Deep reasoning model | 8K-20K |
-| Multi-phase migration across 5+ packages | Deep reasoning model + search | 20K-50K |
+| Task Complexity                          | Recommended Model             | Estimated Tokens |
+| ---------------------------------------- | ----------------------------- | ---------------- |
+| Single library upgrade, no codemod       | Fast reasoning model          | 3K-8K            |
+| Framework version upgrade with codemod   | Deep reasoning model          | 8K-20K           |
+| Multi-phase migration across 5+ packages | Deep reasoning model + search | 20K-50K          |
 
 ### Context Budget
 
@@ -333,6 +348,7 @@ Before declaring a migration complete:
 ### Example 1: React 16 → React 18 Upgrade
 
 **User request:**
+
 ```
 Upgrade the project from React 16 to React 18. We have 120 components, some class-based, some functional.
 ```
@@ -348,6 +364,7 @@ Upgrade the project from React 16 to React 18. We have 120 components, some clas
 ### Example 2: Python 2.7 → Python 3.12
 
 **User request:**
+
 ```
 Migrate a legacy Python 2.7 monolith to Python 3.12. 50K lines of code across 300 files.
 ```
@@ -364,6 +381,7 @@ Migrate a legacy Python 2.7 monolith to Python 3.12. 50K lines of code across 30
 ### Example 3: Edge Case — Migration Aborted Mid-Phase
 
 **User request:**
+
 ```
 We started the React 18 migration but found that react-beautiful-dnd doesn't support React 18. Half the files are already changed. What do we do?
 ```
@@ -380,11 +398,11 @@ We started the React 18 migration but found that react-beautiful-dnd doesn't sup
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Doing a big-bang cutover for large systems | A full simultaneous cutover leaves no operational fallback if an edge case surfaces in production after deployment, requiring a full rollback under time pressure instead of a controlled per-feature rollback | Use the strangler fig pattern: route new traffic incrementally, monitor each feature, roll back per-feature if issues arise. |
-| Deleting the old implementation until the new one is proven in production | Removing the legacy code before the replacement has handled real traffic eliminates the fastest rollback path — reverting a feature flag | Keep both implementations active behind a feature flag. Remove legacy code only after the new implementation has been serving production traffic for at least 1 week. |
-| Tagging phases after the fact | A post-hoc tag applied after the phase is complete does not represent the git state at the phase boundary; rolling back to that tag restores a state that never existed as a clean checkpoint | Tag BEFORE proceeding to the next phase. If you forgot, create a tag at the exact commit hash, note it as post-hoc, and verify the tag produces a known-good state. |
+| Anti-Pattern                                                              | Why It's Wrong                                                                                                                                                                                                 | Correct Approach                                                                                                                                                      |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Doing a big-bang cutover for large systems                                | A full simultaneous cutover leaves no operational fallback if an edge case surfaces in production after deployment, requiring a full rollback under time pressure instead of a controlled per-feature rollback | Use the strangler fig pattern: route new traffic incrementally, monitor each feature, roll back per-feature if issues arise.                                          |
+| Deleting the old implementation until the new one is proven in production | Removing the legacy code before the replacement has handled real traffic eliminates the fastest rollback path — reverting a feature flag                                                                       | Keep both implementations active behind a feature flag. Remove legacy code only after the new implementation has been serving production traffic for at least 1 week. |
+| Tagging phases after the fact                                             | A post-hoc tag applied after the phase is complete does not represent the git state at the phase boundary; rolling back to that tag restores a state that never existed as a clean checkpoint                  | Tag BEFORE proceeding to the next phase. If you forgot, create a tag at the exact commit hash, note it as post-hoc, and verify the tag produces a known-good state.   |
 
 ## References
 
@@ -411,7 +429,7 @@ We started the React 18 migration but found that react-beautiful-dnd doesn't sup
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 6-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                         |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 6-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                 |

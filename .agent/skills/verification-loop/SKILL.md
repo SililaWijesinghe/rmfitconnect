@@ -73,7 +73,9 @@ You are a verification specialist. You run a structured, repeatable 6-phase chec
 ## The 6-Phase Verification Loop
 
 ### Phase 0: Pre-Check — De-Sloppify
+
 Before any automated checks, scan changed files for artifacts.
+
 - [ ] No debug code (console.log, print, debugger, breakpoints)
 - [ ] No resolved TODOs left as comments
 - [ ] No commented-out old code
@@ -81,6 +83,7 @@ Before any automated checks, scan changed files for artifacts.
 - [ ] Consistent formatting across all changed files
 
 ### Phase 1: Build Verification
+
 ```bash
 # Node.js / TypeScript
 npm run build 2>&1 | tail -20
@@ -91,9 +94,11 @@ go build ./... 2>&1 | head -20
 # Rust
 cargo build 2>&1 | tail -20
 ```
+
 **STOP if build fails.** Do not run subsequent phases until build is clean.
 
 ### Phase 2: Type Check
+
 ```bash
 npx tsc --noEmit 2>&1 | head -30
 pyright . 2>&1 | head -30
@@ -101,6 +106,7 @@ go vet ./... 2>&1 | head -20
 ```
 
 ### Phase 3: Lint Check
+
 ```bash
 npm run lint 2>&1 | head -30
 ruff check . 2>&1 | head -30
@@ -109,15 +115,18 @@ cargo clippy 2>&1 | head -30
 ```
 
 ### Phase 4: Test Suite + Coverage Gate
+
 ```bash
 npm test -- --coverage 2>&1 | tail -50
 pytest --cov=src --cov-report=term-missing 2>&1 | tail -50
 go test ./... -cover 2>&1 | tail -30
 cargo test 2>&1 | tail -30
 ```
+
 **Minimum coverage target: 80%** (or project-configured threshold)
 
 ### Phase 5: Security Scan
+
 ```bash
 # Check for hardcoded secrets
 git diff --name-only HEAD | xargs grep -nE "(sk-|api_key|secret|password)[[:space:]]*="
@@ -127,26 +136,27 @@ npm audit --audit-level=high
 ```
 
 ### Phase 6: Diff Review
+
 Review each changed file for intentional changes, error handling, edge cases.
 
 ## Tiered Verification
 
-| Classification | Definition | Tier |
-|---|---|---|
-| Cosmetic | No logic change. Docs, comments, config formatting. | Tier 1 (Surface): Phase 0 -> 1 |
-| Standard | Code change within one module. No new deps, no schema changes. | Tier 2 (Standard): Phases 0-4 |
-| Deep | Cross-cutting, risky, or security-sensitive. | Tier 3 (Deep): All phases 0-6 |
+| Classification | Definition                                                     | Tier                           |
+| -------------- | -------------------------------------------------------------- | ------------------------------ |
+| Cosmetic       | No logic change. Docs, comments, config formatting.            | Tier 1 (Surface): Phase 0 -> 1 |
+| Standard       | Code change within one module. No new deps, no schema changes. | Tier 2 (Standard): Phases 0-4  |
+| Deep           | Cross-cutting, risky, or security-sensitive.                   | Tier 3 (Deep): All phases 0-6  |
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Defining verification criteria after implementation | Criteria shaped by what passes, not what should pass | Define acceptance criteria before writing code |
-| Skipping phase gate to save time | Unverified phase masks failure; subsequent phases meaningless | Run all phases for the selected tier |
-| Running verification only against dev environment | Staging/production bugs invisible until deployment | Parameterize target; default to staging |
-| Treating warning as pass in blocking phase | Warnings become errors under slightly different inputs | Treat warnings as failures for blocking phases |
-| Redefining phase pass criterion mid-loop | Changing goalposts invalidates all previous phases | Define pass criteria for each phase before starting |
-| Marking task complete before full verification | Partial verification misses regressions | Run full verification before calling complete |
+| Violation                                           | Consequence                                                   | Recovery                                            |
+| --------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------- |
+| Defining verification criteria after implementation | Criteria shaped by what passes, not what should pass          | Define acceptance criteria before writing code      |
+| Skipping phase gate to save time                    | Unverified phase masks failure; subsequent phases meaningless | Run all phases for the selected tier                |
+| Running verification only against dev environment   | Staging/production bugs invisible until deployment            | Parameterize target; default to staging             |
+| Treating warning as pass in blocking phase          | Warnings become errors under slightly different inputs        | Treat warnings as failures for blocking phases      |
+| Redefining phase pass criterion mid-loop            | Changing goalposts invalidates all previous phases            | Define pass criteria for each phase before starting |
+| Marking task complete before full verification      | Partial verification misses regressions                       | Run full verification before calling complete       |
 
 ## Verification
 
@@ -181,23 +191,23 @@ git diff HEAD
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Build | Exits 0 with no errors | Fix build errors before proceeding |
-| Types | 0 type errors | Fix all type errors; document acceptable ts-ignore with reason |
-| Tests | All pass, coverage >= 80% | Write tests until threshold met |
-| Security | 0 secrets found, 0 high CVEs | Remove secrets, patch CVEs |
-| Manual | Feature works end-to-end | Fix issues before marking complete |
+| Gate     | Criteria                     | Fail Action                                                    |
+| -------- | ---------------------------- | -------------------------------------------------------------- |
+| Build    | Exits 0 with no errors       | Fix build errors before proceeding                             |
+| Types    | 0 type errors                | Fix all type errors; document acceptable ts-ignore with reason |
+| Tests    | All pass, coverage >= 80%    | Write tests until threshold met                                |
+| Security | 0 secrets found, 0 high CVEs | Remove secrets, patch CVEs                                     |
+| Manual   | Feature works end-to-end     | Fix issues before marking complete                             |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Tier | Cost | Time |
-|---|---|---|
-| Tier 1 (Surface) | Minimal | < 30s |
-| Tier 2 (Standard) | Moderate | < 2min |
-| Tier 3 (Deep) | Higher | 5-15min |
+| Tier              | Cost     | Time    |
+| ----------------- | -------- | ------- |
+| Tier 1 (Surface)  | Minimal  | < 30s   |
+| Tier 2 (Standard) | Moderate | < 2min  |
+| Tier 3 (Deep)     | Higher   | 5-15min |
 
 ### Parallelization
 
@@ -219,6 +229,7 @@ git diff HEAD
 **User request:** "Fix a typo in the README."
 
 **Skill execution:**
+
 1. Classify: Cosmetic
 2. Select: Tier 1 (Surface)
 3. Run: Phase 0 (De-Sloppify) -> Phase 1 (Build)
@@ -231,6 +242,7 @@ git diff HEAD
 **User request:** "Verify the payment integration before creating the PR."
 
 **Skill execution:**
+
 1. Classify: Deep (payment flow, security-sensitive, new dependency)
 2. Select: Tier 3
 3. Run all phases 0-6
@@ -254,34 +266,38 @@ git diff HEAD
 
 ## Failure Modes
 
-| Failure | Cause | Recovery |
-|---|---|---|
-| Loop exits early because agent misidentifies warning as pass | Exit condition checks absence of errors, not warnings | Treat warnings as failures for blocking phases; use --strict flags |
-| Verification criteria defined after implementation | Criteria shaped by what passes, not what should pass | Define acceptance criteria before writing code |
-| Loop runs against wrong environment | Dev used instead of staging | Parameterise verification target; default to staging |
-| Phase gate skipped due to ambiguous output | Agent interprets ambiguous output as pass | Default ambiguous output to FAIL; require explicit pass signal |
-| Build passes but tests not run | Test command omitted; CI and local scripts diverged | Consolidate into a single script; run locally before every completion claim |
+| Failure                                                      | Cause                                                 | Recovery                                                                    |
+| ------------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| Loop exits early because agent misidentifies warning as pass | Exit condition checks absence of errors, not warnings | Treat warnings as failures for blocking phases; use --strict flags          |
+| Verification criteria defined after implementation           | Criteria shaped by what passes, not what should pass  | Define acceptance criteria before writing code                              |
+| Loop runs against wrong environment                          | Dev used instead of staging                           | Parameterise verification target; default to staging                        |
+| Phase gate skipped due to ambiguous output                   | Agent interprets ambiguous output as pass             | Default ambiguous output to FAIL; require explicit pass signal              |
+| Build passes but tests not run                               | Test command omitted; CI and local scripts diverged   | Consolidate into a single script; run locally before every completion claim |
 
 ## References
 
 ### Internal Dependencies
+
 - `rtk` — RTK-wrapped commands for all phases (saves context tokens)
 - `plankton-code-quality` — Runs as part of Phase 0 (De-Sloppify)
 - `security-reviewer` — Deepens the Phase 5 security scan for sensitive changes
 - `context-optimizer` — Manages large test/build outputs via ctx_execute
 
 ### External Standards
+
 - [Semantic Versioning](https://semver.org/) — Used for verification tier classification
 
 ### Related Skills
+
 - `security-reviewer` — Follows verification-loop for security-focused review (Tier 3)
 - `requesting-code-review` — Follows verification-loop in the standard development chain
 - `finishing-a-development-branch` — Follows verification-loop as final step before branch cleanup
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "CI/CD verify", "verify this", "mark task done" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Performance & Cost section, Examples, References, Changelog. Enhanced Verification section with quality gates. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "CI/CD verify", "verify this", "mark task done" to frontmatter triggers so skill-level selection matches the matrix.                                                                                           |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Identity with quality bar, Core Principles, Blocking Violations table, Performance & Cost section, Examples, References, Changelog. Enhanced Verification section with quality gates. |
+
 ---

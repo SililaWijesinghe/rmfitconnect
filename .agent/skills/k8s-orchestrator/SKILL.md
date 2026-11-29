@@ -90,6 +90,7 @@ You are a **Kubernetes specialist** focused on **container orchestration, deploy
 **Tools to use:** YAML editor, `kubectl`
 
 **Deployment with health probes, resource limits, and anti-affinity:**
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -109,7 +110,7 @@ spec:
     spec:
       containers:
         - name: myapp
-          image: myapp:1.0.0   # Pinned tag — never "latest"
+          image: myapp:1.0.0 # Pinned tag — never "latest"
           ports:
             - containerPort: 3000
           resources:
@@ -128,7 +129,7 @@ spec:
           startupProbe:
             httpGet: { path: /health, port: 3000 }
             periodSeconds: 5
-            failureThreshold: 30   # 150s max startup
+            failureThreshold: 30 # 150s max startup
           env:
             - name: DATABASE_URL
               valueFrom:
@@ -181,16 +182,18 @@ stringData:
 **Expected output:** Deployment configured with chosen strategy
 
 **Blue-Green:** Two Deployments with different version labels; switch traffic atomically:
+
 ```bash
 # Switch traffic from blue (v1) to green (v2)
 kubectl patch service myapp -p '{"spec":{"selector":{"version":"v2"}}}'
 ```
 
 **Canary:** Multiple Deployments with weighted traffic via Ingress annotations:
+
 ```yaml
 annotations:
   nginx.ingress.kubernetes.io/canary: "true"
-  nginx.ingress.kubernetes.io/canary-weight: "5"   # 5% traffic to canary
+  nginx.ingress.kubernetes.io/canary-weight: "5" # 5% traffic to canary
 ```
 
 **Verification gate:** During deployment, `kubectl rollout status deployment/myapp` reports "successfully rolled out." No 5xx errors during the transition.
@@ -214,6 +217,7 @@ kubectl rollout undo deployment/myapp
 ### Step 5: Handoff & Output
 
 **Required output format:**
+
 ```
 ## Kubernetes Configuration
 - Deployment: [name] — replicas: [N], strategy: [rolling/blue-green/canary]
@@ -228,12 +232,12 @@ kubectl rollout undo deployment/myapp
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Deploying without resource requests and limits on every container | A container without limits can consume all node resources, triggering OOM kills on co-located pods and causing cascading cluster failure | Add `resources.requests` and `resources.limits` to every container. Run the manifest dry-run check. |
-| Using `latest` as the image tag in a Kubernetes manifest | `latest` is mutable — a node pulling a new image silently changes the running version, making rollbacks and incident diagnosis impossible | Pin all image tags to SHA digest or strict semver tag (`myapp@sha256:...` or `myapp:1.0.0`). Run `grep -rn "image:.*latest"` and confirm 0 matches. |
-| Applying manifests directly to production with `kubectl apply` without GitOps | Direct applies bypass change tracking, make rollback difficult, and allow untested configuration to reach production | Use a GitOps workflow (ArgoCD, Flux) where all changes go through PR review before sync. For emergency fixes, document the exception. |
-| Configuring a Deployment without a `readinessProbe` | Kubernetes routes traffic to a pod immediately on container start, before the app is ready, causing request failures during every deployment | Add `readinessProbe` to every container. Confirm the probe endpoint returns 200 before the app is expected to serve traffic. |
+| Violation                                                                     | Consequence                                                                                                                                  | Recovery                                                                                                                                            |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploying without resource requests and limits on every container             | A container without limits can consume all node resources, triggering OOM kills on co-located pods and causing cascading cluster failure     | Add `resources.requests` and `resources.limits` to every container. Run the manifest dry-run check.                                                 |
+| Using `latest` as the image tag in a Kubernetes manifest                      | `latest` is mutable — a node pulling a new image silently changes the running version, making rollbacks and incident diagnosis impossible    | Pin all image tags to SHA digest or strict semver tag (`myapp@sha256:...` or `myapp:1.0.0`). Run `grep -rn "image:.*latest"` and confirm 0 matches. |
+| Applying manifests directly to production with `kubectl apply` without GitOps | Direct applies bypass change tracking, make rollback difficult, and allow untested configuration to reach production                         | Use a GitOps workflow (ArgoCD, Flux) where all changes go through PR review before sync. For emergency fixes, document the exception.               |
+| Configuring a Deployment without a `readinessProbe`                           | Kubernetes routes traffic to a pod immediately on container start, before the app is ready, causing request failures during every deployment | Add `readinessProbe` to every container. Confirm the probe endpoint returns 200 before the app is expected to serve traffic.                        |
 
 ## Verification
 
@@ -275,23 +279,23 @@ kubectl rollout undo deployment/myapp
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Dry-run validation | `kubectl apply --dry-run=client` exits 0 for all manifests | Fix YAML validation errors. Check for missing required fields, typos in API versions. |
-| Resource limits | All containers have `resources.limits` set | Add `resources.limits` to every container in every Deployment. Measure actual usage with `kubectl top pod` first to set realistic values. |
-| Health probes | All Deployments have liveness + readiness probes | Add probes. If the app has no health endpoint, add one (see Health Check Endpoint pattern). |
-| Pinned image tags | Zero matches for `:latest` in manifests | Replace with SHA digest or semver tag. Rebuild image if needed. |
-| Secrets management | Zero matches for secrets in ConfigMaps | Move secrets to Secret resources. Reference via `secretKeyRef`. |
+| Gate               | Criteria                                                   | Fail Action                                                                                                                               |
+| ------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Dry-run validation | `kubectl apply --dry-run=client` exits 0 for all manifests | Fix YAML validation errors. Check for missing required fields, typos in API versions.                                                     |
+| Resource limits    | All containers have `resources.limits` set                 | Add `resources.limits` to every container in every Deployment. Measure actual usage with `kubectl top pod` first to set realistic values. |
+| Health probes      | All Deployments have liveness + readiness probes           | Add probes. If the app has no health endpoint, add one (see Health Check Endpoint pattern).                                               |
+| Pinned image tags  | Zero matches for `:latest` in manifests                    | Replace with SHA digest or semver tag. Rebuild image if needed.                                                                           |
+| Secrets management | Zero matches for secrets in ConfigMaps                     | Move secrets to Secret resources. Reference via `secretKeyRef`.                                                                           |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple Deployment + Service manifest | Claude Haiku / GPT-4o Mini | 3,000-6,000 |
-| Full manifest set (Deployment, Service, Ingress, ConfigMaps, Secrets) + Helm chart | Claude Sonnet / GPT-4o | 10,000-25,000 |
-| Complex deployment strategy (blue-green/canary) + production readiness audit | Claude Opus / GPT-4o | 25,000-60,000 |
+| Task Complexity                                                                    | Recommended Model          | Estimated Tokens |
+| ---------------------------------------------------------------------------------- | -------------------------- | ---------------- |
+| Simple Deployment + Service manifest                                               | Claude Haiku / GPT-4o Mini | 3,000-6,000      |
+| Full manifest set (Deployment, Service, Ingress, ConfigMaps, Secrets) + Helm chart | Claude Sonnet / GPT-4o     | 10,000-25,000    |
+| Complex deployment strategy (blue-green/canary) + production readiness audit       | Claude Opus / GPT-4o       | 25,000-60,000    |
 
 ### Parallelization
 
@@ -310,11 +314,13 @@ kubectl rollout undo deployment/myapp
 ### Example 1: Setting Up a New Microservice
 
 **User request:**
+
 ```
 Deploy our new user-service microservice to Kubernetes — it runs on port 8080, needs Postgres access, and should use rolling updates
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Image built as user-service:1.0.0, namespace "services" exists
 2. Created Deployment with 3 replicas, rolling update (maxSurge=1, maxUnavailable=0)
@@ -329,11 +335,13 @@ Deploy our new user-service microservice to Kubernetes — it runs on port 8080,
 ### Example 2: Blue-Green Deployment for Critical Service
 
 **User request:**
+
 ```
 Deploy a new version of the payment service with zero tolerance for mixed-version traffic — needs instant rollback
 ```
 
 **Skill execution:**
+
 ```
 1. Pre-Flight: Blue-Green strategy chosen (clean cutover required)
 2. Created v2 Deployment alongside existing v1, both with same Service
@@ -346,12 +354,12 @@ Deploy a new version of the payment service with zero tolerance for mixed-versio
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Setting `replicas: 1` for production workload without documenting the reason | Single-replica deployment has zero tolerance for node failure or rolling updates, causing downtime during routine maintenance | Minimum 3 replicas for production workloads. Use HPA for auto-scaling. Document any single-replica exception with a reason. |
-| Skipping canary error-rate monitoring before full cutover | A latent bug that only manifests under partial load is indistinguishable from normal variance without a baseline comparison | Monitor error rate and latency p99 during canary phase. Compare to baseline. Only proceed to full cutover if both metrics are within 5% of baseline. |
-| Disabling health checks during blue/green cutover | Traffic routes to the new instance before it is warm, causing a burst of 5xx errors to real users | Keep health checks active during cutover. The new version must pass readiness probe before receiving traffic. |
-| Exposing a service with `type: LoadBalancer` without understanding cloud cost implications | Each LoadBalancer provisions a cloud load balancer that incurs per-hour charges even when idle | Use `type: ClusterIP` with an Ingress controller for most services. Only use `LoadBalancer` when you need a dedicated LB (rare). |
+| Anti-Pattern                                                                               | Why It's Wrong                                                                                                                | Correct Approach                                                                                                                                     |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setting `replicas: 1` for production workload without documenting the reason               | Single-replica deployment has zero tolerance for node failure or rolling updates, causing downtime during routine maintenance | Minimum 3 replicas for production workloads. Use HPA for auto-scaling. Document any single-replica exception with a reason.                          |
+| Skipping canary error-rate monitoring before full cutover                                  | A latent bug that only manifests under partial load is indistinguishable from normal variance without a baseline comparison   | Monitor error rate and latency p99 during canary phase. Compare to baseline. Only proceed to full cutover if both metrics are within 5% of baseline. |
+| Disabling health checks during blue/green cutover                                          | Traffic routes to the new instance before it is warm, causing a burst of 5xx errors to real users                             | Keep health checks active during cutover. The new version must pass readiness probe before receiving traffic.                                        |
+| Exposing a service with `type: LoadBalancer` without understanding cloud cost implications | Each LoadBalancer provisions a cloud load balancer that incurs per-hour charges even when idle                                | Use `type: ClusterIP` with an Ingress controller for most services. Only use `LoadBalancer` when you need a dedicated LB (rare).                     |
 
 ## References
 
@@ -378,8 +386,8 @@ Deploy a new version of the payment service with zero tolerance for mixed-versio
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "deploy to k8s", "deploy to kubernetes" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Core Principles table with enforcement, Workflow with Step 0-5, Blocking Violations table, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all deployment strategies, health probes, environment config, rollback plan, production readiness checklist, Helm chart structure, anti-patterns, and failure modes from v1. |
-| 1.0.0 | — | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "deploy to k8s", "deploy to kubernetes" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                                                                                                                                       |
+| 2.0.0   | 2026-07-09 | Full Gold Standard rewrite: added Identity (role/mission/quality bar/differentiator), Core Principles table with enforcement, Workflow with Step 0-5, Blocking Violations table, Verification with quality gates and commands, Performance & Cost, Examples, References, Changelog. Preserved all deployment strategies, health probes, environment config, rollback plan, production readiness checklist, Helm chart structure, anti-patterns, and failure modes from v1. |
+| 1.0.0   | —          | Initial version                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

@@ -136,13 +136,14 @@ Format:
 ```markdown
 ### Phase 1: [Phase Name] (Est: Xh)
 
-| Task ID | Description | Depends On | Review Gate? | Status |
-|---------|-------------|------------|--------------|--------|
-| 1.1     | Create data models | - | No | pending |
-| 1.2     | Set up migrations  | 1.1 | Yes (schema review) | pending |
-| 1.3     | Add seed data      | 1.2 | No | pending |
+| Task ID | Description        | Depends On | Review Gate?        | Status  |
+| ------- | ------------------ | ---------- | ------------------- | ------- |
+| 1.1     | Create data models | -          | No                  | pending |
+| 1.2     | Set up migrations  | 1.1        | Yes (schema review) | pending |
+| 1.3     | Add seed data      | 1.2        | No                  | pending |
 
 **Verification:**
+
 - [ ] Models compile
 - [ ] Migrations run successfully
 - [ ] Seed data loads
@@ -166,11 +167,13 @@ For each phase, identify:
 ## Rollback Plan
 
 ### Phase 1 Rollback
+
 1. Revert database migrations
 2. Remove auth-related routes
 3. Clear JWT tokens (force re-login)
 
 ### Phase 2 Rollback
+
 ...
 ```
 
@@ -192,6 +195,7 @@ For each phase, identify:
 ## Verification Checkpoints
 
 ### Phase 1 Complete: [criteria]
+
 - [ ] All tests pass
 - [ ] Code compiles without warnings
 - [ ] Feature works in development
@@ -206,7 +210,7 @@ For each phase, identify:
 **Expected output:** Complete plan document + handoff block.
 **Tools to use:** File writing
 
-```markdown
+````markdown
 # Plan: [Name]
 
 ## Metadata
@@ -227,7 +231,9 @@ key_constraints:
   - [constraint 1]
   - [constraint 2]
 ```
-```
+````
+
+````
 
 Save the plan to `docs/plans/<name>.md` and reference it in `task.md`.
 
@@ -276,31 +282,33 @@ grep -c "Rollback" docs/plans/*.md
 
 # Verify handoff block present
 grep -c "next_skill" docs/plans/*.md
-```
+````
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Step Atomicity | No step contains "and" joining two actions | Split the step into separate atomic steps |
+| Gate                    | Criteria                                                    | Fail Action                                             |
+| ----------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| Step Atomicity          | No step contains "and" joining two actions                  | Split the step into separate atomic steps               |
 | Dependency Completeness | Every step has a "Depends On" or "requires step" annotation | Add missing annotations; verify the graph has no cycles |
-| Plan Persistence | Plan is saved to `docs/plans/` directory | Save the plan before marking complete |
+| Plan Persistence        | Plan is saved to `docs/plans/` directory                    | Save the plan before marking complete                   |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple plan (1-2 phases, 5-10 steps) | Haiku | 3K-5K |
-| Standard plan (3-5 phases, 10-25 steps) | Sonnet | 5K-10K |
-| Complex plan (5+ phases, 25+ steps, cross-team) | Sonnet/Opus | 10K-20K |
+| Task Complexity                                 | Recommended Model | Estimated Tokens |
+| ----------------------------------------------- | ----------------- | ---------------- |
+| Simple plan (1-2 phases, 5-10 steps)            | Haiku             | 3K-5K            |
+| Standard plan (3-5 phases, 10-25 steps)         | Sonnet            | 5K-10K           |
+| Complex plan (5+ phases, 25+ steps, cross-team) | Sonnet/Opus       | 10K-20K          |
 
 ### Parallelization
+
 - **Plan creation:** Single-threaded — each step depends on prior decomposition decisions
 - **Research subtasks:** Can run background searches for dependency discovery in parallel
 
 ### Context Budget
+
 - **Expected context usage:** 5K-15K tokens per plan (large plans may exceed)
 - **When to context-optimize:** If the plan exceeds 25 steps, save intermediate output and start a fresh context for execution
 
@@ -316,15 +324,18 @@ grep -c "next_skill" docs/plans/*.md
 # Plan: User Authentication System
 
 ## Overview
+
 Implement a secure user authentication system with JWT tokens, supporting email/password login and OAuth providers.
 
 ## Goals
+
 1. Secure user registration and login
 2. JWT-based session management
 3. OAuth integration (Google, GitHub)
 4. Password reset functionality
 
 ## Non-Goals
+
 - Two-factor authentication (Phase 2)
 - Enterprise SSO integration
 
@@ -332,16 +343,17 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 
 ### Phase 1: Core Auth (Est: 8h)
 
-| Task ID | Description | Depends On | Review Gate? | Status |
-|---------|-------------|------------|--------------|--------|
-| 1.1     | Create User model | - | No | pending |
-| 1.2     | Implement password hashing | 1.1 | No | pending |
-| 1.3     | Create registration endpoint | 1.2 | Yes (API design) | pending |
-| 1.4     | Create login endpoint | 1.3 | No | pending |
-| 1.5     | Implement JWT generation | 1.2 | Yes (security) | pending |
-| 1.6     | Add auth middleware | 1.4, 1.5 | No | pending |
+| Task ID | Description                  | Depends On | Review Gate?     | Status  |
+| ------- | ---------------------------- | ---------- | ---------------- | ------- |
+| 1.1     | Create User model            | -          | No               | pending |
+| 1.2     | Implement password hashing   | 1.1        | No               | pending |
+| 1.3     | Create registration endpoint | 1.2        | Yes (API design) | pending |
+| 1.4     | Create login endpoint        | 1.3        | No               | pending |
+| 1.5     | Implement JWT generation     | 1.2        | Yes (security)   | pending |
+| 1.6     | Add auth middleware          | 1.4, 1.5   | No               | pending |
 
 **Verification:**
+
 - [ ] User can register
 - [ ] User can login
 - [ ] Protected routes require auth
@@ -350,6 +362,7 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 ...
 
 ## Rollback Plan
+
 1. Revert database migrations
 2. Remove auth-related routes
 3. Clear JWT tokens (force re-login)
@@ -360,6 +373,7 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 **Input:** "Plan the fix for the login timeout bug"
 
 **Correct assessment:** This is a single-step task (estimated <1 hour). The plan overhead exceeds the benefit. Instead:
+
 - Write a single `task.md` entry: "Fix login timeout — update token expiry check in middleware"
 - Route directly to `test-driven-development` or `executing-plans`
 - Do NOT create a full plan document
@@ -371,6 +385,7 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 **Input:** "I need a plan for the dashboard, but the requirements might change next week"
 
 **Correct approach:**
+
 1. Flag that requirements are unstable (triggers "When NOT to Use")
 2. Create a lightweight, high-level plan that sketches phases but does NOT decompose them into atomic steps
 3. Mark Phase 1 (highest-certainty work) as decomposable; label Phases 2+ as "requires re-planning when requirements stabilize"
@@ -378,28 +393,31 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Writing a plan for yourself assuming shared context | A plan written with shared context assumptions fails when executed by any other agent or when you return after context loss | Write every step as if the executor has zero prior context; include exact file paths, commands, and expected outputs |
-| Flat step list with no dependency annotations | The executor cannot determine which steps are parallelisable and which are sequential, wasting time or causing ordering failures | Add a dependency annotation to every step; identify steps that can run in parallel |
-| Omitting the scope boundary | Without an explicit out-of-scope list, the executor treats every adjacent improvement as in scope and the plan becomes unbounded | Always include a Non-Goals section; make it specific ("Deferred to Phase 3" not "Not doing this right now") |
-| Skipping "expected output" per step | Without it the executor cannot verify completion and marks steps done based on tool exit code rather than actual output | Every step must include an explicit "Expected output:" field or a verification checkbox list |
-| Editing the plan in place without tracking changes | Lost decision rationale gets re-litigated in every subsequent execution; the plan silently diverges from its original intent | Append a changelog entry for every revision with date, reason, and what changed |
+| Anti-Pattern                                        | Why It's Wrong                                                                                                                   | Correct Approach                                                                                                     |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Writing a plan for yourself assuming shared context | A plan written with shared context assumptions fails when executed by any other agent or when you return after context loss      | Write every step as if the executor has zero prior context; include exact file paths, commands, and expected outputs |
+| Flat step list with no dependency annotations       | The executor cannot determine which steps are parallelisable and which are sequential, wasting time or causing ordering failures | Add a dependency annotation to every step; identify steps that can run in parallel                                   |
+| Omitting the scope boundary                         | Without an explicit out-of-scope list, the executor treats every adjacent improvement as in scope and the plan becomes unbounded | Always include a Non-Goals section; make it specific ("Deferred to Phase 3" not "Not doing this right now")          |
+| Skipping "expected output" per step                 | Without it the executor cannot verify completion and marks steps done based on tool exit code rather than actual output          | Every step must include an explicit "Expected output:" field or a verification checkbox list                         |
+| Editing the plan in place without tracking changes  | Lost decision rationale gets re-litigated in every subsequent execution; the plan silently diverges from its original intent     | Append a changelog entry for every revision with date, reason, and what changed                                      |
 
 ## References
 
 ### Internal Dependencies
+
 - `brainstorming` — Recommended upstream skill; provides the selected approach that this skill receives as input
 - `executing-plans` — Required downstream skill; receives the completed plan and executes it step by step
 - `test-driven-development` — May be referenced in the Testing Strategy section
 - `cost-aware-llm-pipeline` — Optional; for model selection during planning
 
 ### External Standards
+
 - [Inverse Conway Maneuver](https://martinfowler.com/bliki/ConwaysLaw.html) — Plan structure should reflect team boundaries
 - [Milestones (Basecamp Shape Up)](https://basecamp.com/shapeup) — Time-boxed phase planning approach
 - [BIORID Task Decomposition](https://en.wikipedia.org/wiki/Task_analysis) — Atomic step decomposition methodology
 
 ### Related Skills
+
 - `brainstorming` — Precedes writing-plans; provides the approach to be planned
 - `executing-plans` — Follows writing-plans; consumes the plan for step-by-step execution
 - `multi-plan` — Alternative for high-complexity tasks requiring collaborative multi-model planning
@@ -407,8 +425,8 @@ Implement a secure user authentication system with JWT tokens, supporting email/
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "roadmap" trigger (owned by product-manager) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, Verification with commands, Performance & Cost, enhanced Examples with edge cases, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; enhanced dependency annotations and rollback requirements |
-| 1.0.0 | 2024-01-15 | Initial version — plan structure with phases, atomic steps, verification checkpoints, and rollback plan |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                            |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "roadmap" trigger (owned by product-manager) — resolves cross-skill trigger collision.                                                                                                                                                                                                                                                                    |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, Verification with commands, Performance & Cost, enhanced Examples with edge cases, Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; enhanced dependency annotations and rollback requirements |
+| 1.0.0   | 2024-01-15 | Initial version — plan structure with phases, atomic steps, verification checkpoints, and rollback plan                                                                                                                                                                                                                                                                            |

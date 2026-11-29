@@ -84,6 +84,7 @@ You are a **mobile architecture specialist** focused on **building cross-platfor
 **Tools to use:** Write (file creation), Read (existing patterns).
 
 **React Native Project Structure:**
+
 ```
 src/
 ├── components/       # Reusable components
@@ -96,6 +97,7 @@ src/
 ```
 
 **Flutter Project Structure (Feature-based):**
+
 ```
 lib/
 ├── main.dart
@@ -117,6 +119,7 @@ lib/
 ```
 
 **React Native Navigation Setup:**
+
 ```typescript
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -160,6 +163,7 @@ export const AppNavigator = () => (
 **Tools to use:** bash (Android Profiler, Xcode Instruments).
 
 **React Native Performance:**
+
 ```typescript
 // Virtualised list (mandatory for any list > 10 items)
 <FlatList
@@ -182,6 +186,7 @@ const Item = memo(({ title }: ItemProps) => (
 ```
 
 **Flutter Performance:**
+
 ```dart
 // Virtualised list
 ListView.builder(
@@ -207,6 +212,7 @@ CachedNetworkImage(imageUrl: url)
 **Tools to use:** Write (platform files).
 
 **React Native:**
+
 ```typescript
 import { Platform } from "react-native";
 const styles = StyleSheet.create({
@@ -220,6 +226,7 @@ const styles = StyleSheet.create({
 ```
 
 **Flutter:**
+
 ```dart
 import 'dart:io' show Platform;
 // Use Platform.isIOS vs Platform.isAndroid
@@ -239,11 +246,11 @@ User Action → Screen → Service Layer (API call) → Store (state update) →
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
+| Violation                                                        | Consequence                                                                                          | Recovery                                                                                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Loading a full-resolution image into memory without downsampling | On low-RAM devices the OS kills the process silently; users see a blank screen with no error message | Set explicit width/height on Image components, use `resizeMode="cover"`, and downsample server-side or with a library like `react-native-fast-image` |
-| Performing network calls on the main thread | Any latency spike freezes the UI, triggering ANR dialogs on Android and watchdog kills on iOS | Move all network calls to a service layer; use async/await with proper error handling; never use `fetch` directly in component body |
-| Storing sensitive data in SharedPreferences or NSUserDefaults | These are readable by backup tools and rooted/jailbroken devices without any special permission | Use the OS keychain (iOS Keychain, Android EncryptedSharedPreferences) for tokens and secrets; use AsyncStorage only for non-sensitive cache |
+| Performing network calls on the main thread                      | Any latency spike freezes the UI, triggering ANR dialogs on Android and watchdog kills on iOS        | Move all network calls to a service layer; use async/await with proper error handling; never use `fetch` directly in component body                  |
+| Storing sensitive data in SharedPreferences or NSUserDefaults    | These are readable by backup tools and rooted/jailbroken devices without any special permission      | Use the OS keychain (iOS Keychain, Android EncryptedSharedPreferences) for tokens and secrets; use AsyncStorage only for non-sensitive cache         |
 
 ## Verification
 
@@ -261,21 +268,21 @@ Before marking any mobile architecture task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Memory | Peak heap < 200MB on 2GB RAM device (or target device spec) | Profile with Android Profiler / Instruments; identify top allocators; downsample images, virtualise lists, evict caches |
-| Startup | Cold start < 3 seconds on target device | Lazy load non-critical screens; defer non-blocking initialisation to after first render; audit `AppDelegate`/`MainActivity` initialisation code |
-| Offline Resilience | Every data screen handles offline state | Add connectivity listener; show cached data + offline banner; disable mutation actions when offline |
+| Gate               | Criteria                                                    | Fail Action                                                                                                                                     |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Memory             | Peak heap < 200MB on 2GB RAM device (or target device spec) | Profile with Android Profiler / Instruments; identify top allocators; downsample images, virtualise lists, evict caches                         |
+| Startup            | Cold start < 3 seconds on target device                     | Lazy load non-critical screens; defer non-blocking initialisation to after first render; audit `AppDelegate`/`MainActivity` initialisation code |
+| Offline Resilience | Every data screen handles offline state                     | Add connectivity listener; show cached data + offline banner; disable mutation actions when offline                                             |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single screen implementation | Fast reasoning model | 2K-5K |
-| Navigation + state architecture | Deep reasoning model | 5K-12K |
-| Full app architecture + offline strategy | Deep reasoning model | 12K-25K |
+| Task Complexity                          | Recommended Model    | Estimated Tokens |
+| ---------------------------------------- | -------------------- | ---------------- |
+| Single screen implementation             | Fast reasoning model | 2K-5K            |
+| Navigation + state architecture          | Deep reasoning model | 5K-12K           |
+| Full app architecture + offline strategy | Deep reasoning model | 12K-25K          |
 
 ### Context Budget
 
@@ -288,6 +295,7 @@ Before marking any mobile architecture task as complete:
 ### Example 1: Social Media Feed App Architecture
 
 **User request:**
+
 ```
 Design the architecture for a social media feed app: infinite scroll feed, post creation with images, user profiles, push notifications.
 ```
@@ -306,6 +314,7 @@ Design the architecture for a social media feed app: infinite scroll feed, post 
 ### Example 2: Flutter E-Commerce App (Clean Architecture)
 
 **User request:**
+
 ```
 Build an e-commerce app with product browsing, cart, checkout, and order history using Flutter.
 ```
@@ -324,6 +333,7 @@ Build an e-commerce app with product browsing, cart, checkout, and order history
 ### Example 3: Edge Case — Deep Link Handling on Cold Start
 
 **User request:**
+
 ```
 Our deep links work on warm start but crash when the app is cold-started from a push notification. Fix the architecture.
 ```
@@ -339,11 +349,11 @@ Our deep links work on warm start but crash when the app is cold-started from a 
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Implementing deep link handling without testing cold-start | The navigation stack is not initialised on cold start and the deep link target screen crashes with a null reference | Handle deep links in the navigation container's linking config (RN) or router's redirect logic (Flutter). Test cold-start explicitly. |
-| Caching API responses without an expiry strategy | Stale data accumulates and users see outdated content after server-side changes with no indication that the data is old | Use time-based expiry (TTL) for all caches. Show a "last updated" timestamp. Provide a pull-to-refresh mechanism that invalidates cache. |
-| Assuming background tasks will complete | iOS and Android battery optimisers terminate background work without notification, leaving the app in a partial state | Use foreground services (Android) or BGTaskScheduler (iOS) for critical background work. Never assume a background task runs to completion. |
+| Anti-Pattern                                               | Why It's Wrong                                                                                                          | Correct Approach                                                                                                                            |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Implementing deep link handling without testing cold-start | The navigation stack is not initialised on cold start and the deep link target screen crashes with a null reference     | Handle deep links in the navigation container's linking config (RN) or router's redirect logic (Flutter). Test cold-start explicitly.       |
+| Caching API responses without an expiry strategy           | Stale data accumulates and users see outdated content after server-side changes with no indication that the data is old | Use time-based expiry (TTL) for all caches. Show a "last updated" timestamp. Provide a pull-to-refresh mechanism that invalidates cache.    |
+| Assuming background tasks will complete                    | iOS and Android battery optimisers terminate background work without notification, leaving the app in a partial state   | Use foreground services (Android) or BGTaskScheduler (iOS) for critical background work. Never assume a background task runs to completion. |
 
 ## References
 
@@ -369,8 +379,8 @@ Our deep links work on warm start but crash when the app is cold-started from a 
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design mobile app" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                         |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design mobile app" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow, Blocking Violations table, Performance & Cost, Examples (3), Anti-Patterns table, References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                 |

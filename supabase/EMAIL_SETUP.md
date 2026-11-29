@@ -52,23 +52,23 @@ is meant for testing only. Brevo's free plan gives **300 emails/day, no card**.
 Then, in the Supabase dashboard under **Authentication → SMTP Settings**
 (Enable custom SMTP):
 
-| Field      | Value                                        |
-| ---------- | -------------------------------------------- |
-| Host       | `smtp-relay.brevo.com`                       |
-| Port       | `587`                                        |
-| Username   | your Brevo login email                       |
-| Password   | the **SMTP key** from Brevo, not the API key |
-| Sender     | the address you verified in step 2           |
-| Sender name| `RM Personal Training`                       |
+| Field       | Value                                        |
+| ----------- | -------------------------------------------- |
+| Host        | `smtp-relay.brevo.com`                       |
+| Port        | `587`                                        |
+| Username    | your Brevo login email                       |
+| Password    | the **SMTP key** from Brevo, not the API key |
+| Sender      | the address you verified in step 2           |
+| Sender name | `RM Personal Training`                       |
 
 ## 3. Environment variables for the app's own notifications
 
-| Variable            | Purpose                                              |
-| ------------------- | ---------------------------------------------------- |
-| `BREVO_API_KEY`     | API key from Brevo → SMTP & API → API keys            |
-| `EMAIL_FROM`        | a sender address verified in Brevo                    |
-| `EMAIL_FROM_NAME`   | optional, defaults to `RM Personal Training`          |
-| `APP_URL`           | public site URL used in the buttons                   |
+| Variable            | Purpose                                                     |
+| ------------------- | ----------------------------------------------------------- |
+| `BREVO_API_KEY`     | API key from Brevo → SMTP & API → API keys                  |
+| `EMAIL_FROM`        | a sender address verified in Brevo                          |
+| `EMAIL_FROM_NAME`   | optional, defaults to `RM Personal Training`                |
+| `APP_URL`           | public site URL used in the buttons                         |
 | `ADMIN_ALERT_EMAIL` | where new-booking alerts go, default `admin@rmtraining.com` |
 
 Local development: put them in `.env.local` (git-ignored) and restart
@@ -81,11 +81,11 @@ and approval keep working locally with no mail account.
 
 ## What gets emailed
 
-| Trigger                                   | Recipient        | Sender module                     |
-| ----------------------------------------- | ---------------- | --------------------------------- |
-| Signup                                    | client           | Supabase Auth (branded template)  |
-| Password reset                            | client           | Supabase Auth (branded template)  |
-| Trainer approves an account               | client           | `sendApprovalEmail`               |
-| Trainer denies an account                 | client           | `sendDenialEmail`                 |
-| Client books a session                    | client + trainer | `sendBookingConfirmation`, `sendAdminBookingAlert` |
-| Client cancels a session                  | client           | `sendBookingCancellation`         |
+| Trigger                     | Recipient        | Sender module                                      |
+| --------------------------- | ---------------- | -------------------------------------------------- |
+| Signup                      | client           | Supabase Auth (branded template)                   |
+| Password reset              | client           | Supabase Auth (branded template)                   |
+| Trainer approves an account | client           | `sendApprovalEmail`                                |
+| Trainer denies an account   | client           | `sendDenialEmail`                                  |
+| Client books a session      | client + trainer | `sendBookingConfirmation`, `sendAdminBookingAlert` |
+| Client cancels a session    | client           | `sendBookingCancellation`                          |

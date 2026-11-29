@@ -15,11 +15,7 @@
     "References",
     "Changelog"
   ],
-  "routing_exempt": [
-    "content-hash-cache-pattern",
-    "mega-mind",
-    "rtk"
-  ],
+  "routing_exempt": ["content-hash-cache-pattern", "mega-mind", "rtk"],
   "categories": {
     "core-workflow": [
       "brainstorming",
@@ -359,9 +355,7 @@
         "deduplicate processing",
         "cache invalidation"
       ],
-      "dependencies": [
-        "context-optimizer: recommended"
-      ],
+      "dependencies": ["context-optimizer: recommended"],
       "sha256": "391787492e8405e5904c1b5b7e5dba3c7dc6da4a624381828dc54867b244427a",
       "line_count": 211,
       "sections": {
@@ -713,9 +707,7 @@
         "docstring",
         "write docs"
       ],
-      "dependencies": [
-        "verification-loop: recommended"
-      ],
+      "dependencies": ["verification-loop: recommended"],
       "sha256": "19d1882fb41f651f840101c57538dfd7d318bc28d917d2d62980ed24afc5b042",
       "line_count": 282,
       "sections": {
@@ -1716,10 +1708,7 @@
         "regex extraction",
         "LLM extraction"
       ],
-      "dependencies": [
-        "cost-aware-llm-pipeline: recommended",
-        "verification-loop: optional"
-      ],
+      "dependencies": ["cost-aware-llm-pipeline: recommended", "verification-loop: optional"],
       "sha256": "27ec555897f888392534bf548308ecad104974370fb9750382f8cc45cf3a3b92",
       "line_count": 303,
       "sections": {
@@ -2012,10 +2001,7 @@
         "skill library audit",
         "quality review"
       ],
-      "dependencies": [
-        "continuous-learning-v2: recommended",
-        "autoresearch-loop: recommended"
-      ],
+      "dependencies": ["continuous-learning-v2: recommended", "autoresearch-loop: recommended"],
       "sha256": "1161a965189515ec0df6b2db27a0c5c62a74f00a19bbbae5a82b197ad1302de1",
       "line_count": 270,
       "sections": {

@@ -60,7 +60,13 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
-  const [form, setForm] = useState({ full_name: "", phone: "", age: "", height_cm: "", weight_kg: "" });
+  const [form, setForm] = useState({
+    full_name: "",
+    phone: "",
+    age: "",
+    height_cm: "",
+    weight_kg: "",
+  });
   const [initial, setInitial] = useState(form);
   const [errors, setErrors] = useState<Partial<Record<FormKey, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -244,7 +250,9 @@ function ProfilePage() {
           />
         </div>
         <div className="min-w-0">
-          <p className="truncate font-display text-xl font-semibold">{form.full_name || "Your name"}</p>
+          <p className="truncate font-display text-xl font-semibold">
+            {form.full_name || "Your name"}
+          </p>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <Mail className="size-3.5 shrink-0" aria-hidden="true" />
             {user.email}
@@ -260,20 +268,29 @@ function ProfilePage() {
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">Your body</h2>
           <span
-            className={cn("rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide", category.cls)}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
+              category.cls,
+            )}
           >
             BMI {bmi ?? "–"} · {category.label}
           </span>
         </div>
 
         {formError && (
-          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-pretty text-red-300">
+          <p
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-pretty text-red-300"
+          >
             {formError}
           </p>
         )}
 
         <div>
-          <label htmlFor="profile-name" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label
+            htmlFor="profile-name"
+            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+          >
             Full name
           </label>
           <input
@@ -284,11 +301,18 @@ function ProfilePage() {
             aria-invalid={!!errors.full_name}
             onChange={(event) => set("full_name", event.target.value)}
           />
-          {errors.full_name && <p role="alert" className="mt-1 text-xs text-red-400">{errors.full_name}</p>}
+          {errors.full_name && (
+            <p role="alert" className="mt-1 text-xs text-red-400">
+              {errors.full_name}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="profile-phone" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label
+            htmlFor="profile-phone"
+            className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+          >
             Phone
           </label>
           <input
@@ -302,13 +326,35 @@ function ProfilePage() {
             aria-invalid={!!errors.phone}
             onChange={(event) => set("phone", event.target.value)}
           />
-          {errors.phone && <p role="alert" className="mt-1 text-xs text-red-400">{errors.phone}</p>}
+          {errors.phone && (
+            <p role="alert" className="mt-1 text-xs text-red-400">
+              {errors.phone}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <MetricInput id="profile-age" label="Age" value={form.age} error={errors.age} onChange={(v) => set("age", v)} />
-          <MetricInput id="profile-height" label="Height cm" value={form.height_cm} error={errors.height_cm} onChange={(v) => set("height_cm", v)} />
-          <MetricInput id="profile-weight" label="Weight kg" value={form.weight_kg} error={errors.weight_kg} onChange={(v) => set("weight_kg", v)} />
+          <MetricInput
+            id="profile-age"
+            label="Age"
+            value={form.age}
+            error={errors.age}
+            onChange={(v) => set("age", v)}
+          />
+          <MetricInput
+            id="profile-height"
+            label="Height cm"
+            value={form.height_cm}
+            error={errors.height_cm}
+            onChange={(v) => set("height_cm", v)}
+          />
+          <MetricInput
+            id="profile-weight"
+            label="Weight kg"
+            value={form.weight_kg}
+            error={errors.weight_kg}
+            onChange={(v) => set("weight_kg", v)}
+          />
         </div>
 
         <p className="text-xs text-pretty text-muted-foreground">
@@ -321,9 +367,15 @@ function ProfilePage() {
           disabled={saving || !dirty}
           className="btn-neon hover:btn-neon-hover flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Save className="size-4" aria-hidden="true" />
+          )}
           {dirty ? "Save changes" : "Everything saved"}
-          {!dirty && !saving && <CheckCircle2 className="size-4 text-emerald-400" aria-hidden="true" />}
+          {!dirty && !saving && (
+            <CheckCircle2 className="size-4 text-emerald-400" aria-hidden="true" />
+          )}
         </button>
       </form>
 
@@ -366,7 +418,10 @@ function MetricInput({
 }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+      >
         {label}
       </label>
       <input
@@ -378,7 +433,11 @@ function MetricInput({
         aria-invalid={!!error}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error && <p role="alert" className="mt-1 text-[11px] text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-1 text-[11px] text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

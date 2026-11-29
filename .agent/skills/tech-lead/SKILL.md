@@ -186,15 +186,15 @@ Brief description and goals.
 ## Technical Decisions
 
 | Decision | Choice     | Rationale                       |
-|----------|------------|----------------------------------|
-| Database | PostgreSQL | ACID compliance, team expertise  |
-| Cache    | Redis      | Performance, simple integration  |
+| -------- | ---------- | ------------------------------- |
+| Database | PostgreSQL | ACID compliance, team expertise |
+| Cache    | Redis      | Performance, simple integration |
 
 ## Risks & Mitigations
 
 | Risk   | Probability | Impact | Mitigation   |
-|--------|------------|--------|-------------|
-| Risk 1 | Medium     | High   | Plan B ready |
+| ------ | ----------- | ------ | ------------ |
+| Risk 1 | Medium      | High   | Plan B ready |
 
 ## Timeline
 
@@ -240,18 +240,21 @@ What is the problem we are solving? What constraints exist?
 ## Options Considered
 
 ### Option 1: [Name]
+
 - **Description:** Brief description
 - **Pros:** [List]
 - **Cons:** [List]
 - **Cost:** [Estimate]
 
 ### Option 2: [Name]
+
 - **Description:** Brief description
 - **Pros:** [List]
 - **Cons:** [List]
 - **Cost:** [Estimate]
 
 ### Option 3: [Name]
+
 - **Description:** Brief description
 - **Pros:** [List]
 - **Cons:** [List]
@@ -264,6 +267,7 @@ Chosen: **Option 2**
 **Rationale:** [Why this option over others — refer to specific pros/cons]
 
 **Consequences:**
+
 - Positive: [What we gain]
 - Negative: [What we trade off]
 - Neutral: [What changes but is not better/worse]
@@ -313,21 +317,21 @@ Chosen: **Option 2**
 ## Estimation Guide
 
 | Task Complexity | Lines of Code | Time Estimate |
-|----------------|--------------|--------------|
-| Simple         | < 50         | 1-2 hours    |
-| Medium         | 50-200       | 4-8 hours    |
-| Complex        | 200-500      | 1-3 days     |
-| Very Complex   | > 500        | 3-5 days     |
+| --------------- | ------------- | ------------- |
+| Simple          | < 50          | 1-2 hours     |
+| Medium          | 50-200        | 4-8 hours     |
+| Complex         | 200-500       | 1-3 days      |
+| Very Complex    | > 500         | 3-5 days      |
 
 Add 20-30% buffer for unknowns.
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Making an architecture decision without documenting it in an ADR | Undocumented decisions cannot be revisited, challenged, or learned from; teams re-litigate the same choices every quarter | Stop and write the ADR before proceeding; if implementation already started, document the decision retrospectively with the actual rationale |
-| Delegating a task without a defined "done" signal | A task with no completion criterion is never objectively done; delegate and tech lead will disagree on status every standup | Pause delegation, define the done criteria explicitly in the task description, and get agreement from the implementer before work resumes |
-| Skipping design review for "small" features | Scope complexity is consistently underestimated at the ticket level; seemingly small features frequently touch cross-cutting concerns that only emerge under architectural scrutiny | File a design review request for ANY feature that touches more than one component, even if each change looks small individually |
+| Violation                                                        | Consequence                                                                                                                                                                         | Recovery                                                                                                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Making an architecture decision without documenting it in an ADR | Undocumented decisions cannot be revisited, challenged, or learned from; teams re-litigate the same choices every quarter                                                           | Stop and write the ADR before proceeding; if implementation already started, document the decision retrospectively with the actual rationale |
+| Delegating a task without a defined "done" signal                | A task with no completion criterion is never objectively done; delegate and tech lead will disagree on status every standup                                                         | Pause delegation, define the done criteria explicitly in the task description, and get agreement from the implementer before work resumes    |
+| Skipping design review for "small" features                      | Scope complexity is consistently underestimated at the ticket level; seemingly small features frequently touch cross-cutting concerns that only emerge under architectural scrutiny | File a design review request for ANY feature that touches more than one component, even if each change looks small individually              |
 
 ## Verification
 
@@ -344,21 +348,21 @@ Before marking any tech-lead task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| ADR Completeness | Every decision has an ADR with 3+ options and a rationale | Return for revision; ADR must be complete before implementation begins |
-| Scope Definition | In-scope and out-of-scope lists are explicit and agreed | Escalate to stakeholders for resolution; do not proceed with ambiguous scope |
-| Risk Coverage | Minimum 5 risks identified with mitigations | Add risks until threshold met; a plan with <5 risks is insufficiently analyzed |
+| Gate             | Criteria                                                  | Fail Action                                                                    |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ADR Completeness | Every decision has an ADR with 3+ options and a rationale | Return for revision; ADR must be complete before implementation begins         |
+| Scope Definition | In-scope and out-of-scope lists are explicit and agreed   | Escalate to stakeholders for resolution; do not proceed with ambiguous scope   |
+| Risk Coverage    | Minimum 5 risks identified with mitigations               | Add risks until threshold met; a plan with <5 risks is insufficiently analyzed |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Simple feature planning | Fast reasoning model | 3K-8K |
-| Full project architecture design | Deep reasoning model | 10K-25K |
-| Multi-service architecture with ADRs | Deep reasoning model + search | 25K-50K |
+| Task Complexity                      | Recommended Model             | Estimated Tokens |
+| ------------------------------------ | ----------------------------- | ---------------- |
+| Simple feature planning              | Fast reasoning model          | 3K-8K            |
+| Full project architecture design     | Deep reasoning model          | 10K-25K          |
+| Multi-service architecture with ADRs | Deep reasoning model + search | 25K-50K          |
 
 ### Context Budget
 
@@ -371,6 +375,7 @@ Before marking any tech-lead task as complete:
 ### Example 1: Greenfield Web Application Architecture
 
 **User request:**
+
 ```
 Plan the architecture for a new e-commerce platform with product catalog, order management, user auth, payment processing, and notifications.
 ```
@@ -390,6 +395,7 @@ Plan the architecture for a new e-commerce platform with product catalog, order 
 ### Example 2: Feature Addition with Cross-Cutting Concerns
 
 **User request:**
+
 ```
 We need AI-powered product recommendations added to the e-commerce platform. This touches the product catalog, user tracking, and the recommendation engine.
 ```
@@ -407,6 +413,7 @@ We need AI-powered product recommendations added to the e-commerce platform. Thi
 ### Example 3: Edge Case — Architecture Decision Under Time Pressure
 
 **User request:**
+
 ```
 We have a production outage caused by database connection exhaustion. We need an immediate fix AND a long-term architecture change — but we ship in 2 hours.
 ```
@@ -422,11 +429,11 @@ We have a production outage caused by database connection exhaustion. We need an
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Resolving a technical disagreement by authority alone without documenting rationale | A decision imposed by rank without rationale breeds resentment, suppresses valid technical objections, and produces worse outcomes than reasoned consensus | Facilitate a structured decision process: evaluate 3+ options as a team, document pros/cons, and if consensus is impossible, the tech lead makes the final call WITH documented rationale |
-| Letting tech debt accumulate without a named remediation plan | Untracked debt grows non-linearly; without a named plan and a scheduled slot, it is never prioritised against new feature work and eventually dominates sprint velocity | Create a tech debt register with each item named, estimated, and scheduled; allocate at least 20% of each sprint to debt reduction |
-| Reviewing code at the line level without first reviewing the architecture | Approving well-written code that implements the wrong design is worse than rejecting poorly written code that implements the right one | Always review architecture/design first (interface contracts, data flow, component boundaries) before reviewing line-level implementation details |
+| Anti-Pattern                                                                        | Why It's Wrong                                                                                                                                                          | Correct Approach                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resolving a technical disagreement by authority alone without documenting rationale | A decision imposed by rank without rationale breeds resentment, suppresses valid technical objections, and produces worse outcomes than reasoned consensus              | Facilitate a structured decision process: evaluate 3+ options as a team, document pros/cons, and if consensus is impossible, the tech lead makes the final call WITH documented rationale |
+| Letting tech debt accumulate without a named remediation plan                       | Untracked debt grows non-linearly; without a named plan and a scheduled slot, it is never prioritised against new feature work and eventually dominates sprint velocity | Create a tech debt register with each item named, estimated, and scheduled; allocate at least 20% of each sprint to debt reduction                                                        |
+| Reviewing code at the line level without first reviewing the architecture           | Approving well-written code that implements the wrong design is worse than rejecting poorly written code that implements the right one                                  | Always review architecture/design first (interface contracts, data flow, component boundaries) before reviewing line-level implementation details                                         |
 
 ## References
 
@@ -454,8 +461,8 @@ We have a production outage caused by database connection exhaustion. We need an
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.1 | 2026-10-14 | Routing hygiene: added "design system" trigger to match the curated routing matrix (mega-mind routes "design system" -> tech-lead). |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, Instructions workflow (5 steps), Blocking Violations table, ADR template, Performance & Cost, Examples (3), References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                     |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing hygiene: added "design system" trigger to match the curated routing matrix (mega-mind routes "design system" -> tech-lead).                                                                                                         |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, Instructions workflow (5 steps), Blocking Violations table, ADR template, Performance & Cost, Examples (3), References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                             |

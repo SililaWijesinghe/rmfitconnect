@@ -100,22 +100,26 @@ For each comment, respond using this structure:
 **Response templates:**
 
 **Agreeing and Fixing:**
+
 ```
 Good catch! Fixed in [commit]. The [change] now [improvement].
 ```
 
 **Explaining the Choice:**
+
 ```
 I chose this approach because [reason]. The main benefit is [benefit].
 I considered [alternative] but went with this because [why this is better].
 ```
 
 **Requesting Clarification:**
+
 ```
 Could you elaborate on [aspect]? I want to make sure I understand the concern correctly.
 ```
 
 **Politely Disagreeing:**
+
 ```
 I appreciate the feedback. I considered this but decided against it because [reason].
 If you feel strongly about this, I'm happy to discuss further and potentially revise.
@@ -135,17 +139,21 @@ If you feel strongly about this, I'm happy to discuss further and potentially re
 ## Review Response Checklist
 
 ### Must Fix
+
 - [ ] Issue 1: [Description] — Fix in commit A
 - [ ] Issue 2: [Description] — Fix in commit B
 
 ### Should Fix
+
 - [ ] Issue 3: [Description] — Fix in commit C
 
 ### Consider
+
 - [ ] Suggestion 1: Implemented
 - [ ] Suggestion 2: Discussed and agreed to defer
 
 ### Questions
+
 - [ ] Question 1: Answered
 ```
 
@@ -179,14 +187,14 @@ Round 2 ready for review. Changes since round 1:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Dismissing a review comment without explaining why | Signals to the reviewer that their feedback is unwelcome; degrades future review quality | Reopen the comment, add a written technical rationale for dismissal, ask the reviewer if they accept the reasoning |
-| Pushing a "fix" that doesn't address the underlying concern | A superficial fix that technically resolves the comment while ignoring the real issue will resurface in a future PR | Revisit the comment, understand the reviewer's underlying concern, implement a real fix |
-| Merging immediately after addressing review comments | The reviewer has not verified that the fixes address their concerns; merge bypasses the approval gate | If merge happened, flag it as a process violation; ensure re-review is required before merge branch protection |
-| Addressing all review comments in a single commit | A single commit with 10 unrelated changes is impossible to revert selectively if one change introduces a regression | Split into logical commits; use interactive rebase if already committed |
-| Marking a discussion as resolved without confirming with the reviewer | Only the reviewer knows whether their concern was addressed; resolving on the author's side removes their ability to verify | Re-open the thread, ask the reviewer to confirm the resolution, let them mark it resolved |
-| Taking review comments personally | Conflating technical feedback with personal criticism causes defensive responses that shut down improvement conversations | Separate yourself from the code; a comment on the code is not a comment on you |
+| Violation                                                             | Consequence                                                                                                                 | Recovery                                                                                                           |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Dismissing a review comment without explaining why                    | Signals to the reviewer that their feedback is unwelcome; degrades future review quality                                    | Reopen the comment, add a written technical rationale for dismissal, ask the reviewer if they accept the reasoning |
+| Pushing a "fix" that doesn't address the underlying concern           | A superficial fix that technically resolves the comment while ignoring the real issue will resurface in a future PR         | Revisit the comment, understand the reviewer's underlying concern, implement a real fix                            |
+| Merging immediately after addressing review comments                  | The reviewer has not verified that the fixes address their concerns; merge bypasses the approval gate                       | If merge happened, flag it as a process violation; ensure re-review is required before merge branch protection     |
+| Addressing all review comments in a single commit                     | A single commit with 10 unrelated changes is impossible to revert selectively if one change introduces a regression         | Split into logical commits; use interactive rebase if already committed                                            |
+| Marking a discussion as resolved without confirming with the reviewer | Only the reviewer knows whether their concern was addressed; resolving on the author's side removes their ability to verify | Re-open the thread, ask the reviewer to confirm the resolution, let them mark it resolved                          |
+| Taking review comments personally                                     | Conflating technical feedback with personal criticism causes defensive responses that shut down improvement conversations   | Separate yourself from the code; a comment on the code is not a comment on you                                     |
 
 ## Verification
 
@@ -224,29 +232,31 @@ gh pr view --json reviewRequests
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Comment Resolution | All blocking comments have a status (fixed/deferred) | Follow up on unresolved threads |
-| Test Integrity | Test suite green after all changes | Revert the breaking change, fix separately |
-| Re-review | Reviewer notified and re-requested if > minor changes | Post change summary and re-request review |
-| Commit Hygiene | Logical commit grouping (not one massive commit) | Rebase and split into logical commits |
+| Gate               | Criteria                                              | Fail Action                                |
+| ------------------ | ----------------------------------------------------- | ------------------------------------------ |
+| Comment Resolution | All blocking comments have a status (fixed/deferred)  | Follow up on unresolved threads            |
+| Test Integrity     | Test suite green after all changes                    | Revert the breaking change, fix separately |
+| Re-review          | Reviewer notified and re-requested if > minor changes | Post change summary and re-request review  |
+| Commit Hygiene     | Logical commit grouping (not one massive commit)      | Rebase and split into logical commits      |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|---|---|---|
-| Simple fixes (typos, naming) | Haiku | 2K-4K |
-| Standard review response (5-15 comments) | Sonnet | 4K-8K |
-| Complex review (structural changes, architecture feedback) | Sonnet/Opus | 8K-15K |
+| Task Complexity                                            | Recommended Model | Estimated Tokens |
+| ---------------------------------------------------------- | ----------------- | ---------------- |
+| Simple fixes (typos, naming)                               | Haiku             | 2K-4K            |
+| Standard review response (5-15 comments)                   | Sonnet            | 4K-8K            |
+| Complex review (structural changes, architecture feedback) | Sonnet/Opus       | 8K-15K           |
 
 ### Parallelization
+
 - **Comment reading and categorization:** Single-threaded — must read the full review before categorizing
 - **Fixes:** Can parallelize independent fix sets (e.g., fix typos + fix security in parallel)
 - **Testing:** Run tests in background while implementing fixes
 
 ### Context Budget
+
 - **Expected context usage:** 4K-12K per review response
 - **Large reviews (>15 comments):** Process in batches — categorize all first, then fix in groups of 5
 - **PR diff context:** Avoid re-reading the full diff; reference the reviewer's line-specific comments
@@ -258,6 +268,7 @@ gh pr view --json reviewRequests
 **Input:** PR #456 receives review with 4 comments: 1 blocker (SQL injection), 1 should-fix (large function), 1 suggestion (variable naming), 1 question (approach rationale)
 
 **Execution:**
+
 1. **Read all:** 4 comments categorized — 1 must-fix, 1 should-fix, 1 consider, 1 question
 2. **Respond:**
    - Must-fix: "✅ Addressed — Added parameterized query. Commit: a1b2c3"
@@ -273,6 +284,7 @@ gh pr view --json reviewRequests
 **Input:** Reviewer suggests replacing a well-established library (Lodash) with a newer alternative (es-toolkit) for consistency.
 
 **Response (polite disagreement):**
+
 ```
 Status: Won't Fix
 
@@ -296,6 +308,7 @@ to evaluate a full migration.
 **Input:** Review comes back with only 2 nitpick comments (style preferences). No blocking issues.
 
 **Correct response:** This triggers "When NOT to Use" — zero blocking comments means the full workflow is unnecessary. Instead:
+
 1. Respond in the PR thread acknowledging the nits
 2. Fix them if agreed, or politely explain if not
 3. Re-request review with a brief note
@@ -305,35 +318,38 @@ to evaluate a full migration.
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|---|---|---|
-| Arguing with every comment instead of considering the feedback | Technical discussions become personal debates; reviewer is less thorough in future reviews | Assume positive intent; consider the feedback first, explain your position respectfully only if you disagree |
-| Fixing everything in one giant push | The reviewer cannot verify individual fixes; one large diff is as hard to review as the original | Commit logically grouped fixes separately; reference commit hashes in responses |
-| Ignoring suggestion-type comments | A pattern of ignored suggestions trains reviewers to stop giving suggestions; you lose the free value | Acknowledge every suggestion; implement or explain why not with a concrete rationale |
-| Pre-emptively resolving conversations before the reviewer responds | The reviewer may not agree that the fix addresses their concern; they need to confirm | Leave threads open for the reviewer to resolve; only resolve after they confirm |
-| Asking "can you approve?" instead of "can you re-review?" | The request is for approval, not verification; it pressures the reviewer to rubber-stamp | Always ask for re-review, not approval; let the reviewer decide if the changes warrant approval |
+| Anti-Pattern                                                       | Why It's Wrong                                                                                        | Correct Approach                                                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Arguing with every comment instead of considering the feedback     | Technical discussions become personal debates; reviewer is less thorough in future reviews            | Assume positive intent; consider the feedback first, explain your position respectfully only if you disagree |
+| Fixing everything in one giant push                                | The reviewer cannot verify individual fixes; one large diff is as hard to review as the original      | Commit logically grouped fixes separately; reference commit hashes in responses                              |
+| Ignoring suggestion-type comments                                  | A pattern of ignored suggestions trains reviewers to stop giving suggestions; you lose the free value | Acknowledge every suggestion; implement or explain why not with a concrete rationale                         |
+| Pre-emptively resolving conversations before the reviewer responds | The reviewer may not agree that the fix addresses their concern; they need to confirm                 | Leave threads open for the reviewer to resolve; only resolve after they confirm                              |
+| Asking "can you approve?" instead of "can you re-review?"          | The request is for approval, not verification; it pressures the reviewer to rubber-stamp              | Always ask for re-review, not approval; let the reviewer decide if the changes warrant approval              |
 
 ## References
 
 ### Internal Dependencies
+
 - `requesting-code-review` — Required upstream skill; this skill receives feedback from the PR created there
 - `finishing-a-development-branch` — Required downstream skill; handles merge after review approval
 - `test-driven-development` — Optional; used when review feedback requires new tests
 
 ### External Standards
+
 - [Google's Code Review Developer Guide: Handling Comments](https://google.github.io/eng-practices/review/developer/) — Standard practices for responding to reviews
 - [Conventional Comments](https://conventionalcomments.org/) — Structured comment format with labels (blocking, nit, suggestion, etc.)
 - [Ego-less Programming (Gerald Weinberg)](https://en.wikipedia.org/wiki/The_Psychology_of_Computer_Programming) — Foundational book on separating self from code in reviews
 
 ### Related Skills
+
 - `requesting-code-review` — Complementary; the other side of the same exchange
 - `verification-loop` — Can be used to verify that review fixes pass all quality gates
 - `continuous-learning-v2` — Use after review to extract instincts from the feedback patterns
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "handle review feedback" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (polite disagreement, zero blocking comments), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added 4-category feedback classification system |
-| 1.0.0 | 2024-01-15 | Initial version — feedback categorization, response templates, and checklist for addressing review comments |
+| Version | Date       | Changes                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "handle review feedback" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                                                                                                                                                                                                    |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added Identity, Core Principles with enforcement, Blocking Violations table, expanded Verification with commands and quality gates, Performance & Cost, Examples with edge cases (polite disagreement, zero blocking comments), Anti-Patterns table format, References, Changelog; restructured Steps with Goal/Expected Output/Tools/Verification Gate; added 4-category feedback classification system |
+| 1.0.0   | 2024-01-15 | Initial version — feedback categorization, response templates, and checklist for addressing review comments                                                                                                                                                                                                                                                                                                                              |

@@ -224,10 +224,12 @@ What user need does this component satisfy? What existing components did we cons
 ## Options Considered
 
 ### Option 1: [Approach A]
+
 - **Pros:** [List]
 - **Cons:** [List]
 
 ### Option 2: [Approach B]
+
 - **Pros:** [List]
 - **Cons:** [List]
 
@@ -376,11 +378,11 @@ const ListItem = memo(({ item }: { item: Item }) => {
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|-----------|-------------|----------|
-| Rendering user-provided HTML via `dangerouslySetInnerHTML` without sanitization | Unsanitized HTML allows stored XSS attacks that execute in the victim's browser session with full application permissions | Add DOMPurify or similar sanitizer before `dangerouslySetInnerHTML`; run `npm audit` to verify the sanitizer library has no known CVEs |
-| Importing the entire utility library (e.g., `import _ from 'lodash'`) when only one function is needed | Tree-shaking cannot eliminate unused exports from CommonJS modules, bloating the initial bundle and increasing TTI | Switch to direct subpath imports (`import merge from 'lodash/merge'`) or replace with native ES alternatives |
-| Performing data fetching inside `useEffect` without an abort controller | A component that unmounts before the fetch completes will call `setState` on an unmounted component, producing memory leaks and stale state | Add an `AbortController` and clean up in the `useEffect` return function, or use React Query/SWR which handles this automatically |
+| Violation                                                                                              | Consequence                                                                                                                                 | Recovery                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Rendering user-provided HTML via `dangerouslySetInnerHTML` without sanitization                        | Unsanitized HTML allows stored XSS attacks that execute in the victim's browser session with full application permissions                   | Add DOMPurify or similar sanitizer before `dangerouslySetInnerHTML`; run `npm audit` to verify the sanitizer library has no known CVEs |
+| Importing the entire utility library (e.g., `import _ from 'lodash'`) when only one function is needed | Tree-shaking cannot eliminate unused exports from CommonJS modules, bloating the initial bundle and increasing TTI                          | Switch to direct subpath imports (`import merge from 'lodash/merge'`) or replace with native ES alternatives                           |
+| Performing data fetching inside `useEffect` without an abort controller                                | A component that unmounts before the fetch completes will call `setState` on an unmounted component, producing memory leaks and stale state | Add an `AbortController` and clean up in the `useEffect` return function, or use React Query/SWR which handles this automatically      |
 
 ## Verification
 
@@ -398,21 +400,21 @@ Before marking any frontend architecture task as complete:
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|------|----------|-------------|
-| Bundle Size | ≤ budget + 5% | Profile with source-map-explorer, identify large dependencies, code-split or replace |
-| Accessibility | 0 critical axe-core violations | Fix each violation by adding proper roles, labels, and keyboard handlers |
-| Component Separation | No component > 150 logic lines | Decompose into sub-components; each component has a single responsibility |
+| Gate                 | Criteria                       | Fail Action                                                                          |
+| -------------------- | ------------------------------ | ------------------------------------------------------------------------------------ |
+| Bundle Size          | ≤ budget + 5%                  | Profile with source-map-explorer, identify large dependencies, code-split or replace |
+| Accessibility        | 0 critical axe-core violations | Fix each violation by adding proper roles, labels, and keyboard handlers             |
+| Component Separation | No component > 150 logic lines | Decompose into sub-components; each component has a single responsibility            |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Model | Estimated Tokens |
-|----------------|------------------|-----------------|
-| Single component design | Fast reasoning model | 2K-5K |
-| Full page architecture with state management | Deep reasoning model | 8K-15K |
-| Design system / multi-page architecture | Deep reasoning model | 15K-30K |
+| Task Complexity                              | Recommended Model    | Estimated Tokens |
+| -------------------------------------------- | -------------------- | ---------------- |
+| Single component design                      | Fast reasoning model | 2K-5K            |
+| Full page architecture with state management | Deep reasoning model | 8K-15K           |
+| Design system / multi-page architecture      | Deep reasoning model | 15K-30K          |
 
 ### Context Budget
 
@@ -425,6 +427,7 @@ Before marking any frontend architecture task as complete:
 ### Example 1: Product Listing Page Architecture
 
 **User request:**
+
 ```
 Design the component architecture for a product listing page with filtering, sorting, pagination, and product cards.
 ```
@@ -447,6 +450,7 @@ Design the component architecture for a product listing page with filtering, sor
 ### Example 2: State Management Migration
 
 **User request:**
+
 ```
 Our checkout form has 12 fields spread across 3 steps. State is passed through Context and it's getting messy. Fix the architecture.
 ```
@@ -465,6 +469,7 @@ Our checkout form has 12 fields spread across 3 steps. State is passed through C
 ### Example 3: Edge Case — Third-Party Component Integration
 
 **User request:**
+
 ```
 We need a rich text editor. The leading library requires direct DOM manipulation. How do we integrate it without breaking React's virtual DOM?
 ```
@@ -482,11 +487,11 @@ We need a rich text editor. The leading library requires direct DOM manipulation
 
 ## Anti-Patterns
 
-| Anti-Pattern | Why It's Wrong | Correct Approach |
-|-------------|---------------|-----------------|
-| Bundling vendor libraries with the application chunk without code splitting | A single dependency update forces all users to re-download the entire bundle, nullifying long-term caching of stable vendor code | Extract vendor libraries into a separate chunk (`SplitChunksPlugin` or manual `React.lazy`). Vendor code changes far less often than app code. |
+| Anti-Pattern                                                                                     | Why It's Wrong                                                                                                                          | Correct Approach                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bundling vendor libraries with the application chunk without code splitting                      | A single dependency update forces all users to re-download the entire bundle, nullifying long-term caching of stable vendor code        | Extract vendor libraries into a separate chunk (`SplitChunksPlugin` or manual `React.lazy`). Vendor code changes far less often than app code.      |
 | Skipping accessible name attributes (`aria-label`, `alt`, `<label for>`) on interactive elements | Screen readers announce the raw element type with no context, making the interface unusable for keyboard and assistive technology users | Every interactive element must have an accessible name. Use `aria-label` if no visible label exists; always associate `<label>` with form controls. |
-| Setting a hard pixel width on a flex/grid container without a `max-width` constraint | On viewports wider than the design target, the layout stretches beyond readable line lengths, breaking intended visual hierarchy | Use `max-width` with a readable measure (60-80ch for text content) or design with `max-width: container` at the layout level. |
+| Setting a hard pixel width on a flex/grid container without a `max-width` constraint             | On viewports wider than the design target, the layout stretches beyond readable line lengths, breaking intended visual hierarchy        | Use `max-width` with a readable measure (60-80ch for text content) or design with `max-width: container` at the layout level.                       |
 
 ## References
 
@@ -511,9 +516,9 @@ We need a rich text editor. The leading library requires direct DOM manipulation
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 2.0.2 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design frontend" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.1 | 2026-10-14 | Routing hygiene: removed "design system" trigger (owned by tech-lead per routing matrix) — resolves cross-skill trigger collision. |
-| 2.0.0 | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow, Component ADR template, Blocking Violations table, Performance & Cost, Examples (3), References, Changelog |
-| 1.0.0 | 2025-06-01 | Initial version |
+| Version | Date       | Changes                                                                                                                                                                                                                                            |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.0.2   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design frontend" to frontmatter triggers so skill-level selection matches the matrix.                                                                                                     |
+| 2.0.1   | 2026-10-14 | Routing hygiene: removed "design system" trigger (owned by tech-lead per routing matrix) — resolves cross-skill trigger collision.                                                                                                                 |
+| 2.0.0   | 2026-07-09 | Gold standard upgrade: added version/category/dependencies frontmatter, Core Principles with enforcement, 4-step Instructions workflow, Component ADR template, Blocking Violations table, Performance & Cost, Examples (3), References, Changelog |
+| 1.0.0   | 2025-06-01 | Initial version                                                                                                                                                                                                                                    |

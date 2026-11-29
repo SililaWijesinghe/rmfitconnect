@@ -403,14 +403,14 @@ Before deploying any pipeline, verify:
 
 ## Blocking Violations (NEVER)
 
-| Violation | Consequence | Recovery |
-|---|---|---|
-| Loading data to destination before quality checks run | Dirty data lands in production tables, corrupting downstream reports | Add quality gate before load step. Drop corrupt partitions and reprocess. |
-| Using `INSERT` without deduplication strategy | Duplicate records accumulate silently across re-runs, inflating metrics | Switch to `MERGE`/`UPSERT` or add deduplication in staging. |
-| Hard-deleting records from warehouse | Destroys audit trail, breaks point-in-time analysis, breaks downstream models | Always use soft-delete with `is_deleted` flag and `deleted_at` timestamp. |
-| Deploying pipeline without a freshness SLO | Stale data goes undetected until business impact is visible | Define max_staleness_hours for every dataset and wire to alerting. |
-| Silencing quality failures with try/except | Corrupt batch lands silently, propagates to reports | Remove bare excepts. Log quality failures and raise on critical violations. |
-| Full table refresh where incremental loading is viable | Fails at scale when source exceeds memory/query limits | Default to incremental with watermark or CDC. Reserve full refresh for backfills. |
+| Violation                                              | Consequence                                                                   | Recovery                                                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Loading data to destination before quality checks run  | Dirty data lands in production tables, corrupting downstream reports          | Add quality gate before load step. Drop corrupt partitions and reprocess.         |
+| Using `INSERT` without deduplication strategy          | Duplicate records accumulate silently across re-runs, inflating metrics       | Switch to `MERGE`/`UPSERT` or add deduplication in staging.                       |
+| Hard-deleting records from warehouse                   | Destroys audit trail, breaks point-in-time analysis, breaks downstream models | Always use soft-delete with `is_deleted` flag and `deleted_at` timestamp.         |
+| Deploying pipeline without a freshness SLO             | Stale data goes undetected until business impact is visible                   | Define max_staleness_hours for every dataset and wire to alerting.                |
+| Silencing quality failures with try/except             | Corrupt batch lands silently, propagates to reports                           | Remove bare excepts. Log quality failures and raise on critical violations.       |
+| Full table refresh where incremental loading is viable | Fails at scale when source exceeds memory/query limits                        | Default to incremental with watermark or CDC. Reserve full refresh for backfills. |
 
 ## Verification
 
@@ -444,22 +444,22 @@ python check_lineage.py --table destination_table
 
 ### Quality Gates
 
-| Gate | Criteria | Fail Action |
-|---|---|---|
-| Data Quality | 0 critical failures, all hard expectations pass | Halt pipeline, alert channel, do not load |
-| Idempotency | Two consecutive runs produce identical row counts & checksums | Investigate merge key or CDC dedup logic |
-| Freshness | `check_freshness()` returns FRESH within 10 min of job completion | Escalate to data-alerts channel |
-| Schema Evolution | Adding nullable column to source does not fail pipeline | Add `on_schema_change='sync_all_columns'` as safety net |
+| Gate             | Criteria                                                          | Fail Action                                             |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| Data Quality     | 0 critical failures, all hard expectations pass                   | Halt pipeline, alert channel, do not load               |
+| Idempotency      | Two consecutive runs produce identical row counts & checksums     | Investigate merge key or CDC dedup logic                |
+| Freshness        | `check_freshness()` returns FRESH within 10 min of job completion | Escalate to data-alerts channel                         |
+| Schema Evolution | Adding nullable column to source does not fail pipeline           | Add `on_schema_change='sync_all_columns'` as safety net |
 
 ## Performance & Cost
 
 ### Model Selection
 
-| Task Complexity | Recommended Approach | Estimated Cost |
-|---|---|---|
-| Batch ELT (dbt) | Warehouse compute (BigQuery/Snowflake slots) | Pay per scan/query |
-| Streaming (Kafka + Flink) | Managed Kafka + Flink cluster | Node-hour + storage |
-| CDC ingestion | Debezium + Kafka | Connector + topic storage |
+| Task Complexity           | Recommended Approach                         | Estimated Cost            |
+| ------------------------- | -------------------------------------------- | ------------------------- |
+| Batch ELT (dbt)           | Warehouse compute (BigQuery/Snowflake slots) | Pay per scan/query        |
+| Streaming (Kafka + Flink) | Managed Kafka + Flink cluster                | Node-hour + storage       |
+| CDC ingestion             | Debezium + Kafka                             | Connector + topic storage |
 
 ### Parallelization
 
@@ -480,6 +480,7 @@ python check_lineage.py --table destination_table
 **User request:** "Set up a dbt pipeline that ingests orders from PostgreSQL daily and produces a mart table with daily revenue."
 
 **Skill execution:**
+
 1. Define raw layer: `raw.orders` (append-only from source)
 2. Define staging model: deduplicate, rename columns, cast types
 3. Define intermediate model: join orders to products for revenue calc
@@ -495,6 +496,7 @@ python check_lineage.py --table destination_table
 **User request:** "The upstream orders API suddenly added 3 new columns without warning."
 
 **Skill execution:**
+
 1. Check if columns are additive (nullable, no NOT NULL constraint) → safe
 2. dbt `on_schema_change='sync_all_columns'` syncs them automatically
 3. Review downstream models — no breaking changes since new columns are unused
@@ -508,6 +510,7 @@ python check_lineage.py --table destination_table
 **User request:** "Our CDC pipeline is creating duplicate rows every time it restarts."
 
 **Skill execution:**
+
 1. Check merge key — `unique_key='order_id'` is set correctly
 2. Check watermark lookback — set to 1 hour to capture late-arriving events
 3. Check CDC deduplication — add `row_number() OVER (PARTITION BY event_id)` in staging
@@ -544,6 +547,7 @@ python check_lineage.py --table destination_table
 ## References
 
 ### Internal Dependencies
+
 - `data-analyst` — Consumes pipeline output for analysis and reporting
 - `ml-engineer` — Uses engineered features and clean data for model training
 - `database-migrations` — Handles OLTP schema changes (partner skill for OLAP)
@@ -551,22 +555,24 @@ python check_lineage.py --table destination_table
 - `infra-architect` — Provisions warehouse resources, IAM policies, network access
 
 ### External Standards
+
 - [Great Expectations](https://greatexpectations.io/) — Data quality framework
 - [dbt Documentation](https://docs.getdbt.com/) — Data build tool patterns
 - [OpenLineage](https://openlineage.io/) — Data lineage standard (used by emit_lineage_event)
 - [Debezium CDC](https://debezium.io/) — Change data capture connector framework
 
 ### Related Skills
+
 - `data-analyst` — Follows data-engineer in the Data vertical chain
 - `ml-engineer` — Uses clean data from pipelines for feature engineering
 - `database-migrations` — Partner skill for OLTP schema changes
 
 ## Changelog
 
-| Version | Date | Changes |
-|---|---|---|
-| 2.0.1 | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design database", "build data pipeline" to frontmatter triggers so skill-level selection matches the matrix. |
-| 2.0.0 | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
+| Version | Date       | Changes                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0.1   | 2026-10-14 | Routing consistency: added the routing-matrix phrase(s) "design database", "build data pipeline" to frontmatter triggers so skill-level selection matches the matrix.                                                                                  |
+| 2.0.0   | 2026-07-09 | Upgraded to Gold Standard v2.0: added frontmatter version/category/dependencies, Blocking Violations table, Verification with commands/quality gates, Performance & Cost section, Examples, References, Changelog. Reorganized to 12-section template. |
 
 ---
 
